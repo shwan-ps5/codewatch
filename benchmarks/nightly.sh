@@ -6,7 +6,8 @@
 #   benchmarks/nightly.sh [BRANCH]        (default: the branch checked out in this repository)
 #
 # Writes ~/.cache/codewatch/nightly/YYYY-MM-DD/: summary.txt (what changed since the previous report), suites.txt,
-# apps.txt (one finding per line), triage.md (Ollama drafts of the new findings), results/ (the suites' result files) and log.txt.
+# apps.txt (one finding per line), triage.md (Ollama drafts of the new findings), results/ (the suites' result files), disk.tsv (free space
+# every five minutes) and log.txt.
 # summary.txt ends with what the research runs did in the last 24 hours. Blind suites are never run.
 set -u
 REPO=$(cd "$(dirname "$0")/.." && pwd)
@@ -34,6 +35,16 @@ if [ ! -x tools/semgrep-venv/bin/semgrep ]; then
     echo "FAILED: no tools/semgrep-venv (run make tools in $REPO)"; exit 1
 fi
 echo "commit $(git rev-parse --short HEAD) ($BRANCH), started $(date '+%F %T')"
+# Free space every five minutes (disk.tsv: time, GB free on /, MB free on /tmp): the run of 2026-11-29 died of a
+# full disk and nothing said when it filled or which disk.
+echo "time	root_free_gb	tmp_free_mb" > "$OUT/disk.tsv"
+( while :; do
+    printf '%s\t%s\t%s\n' "$(date +%T)" "$(df -BG --output=avail / | tail -1 | tr -dc 0-9)" \
+        "$(df -BM --output=avail /tmp | tail -1 | tr -dc 0-9)" >> "$OUT/disk.tsv"
+    sleep 300
+  done ) &
+SAMPLER=$!
+trap 'kill "$SAMPLER" 2>/dev/null' EXIT
 
 "$REPO/venv/bin/ruff" check . > "$OUT/lint.txt" 2>&1; echo "lint: $(tail -1 "$OUT/lint.txt")"
 "$REPO/venv/bin/pytest" -q -n auto > "$OUT/tests.txt" 2>&1; echo "tests: $(tail -1 "$OUT/tests.txt")"
@@ -47,6 +58,7 @@ rm -f "$OUT/timings.tsv"
 CODEWATCH_BENCH_TIMINGS="$OUT/timings.tsv" "$PY" benchmarks/devtools.py bench > "$OUT/suites.txt" 2>&1
 echo "suites: $(( ($(date +%s) - start) / 60 )) min"
 grep -q "Traceback" "$OUT/suites.txt" && echo "WARNING: a scan crashed, see suites.txt"
+grep -q "No space left on device" "$OUT/suites.txt" && echo "WARNING: a disk filled up, see disk.tsv"
 mkdir -p "$OUT/results" && cp benchmarks/results/*.json benchmarks/results/*.md "$OUT/results/" 2>/dev/null
 git checkout -q -- benchmarks/results
 
@@ -69,6 +81,9 @@ fi
     echo "commit $(git rev-parse --short HEAD) ($BRANCH), $(date '+%F %T')"
     cat "$OUT/lint.txt" | tail -1; tail -1 "$OUT/tests.txt"
     grep '^triage:' "$OUT/log.txt" 2>/dev/null
+    awk -F'\t' 'NR > 1 && $2 != "" { if (r == "" || $2 + 0 < r) { r = $2; rt = $1 } if (t == "" || $3 + 0 < t) { t = $3; tt = $1 } }
+        END { if (r != "") printf "disk: least free %s GB on / at %s, %s MB on /tmp at %s\n", r, rt, t, tt }' "$OUT/disk.tsv"
+    grep '^WARNING' "$OUT/log.txt" 2>/dev/null
     echo; echo "== suites"; grep -v '^ ' "$OUT/suites.txt"
     if [ -n "$PREV" ]; then
         echo; echo "== compared with $(basename "$PREV")"

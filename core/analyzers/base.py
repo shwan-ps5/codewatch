@@ -9,6 +9,8 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from ..paths import tools_dir
+
 PY = {".py"}
 JS = {".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx"}
 C = {".c", ".cc", ".cpp", ".cxx", ".h", ".hh", ".hpp", ".hxx"}
@@ -24,7 +26,7 @@ BUG, VULNERABILITY, HOTSPOT, CODE_SMELL, ACCESSIBILITY = (
 )
 
 TOOL_TIMEOUT = 1800
-TOOLS_DIR = Path(os.environ.get("CODEWATCH_TOOLS", Path(__file__).resolve().parents[2] / "tools"))
+TOOLS_DIR = tools_dir()
 
 
 @dataclass

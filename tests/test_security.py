@@ -246,10 +246,11 @@ def test_settings_are_safe_unless_configured_otherwise():
 
 
 def test_upgrading_the_tools_installs_only_locked_versions(monkeypatch):
+    from core import tool_setup
     from core.catalog import update
 
     steps = []
-    monkeypatch.setattr(update, "run_step", lambda args, log, cwd=None: steps.append([str(a) for a in args]) or True)
+    monkeypatch.setattr(tool_setup, "run_step", lambda args, log, cwd=None: steps.append([str(a) for a in args]) or True)
     assert update.upgrade_tools(lambda message: None)
     pip = [s for s in steps if "pip" in " ".join(s)]
     assert pip and all("--require-hashes" in s and "-U" not in s for s in pip)

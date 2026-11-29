@@ -46,13 +46,13 @@ def project_lock(project):
 
 
 def launch_scan(project, branch=None, coverage=None):
-    """Run `manage.py scan` detached; returns None if scan_refusal says it can't start."""
+    """Run `manage.py scan` (as `python -m codewatch`, which an installed package has too) detached; returns None if scan_refusal says it can't start."""
     if scan_refusal(project, branch):
         return None
     log_dir = settings.CODEWATCH_CACHE / project.key / "logs"
     log_dir.mkdir(parents=True, exist_ok=True)
     log_path = log_dir / f"{timezone.now():%Y%m%d-%H%M%S}-{(branch or 'main').replace('/', '_')}.log"
-    args = [sys.executable, str(settings.BASE_DIR / "manage.py"), "scan", project.key,
+    args = [sys.executable, "-m", "codewatch", "scan", project.key,
             "--time-limit", str(int(SCAN_TIME_LIMIT.total_seconds()))]
     if branch:
         args += ["--branch", branch]
