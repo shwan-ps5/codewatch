@@ -3057,3 +3057,11 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    frameworks and language runtimes (NLTK, CPython, llama_index, CakePHP, axios), fixes spread over several
    commits or over the size limit (Pulp Python's signed redirect is 6 files and 277 lines), stored data and
    operator settings, and 24 SuiteCRM ids that all point at two bulk release commits. No Python case accepted.
+
+164. **A crashed nightly passed stale results to the gap runner** (2026-11-29). With no result files written,
+   nightly.sh copied the repository's committed snapshot (2026-11-02, 33 Python cases) into the night's
+   results/, and export_misses, which takes the newest nightly with results, gave the gap runner that month-old
+   list: gap-notes-2026-11-29-1 and -2 are about ten cases all found on 2026-11-28. nightly.sh now copies only
+   result files written during the run (warning when there are none), and compares with the last run that
+   scored the suites. The 11-29 folder's copy is renamed results-stale-copy-of-2026-11-02, so the runner works
+   from 2026-11-28 again (11 still-flagged rows, those of gap-notes-2026-11-28-1).

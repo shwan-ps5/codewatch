@@ -16,7 +16,9 @@ BASE=$HOME/.cache/codewatch/nightly
 SRC=$BASE/src
 OUT=$BASE/$(date +%F)
 APPS=$HOME/.config/codewatch/nightly-apps.txt
-PREV=$(ls -d "$BASE"/20??-??-?? 2>/dev/null | grep -v "$OUT" | tail -1)
+# The last run that scored the suites: a crashed one has no results to compare with.
+PREV=$(ls -d "$BASE"/20??-??-?? 2>/dev/null | grep -v "$OUT" | while read -r d; do
+    [ -s "$d/results/cve-pairs-python.json" ] && echo "$d"; done | tail -1)
 mkdir -p "$OUT"
 exec > "$OUT/log.txt" 2>&1
 
@@ -55,11 +57,20 @@ if [ "${skipped:-0}" -gt 5 ]; then echo "FAILED: $skipped tests skipped"; exit 1
 start=$(date +%s)
 # Each fetch and scan's seconds, per analyzer: the "== time" section of the summary.
 rm -f "$OUT/timings.tsv"
+touch "$OUT/.suites-started"
 CODEWATCH_BENCH_TIMINGS="$OUT/timings.tsv" "$PY" benchmarks/devtools.py bench > "$OUT/suites.txt" 2>&1
 echo "suites: $(( ($(date +%s) - start) / 60 )) min"
 grep -q "Traceback" "$OUT/suites.txt" && echo "WARNING: a scan crashed, see suites.txt"
 grep -q "No space left on device" "$OUT/suites.txt" && echo "WARNING: a disk filled up, see disk.tsv"
-mkdir -p "$OUT/results" && cp benchmarks/results/*.json benchmarks/results/*.md "$OUT/results/" 2>/dev/null
+# Only the result files this run wrote. On 2026-11-29 the suites crashed, the copy took the snapshot committed on
+# 2026-11-02 instead, and the gap runner wrote notes for cases that had been found for weeks.
+mapfile -t fresh < <(find benchmarks/results -maxdepth 1 \( -name '*.json' -o -name '*.md' \) -newer "$OUT/.suites-started")
+if [ "${#fresh[@]}" -gt 0 ]; then
+    mkdir -p "$OUT/results" && cp "${fresh[@]}" "$OUT/results/"
+else
+    echo "WARNING: the suites wrote no results, so this run has none (the gap runner keeps the previous run's)"
+fi
+rm -f "$OUT/.suites-started"
 git checkout -q -- benchmarks/results
 
 if [ -f "$APPS" ]; then
