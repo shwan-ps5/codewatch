@@ -3043,3 +3043,11 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    minutes into `disk.tsv`, puts the lowest of each in the summary and warns when a suite hit a full disk.
    `check-wheel.sh` removes its 1.3 GB work folder on exit (one was left in /tmp). `main` waits for a
    nightly that finishes.
+
+164. **A crashed nightly passed stale results to the gap runner** (2026-11-29). With no result files written,
+   nightly.sh copied the repository's committed snapshot (2026-11-02, 33 Python cases) into the night's
+   results/, and export_misses, which takes the newest nightly with results, gave the gap runner that month-old
+   list: gap-notes-2026-11-29-1 and -2 are about ten cases all found on 2026-11-28. nightly.sh now copies only
+   result files written during the run (warning when there are none), and compares with the last run that
+   scored the suites. The 11-29 folder's copy is renamed results-stale-copy-of-2026-11-02, so the runner works
+   from 2026-11-28 again (11 still-flagged rows, those of gap-notes-2026-11-28-1).
