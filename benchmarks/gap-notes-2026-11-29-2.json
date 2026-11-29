@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2026-11-29-2",
-  "status": "research only: not read yet",
+  "status": "read 2026-11-29 (PLAN.md step 164): written from the stale 2026-11-02 results a crashed nightly left; every case it covers was found on 2026-11-28, so none was acted on",
   "method": "The whole of ~/codewatch-research/gaps/misses.tsv: 7 rows, all Python cve-pairs-python, all task check-quotes and all pointing at gap-notes-2026-11-29-1.json (written by the previous run today). None was skipped. For each case I read that note's entry, the advisory JSON and the fix commit's message and per-file diff (gh api repos/O/R/commits/SHA), and the full file at the fix's parent for every line the note cites (gh api contents/PATH?ref=SHA^, raw), printing numbered excerpts. Five notes checked out field by field. Two had wrong line references and are marked 'wrong:' with the corrected text: GHSA-2689-cw26-6cpj (its routes.py source was quoted from another whoogle commit's parent; at this fix's parent 223f00c the request dict is captured at routes.py:143-145 and passed to from_params at :161, both inside before_request_func, not at :111-113 and :304) and GHSA-fqvv-jvhr-g5jc (the HttpClient wrapper is call() at http_client.py:36-37 and get() at :53-54, not :44-47). All probes had the case's source and sink in the same shape.",
   "notes": [
     {
