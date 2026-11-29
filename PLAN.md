@@ -130,9 +130,8 @@ Housekeeping:
 - Rule exclusions (step 160): `python-web.yml` has over 130 `pattern-not*` clauses, many for one case. Prefer a
   shared anchor or an analysis-copy rewrite to a new one (docs/writing-rules.md). Shrinking the existing ones is
   open.
-- First release (step 161): packaged as `codewatch-scan` (`codewatch` on PyPI is someone else's). 0.1.0 waits
-  for the maintainer to add the trusted publisher on pypi.org, then a `v0.1.0` tag on `main` publishes it
-  (CLAUDE.md, "Releases").
+- Released (step 161): `codewatch-scan` 0.1.0 (alpha) on PyPI since 2026-11-29, from tag `v0.1.0` (95b17d9).
+  Next releases only when the maintainer asks (CLAUDE.md, "Releases").
 
 ## Next steps
 

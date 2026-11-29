@@ -3029,4 +3029,8 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    - CI's new package job builds, installs the wheel on Python 3.12 outside the checkout, checks a small Flask app
      (exit 2 before setup, the SQL injection found by codewatch's own rule after), and `release.yml` publishes a
      `v*` tag the same way through trusted publishing. Tried locally the same way first.
+   - Published the same day: the maintainer added the trusted publisher, and tag `v0.1.0` on 95b17d9 (the merge
+     of PR #34, CI passed) ran release.yml, which built, checked and uploaded `codewatch-scan` 0.1.0. A fresh
+     `pip install codewatch-scan` reads its bundled rules and the data folder. The tag went on `detection-gaps`'
+     commit; `main` is fast-forwarded after the nightly as usual.
 

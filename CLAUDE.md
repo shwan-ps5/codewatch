@@ -58,7 +58,7 @@ real name, and never add one to commit messages, files or pull requests.
   origin/detection-gaps:main`, which refuses anything but a fast-forward) and say so in the morning summary.
 - Releases (PyPI `codewatch-scan`, step 161). Only when the maintainer asks. Set the new version in
   `pyproject.toml` on `detection-gaps`, let CI pass (its package job installs the wheel and runs a real check),
-  fast-forward `main`, then tag that commit `vX.Y.Z` and push the tag: `release.yml` checks that the tag matches
+  then tag that commit `vX.Y.Z` (`main` follows after the nightly, as usual) and push the tag: `release.yml` checks that the tag matches
   the version, runs the same wheel check and uploads through PyPI trusted publishing (no token anywhere). A
   version can't be uploaded twice, so a bad release is fixed by the next one. `make lock` changes also go into
   `pyproject.toml`'s analyzer pins (`tests/test_packaging.py` holds them equal).
