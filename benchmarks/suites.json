@@ -11792,6 +11792,63 @@
             "inc/integrations/providers",
             "inc/server"
           ]
+        },
+        {
+          "id": "GHSA-xh43-6gc2-xccj",
+          "cve": "CVE-2026-107639",
+          "repo": "https://github.com/ILIAS-eLearning/ILIAS.git",
+          "fix": "ad1423c365a7ffd25bac711d995c643ce2af65c6",
+          "cwe": [
+            78,
+            88
+          ],
+          "license": "GPL-3.0",
+          "summary": "ILIAS assImagemapQuestionGUI: argument injection through an uploaded image filename (CVE-2026-107639)",
+          "scope": [
+            "components/ILIAS/TestQuestionPool/classes"
+          ]
+        },
+        {
+          "id": "GHSA-3xjf-9q55-vxw4",
+          "cve": "CVE-2026-77380",
+          "repo": "https://github.com/bolt/core.git",
+          "fix": "41d7aaf73f7b75c70819208cde513da70f0d2055",
+          "cwe": [
+            918
+          ],
+          "license": "MIT",
+          "summary": "Bolt: Prevent SSRF due to unchecked followed redirects",
+          "scope": [
+            "src/Controller/Backend/Async"
+          ]
+        },
+        {
+          "id": "GHSA-8whc-2wmv-ww35",
+          "cve": "CVE-2026-54458",
+          "repo": "https://github.com/WWBN/AVideo.git",
+          "fix": "8be71e53ccbe9b84b30870db386fb4d2b11e1c16",
+          "cwe": [
+            79
+          ],
+          "license": "NOASSERTION",
+          "summary": "WWBN AVideo: Unauthenticated Stored DOM Cross-Site Scripting via Per-Client Metadata Broadcast in YPTSocket Plugin",
+          "scope": [
+            "plugin/YPTSocket"
+          ]
+        },
+        {
+          "id": "CVE-2026-93454",
+          "cve": "CVE-2026-93454",
+          "repo": "https://github.com/aureuserp/aureuserp.git",
+          "fix": "e0340553236691526f29ef34630f9575b7199c2b",
+          "cwe": [
+            79
+          ],
+          "license": "MIT",
+          "summary": "Aureus ERP: stored cross-site scripting in the Payment Term note field",
+          "scope": [
+            "plugins/webkul/accounts/src"
+          ]
         }
       ]
     },
@@ -16319,6 +16376,79 @@
           "scope": [
             "includes",
             "modules"
+          ]
+        },
+        {
+          "id": "GHSA-vxf4-mrgm-vp43",
+          "cve": "CVE-2026-69188",
+          "repo": "https://github.com/LabRedesCefetRJ/WeGIA.git",
+          "fix": "620ed2997ead2c7da6829e5b70dd0b81e2a2f98e",
+          "cwe": [
+            98
+          ],
+          "license": "CC-BY-4.0",
+          "summary": "Remote code execution in WeGIA",
+          "scope": [
+            "web/controle",
+            "web/html/configuracao"
+          ]
+        },
+        {
+          "id": "GHSA-v9gx-5qhj-jf7c",
+          "cve": "CVE-2026-54454",
+          "repo": "https://github.com/opencats/OpenCATS.git",
+          "fix": "7f151741598c36c8233ada4b6b64f12b721d4907",
+          "cwe": [
+            434
+          ],
+          "license": "NOASSERTION",
+          "summary": "Unrestricted file upload in OpenCATS",
+          "scope": [
+            "modules/import"
+          ]
+        },
+        {
+          "id": "GHSA-75qx-795q-v79g",
+          "cve": "CVE-2026-112904",
+          "repo": "https://github.com/givanz/Vvveb.git",
+          "fix": "aa29cb013e5037d75f6780741bac6b69b9d403a2",
+          "cwe": [
+            26
+          ],
+          "license": "AGPL-3.0",
+          "summary": "Path Traversal in nextRestore() and nextBackup()",
+          "scope": [
+            "admin/controller/tools"
+          ]
+        },
+        {
+          "id": "GHSA-2mfj-r695-5h9r",
+          "cve": "CVE-2026-34036",
+          "repo": "https://github.com/Dolibarr/dolibarr.git",
+          "fix": "743c22e57c0b2a017d6b92bec865d71ce6177a6a",
+          "cwe": [
+            98
+          ],
+          "license": "GPL-3.0",
+          "summary": "Dolibarr Core Discloses Sensitive Data via Authenticated Local File Inclusion in selectobject.php",
+          "scope": [
+            "htdocs/core/ajax",
+            "htdocs/core/lib"
+          ]
+        },
+        {
+          "id": "CVE-2026-39918",
+          "cve": "CVE-2026-39918",
+          "repo": "https://github.com/givanz/Vvveb.git",
+          "fix": "5162c1639130bd080ab63c7d856788cd59d6b3b7",
+          "cwe": [
+            94
+          ],
+          "license": "AGPL-3.0",
+          "summary": "Vvveb: unauthenticated remote code execution via PHP code injection into env.php during installation",
+          "scope": [
+            "install/controller",
+            "system"
           ]
         }
       ]

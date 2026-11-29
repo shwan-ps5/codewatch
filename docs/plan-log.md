@@ -3043,3 +3043,17 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    minutes into `disk.tsv`, puts the lowest of each in the summary and warns when a suite hit a full disk.
    `check-wheel.sh` removes its 1.3 GB work folder on exit (one was left in /tmp). `main` waits for a
    nightly that finishes.
+
+163. **Research batches 2026-11-28 new-4 to new-9 and 2026-11-29 new to new-6 reviewed** (217 rows read, 9
+   accepted: 4 open, 5 blind). Accepted into cve-pairs-php, each fix checked on GitHub (one parent, at most 3
+   source files and 120 lines, tests not counted) and its patch read against the claimed flow: ILIAS GHSA-xh43
+   (ad1423c, an uploaded image's client filename kept as the question image and later passed to an ImageMagick
+   command; the fix stores a random name with an allowlisted extension), Bolt GHSA-3xjf (41d7aaf, upload-from-URL
+   and embed fetches followed redirects to unchecked addresses; now NoPrivateNetworkHttpClient), AVideo GHSA-8whc
+   (8be71e5, WebSocket handshake page_title and selfURI broadcast into the page; now http(s) only and escaped)
+   and Aureus ERP CVE-2026-93454 (e034055, the Payment Term note stored and rendered as HtmlString; now
+   sanitized). The blind accepts (WeGIA GHSA-vxf4, OpenCATS GHSA-v9gx, Vvveb GHSA-75qx and CVE-2026-39918,
+   Dolibarr GHSA-2mfj) went into cve-pairs-blind-php-36 unread. Rejections kept as written, mostly libraries,
+   frameworks and language runtimes (NLTK, CPython, llama_index, CakePHP, axios), fixes spread over several
+   commits or over the size limit (Pulp Python's signed redirect is 6 files and 277 lines), stored data and
+   operator settings, and 24 SuiteCRM ids that all point at two bulk release commits. No Python case accepted.
