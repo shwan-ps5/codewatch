@@ -3034,3 +3034,12 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
      `pip install codewatch-scan` reads its bundled rules and the data folder. The tag went on `detection-gaps`'
      commit; `main` is fast-forwarded after the nightly as usual.
 
+
+162. **The nightly of 2026-11-29 died of a full disk** (commit 76cc9e0). The root disk filled at about 03:30
+   (another program logged the same error at 03:33) and the suites stopped with "No space left on device", so
+   there are no numbers for that night. Lint, tests (389) and the apps (205 findings, identical to 2026-11-28)
+   ran. The cause isn't known: by midday 126 GB were free again, the benchmark cache is 6.3 GB, and no Claude
+   session was running between 23:00 and 03:56. `nightly.sh` now samples free space on / and /tmp every five
+   minutes into `disk.tsv`, puts the lowest of each in the summary and warns when a suite hit a full disk.
+   `check-wheel.sh` removes its 1.3 GB work folder on exit (one was left in /tmp). `main` waits for a
+   nightly that finishes.

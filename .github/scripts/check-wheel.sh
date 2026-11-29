@@ -4,6 +4,7 @@
 # `codewatch setup` (codewatch's own rules must find the SQL injection). Run by CI and by the release workflow.
 set -euo pipefail
 WORK=$(mktemp -d)
+trap 'rm -rf "$WORK"' EXIT  # the venvs and analyzers take over a gigabyte
 export XDG_DATA_HOME=$WORK/data  # keeps `codewatch setup` away from the runner's own folders
 
 "${PYTHON:-python3}" -m venv "$WORK/build-env"
