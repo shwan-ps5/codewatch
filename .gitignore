@@ -12,3 +12,8 @@ tools/semgrep-venv/
 # Local scanner output and notes kept out of the repository.
 .scannerwork/
 *-comparison.md
+
+# Built packages.
+build/
+dist/
+core/bundled/

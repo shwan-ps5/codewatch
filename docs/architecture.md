@@ -26,6 +26,11 @@ core/duplicates.py, fingerprint.py ── one issue per problem per line ("also 
 upload (core/api.py) → models.py, ratings.py, gate.py → the web UI (views.py, templates/)
 ```
 
+Where codewatch's own files are (`core/paths.py`): a checkout reads its `catalog/` and `tools/` folders. A wheel
+carries copies of the rules and the tool files (configs, scripts, lock files) in `core/bundled/`, written by
+`setup.py` at build time, and `codewatch setup` installs the analyzers into `~/.local/share/codewatch/tools`,
+with the server's database beside it. `python -m codewatch` is manage.py for an installed package.
+
 ## The Semgrep pipeline (`core/analyzers/multi_tools.py`)
 
 Semgrep's open-source engine follows data within one function. codewatch adds two things around it.

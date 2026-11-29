@@ -14,9 +14,10 @@ import os
 from functools import lru_cache
 from pathlib import Path
 
+from ..paths import shipped
 from .merge import merge
 
-BUNDLED_DIR = Path(__file__).resolve().parents[2] / "catalog"
+BUNDLED_DIR = shipped("catalog")
 RUNTIME_DIR = Path(os.environ.get("CODEWATCH_CACHE", Path.home() / ".cache" / "codewatch")) / "catalog"
 CUSTOM_DIR = Path(os.environ.get("CODEWATCH_CUSTOM_RULES", BUNDLED_DIR / "custom"))
 RULES = "rules"
