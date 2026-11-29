@@ -3057,6 +3057,8 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    frameworks and language runtimes (NLTK, CPython, llama_index, CakePHP, axios), fixes spread over several
    commits or over the size limit (Pulp Python's signed redirect is 6 files and 277 lines), stored data and
    operator settings, and 24 SuiteCRM ids that all point at two bulk release commits. No Python case accepted.
+   2026-11-29 new-7 arrived during CI (5 read, none accepted): AsyncSSH (library), Databasement (a denylist made
+   stricter, and a Blade template injection whose fix is 6 files), Hi.Events (stored data) and Monkeytype (self-XSS).
 
 164. **A crashed nightly passed stale results to the gap runner** (2026-11-29). With no result files written,
    nightly.sh copied the repository's committed snapshot (2026-11-02, 33 Python cases) into the night's
