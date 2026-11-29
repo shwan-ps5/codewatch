@@ -39,6 +39,15 @@ get the Semgrep registry and complexity checks only.
 No server needed. Every analyzer runs locally on the files, and nothing is uploaded.
 
 ```bash
+pipx install codewatch-scan     # the package; the command is codewatch
+codewatch setup                 # Semgrep, checkov and the Node analyzers at their pinned versions (Node.js 20+)
+codewatch check --all           # every file; issues are listed, blocking ones marked !
+```
+
+`check` exits 1 when something blocks and 2 when an analyzer failed or isn't installed, so a missing tool never
+passes as a clean result. Or in Docker, with every analyzer in the image:
+
+```bash
 docker build -t codewatch https://github.com/shwan-ps5/codewatch.git
 docker run --rm -v "$PWD:/src" codewatch check --all       # every file; issues are listed, blocking ones marked !
 ```

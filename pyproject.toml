@@ -3,25 +3,48 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "codewatch"
+# "codewatch" on PyPI is someone else's project; the commands are still codewatch and codewatch-scan.
+name = "codewatch-scan"
 version = "0.1.0"
+description = "Security and quality checks for Python web apps (Django, Flask, FastAPI) and the JavaScript they ship"
+readme = "docs/pypi.md"
 requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE"]
+keywords = ["security", "sast", "static-analysis", "semgrep", "django", "flask", "fastapi", "code-quality"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Framework :: Django",
+    "Intended Audience :: Developers",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+    "Programming Language :: Python :: 3",
+    "Topic :: Security",
+    "Topic :: Software Development :: Quality Assurance",
+]
+# The analyzers at the versions in tools/analyzers.lock (tests/test_packaging.py keeps them equal), so a scan finds
+# what the benchmarks measured.
 dependencies = [
     "Django>=5.2,<6",
-    "ruff",
-    "radon",
-    "bandit",
-    "lizard",
-    "pip-audit",
-    "complexipy",
-    "basedpyright",
-    "detect-secrets",
+    "ruff==0.17.3",
+    "radon==6.0.1",
+    "bandit==1.9.4",
+    "lizard==1.24.3",
+    "pip-audit==2.10.1",
+    "complexipy==8.3.0",
+    "basedpyright==1.40.2",
+    "detect-secrets==1.5.0",
     "markdown-it-py",
     "PyYAML",
     "defusedxml",
 ]
+
+[project.urls]
+Homepage = "https://github.com/shwan-ps5/codewatch"
+Source = "https://github.com/shwan-ps5/codewatch"
+Issues = "https://github.com/shwan-ps5/codewatch/issues"
+Benchmarks = "https://github.com/shwan-ps5/codewatch/blob/detection-gaps/docs/benchmarks.md"
 
 [project.scripts]
 codewatch = "core.client:main"
@@ -34,6 +57,9 @@ mcp = ["mcp>=1.30,<2"]
 
 [tool.setuptools.packages.find]
 include = ["core*", "codewatch*"]
+
+[tool.setuptools.package-data]
+core = ["templates/**/*"]
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "codewatch.settings"

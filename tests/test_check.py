@@ -62,6 +62,15 @@ def test_an_analyzer_failing_means_the_files_were_not_checked(work, capsys, monk
     assert check(capsys)[0] == 2
 
 
+def test_an_analyzer_that_is_not_installed_means_the_files_were_not_checked(work, capsys, monkeypatch):
+    monkeypatch.setattr(Ruff, "available", lambda self: False)
+    (work / "app.py").write_text(OLD + "\nx = 1\n")
+    code = cli.main(["check"])
+    err = capsys.readouterr().err
+    assert code == 2 and "ruff can't run (ruff not found), so these files weren't fully checked. Run `codewatch setup`" in err
+    assert err.count("ruff not found") == 1
+
+
 def test_the_pre_commit_hook_runs_check(work):
     assert cli.main(["init", str(work), "--hook", "pre-commit"]) == 0
     hook = (work / ".git" / "hooks" / "pre-commit").read_text()

@@ -56,6 +56,12 @@ real name, and never add one to commit messages, files or pull requests.
   while CI ran) reads that batch too, then merges with `--match-head-commit`. `main` has no commits of its own: at
   least weekly, after a nightly whose numbers didn't regress, fast-forward it (`git push origin
   origin/detection-gaps:main`, which refuses anything but a fast-forward) and say so in the morning summary.
+- Releases (PyPI `codewatch-scan`, step 161). Only when the maintainer asks. Set the new version in
+  `pyproject.toml` on `detection-gaps`, let CI pass (its package job installs the wheel and runs a real check),
+  fast-forward `main`, then tag that commit `vX.Y.Z` and push the tag: `release.yml` checks that the tag matches
+  the version, runs the same wheel check and uploads through PyPI trusted publishing (no token anywhere). A
+  version can't be uploaded twice, so a bad release is fixed by the next one. `make lock` changes also go into
+  `pyproject.toml`'s analyzer pins (`tests/test_packaging.py` holds them equal).
 - Blind sets (`~/.cache/codewatch/blind*`, the `cve-pairs-blind-*` suites) are scanned once, at the end of a round,
   and never used to adjust rules. Held-out suites (SecurityEval Copilot/InCoder, Vulnerable-Code-Snippets JS) are
   measured, never tuned on.

@@ -15,6 +15,8 @@ from pathlib import Path
 
 from django.core.management.utils import get_random_secret_key
 
+from core import paths
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -105,11 +107,21 @@ WSGI_APPLICATION = 'codewatch.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
+
+def default_database():
+    """db.sqlite3 beside a source checkout; for an installed package, in the data folder (site-packages may not be
+    writable, and an upgrade would replace it)."""
+    if not paths.INSTALLED:
+        return BASE_DIR / 'db.sqlite3'
+    paths.DATA_HOME.mkdir(parents=True, exist_ok=True)
+    return paths.DATA_HOME / 'db.sqlite3'
+
+
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
         # CODEWATCH_DB: where the database lives (a mounted volume in a container).
-        'NAME': os.environ.get('CODEWATCH_DB') or BASE_DIR / 'db.sqlite3',
+        'NAME': os.environ.get('CODEWATCH_DB') or default_database(),
     }
 }
 
