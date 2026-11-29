@@ -321,9 +321,17 @@ def print_issues(issues, blocking, reviewed):
         print(f"= {issue_line(i)}\n    reviewed {review['status']}: {review['comment']}", flush=True)
 
 
+def tools_by_status(payload):
+    """{status: {analyzer: its detail, or ""}} for the analyzers in a payload."""
+    grouped = {}
+    for name, tool in payload["tools"].items():
+        grouped.setdefault(tool.get("status"), {})[name] = tool.get("detail", "")
+    return grouped
+
+
 def failed_tools(payload):
     """{analyzer: what went wrong} for each analyzer that failed, said aloud: their files weren't fully checked."""
-    failed = {name: t.get("detail", "") for name, t in payload["tools"].items() if t.get("status") == ERROR}
+    failed = tools_by_status(payload).get(ERROR, {})
     for name, detail in failed.items():
         log(f"codewatch check: {name} failed, so these files weren't fully checked: {detail[:300]}")
     return failed
@@ -332,7 +340,7 @@ def failed_tools(payload):
 def missing_tools(payload):
     """{analyzer: what's missing} for each analyzer these files needed that can't run, said aloud and counted as a
     failure: a check that skipped Semgrep must not pass as if it had run."""
-    missing = {name: t.get("detail", "") for name, t in payload["tools"].items() if t.get("status") == MISSING}
+    missing = tools_by_status(payload).get(MISSING, {})
     for name, detail in missing.items():
         log(f"codewatch check: {name} can't run ({detail}), so these files weren't fully checked. Run `codewatch "
             f"setup` (the JavaScript analyzers also need Node.js 20+), or list {name} in disabledAnalyzers in "
@@ -343,7 +351,8 @@ def missing_tools(payload):
 def tool_notes(payload):
     """What each analyzer said about its run (Semgrep giving up on rules in a file, which may hide findings), said
     aloud: a check that passes must not have quietly skipped part of a file."""
-    notes = {name: t["detail"] for name, t in payload["tools"].items() if t.get("status") not in {ERROR, MISSING} and t.get("detail")}
+    notes = {name: detail for status, tools in tools_by_status(payload).items() if status not in {ERROR, MISSING}
+             for name, detail in tools.items() if detail}
     for name, detail in notes.items():
         log(f"codewatch check: {name}: {detail[:300]}")
     return notes
