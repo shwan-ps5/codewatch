@@ -1,0 +1,138 @@
+{
+  "batch": "gap-notes-2026-11-29-2",
+  "status": "research only: not read yet",
+  "method": "The whole of ~/codewatch-research/gaps/misses.tsv: 7 rows, all Python cve-pairs-python, all task check-quotes and all pointing at gap-notes-2026-11-29-1.json (written by the previous run today). None was skipped. For each case I read that note's entry, the advisory JSON and the fix commit's message and per-file diff (gh api repos/O/R/commits/SHA), and the full file at the fix's parent for every line the note cites (gh api contents/PATH?ref=SHA^, raw), printing numbered excerpts. Five notes checked out field by field. Two had wrong line references and are marked 'wrong:' with the corrected text: GHSA-2689-cw26-6cpj (its routes.py source was quoted from another whoogle commit's parent; at this fix's parent 223f00c the request dict is captured at routes.py:143-145 and passed to from_params at :161, both inside before_request_func, not at :111-113 and :304) and GHSA-fqvv-jvhr-g5jc (the HttpClient wrapper is call() at http_client.py:36-37 and get() at :53-54, not :44-47). All probes had the case's source and sink in the same shape.",
+  "notes": [
+    {
+      "id": "GHSA-2689-cw26-6cpj",
+      "suite": "cve-pairs-python",
+      "task": "check-quotes",
+      "checks": "gap-notes-2026-11-29-1.json",
+      "cwe": [
+        78,
+        502
+      ],
+      "category": "ok",
+      "source": "wrong: app/routes.py:143-145 (fix parent) g.request_params = (request.args if request.method == 'GET' else request.form) in before_request_func, and :161 g.user_config = g.user_config.from_params(g.request_params) in the same hook; the 'preferences' key of that query string is the value (Flask query parameter)",
+      "sink": "ok",
+      "between": "wrong: Config.from_params() (app/models/config.py:193-194) takes params['preferences'] and calls self._decode_preferences(); the first character picks the branch (:250-251) and mode 'u' needs no key (:264), so one request reaches pickle.loads. The request dict itself is copied into flask.g in a before_request hook (routes.py:143-145) and passed into a Config method at routes.py:161, so the value travels through a g attribute and two project methods before the sink. The fix encodes with json.dumps and decodes with json.loads in _encode_preferences/_decode_preferences.",
+      "fix": "ok",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-9jj8-v89v-xjvw",
+      "suite": "cve-pairs-python",
+      "task": "check-quotes",
+      "checks": "gap-notes-2026-11-29-1.json",
+      "cwe": [
+        22
+      ],
+      "category": "ok",
+      "source": "ok",
+      "sink": "ok",
+      "between": "ok",
+      "fix": "ok",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-9mq4-9556-6qxq",
+      "suite": "cve-pairs-python",
+      "task": "check-quotes",
+      "checks": "gap-notes-2026-11-29-1.json",
+      "cwe": [
+        94,
+        1336
+      ],
+      "category": "ok",
+      "source": "ok",
+      "sink": "ok",
+      "between": "ok",
+      "fix": "ok",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-fqvv-jvhr-g5jc",
+      "suite": "cve-pairs-python",
+      "task": "check-quotes",
+      "checks": "gap-notes-2026-11-29-1.json",
+      "cwe": [
+        306,
+        918
+      ],
+      "category": "ok",
+      "source": "ok",
+      "sink": "ok",
+      "between": "wrong: serializer.create() (serializers.py:214) splits validated_data['attachments'] on ',' at :254-264 and calls jira_client.add_attachments_to_issue(issue_id, attachments) at :265; client.py:135-150 then loops the list and fetches each url at :150. HttpClient (src/firefighter/firefighter/http_client.py) is a project wrapper: call() at :36-37 does getattr(self._client, method)(url, **kwargs) on the httpx client and get() at :53-54 calls it, so the request code never calls httpx.get/requests.get itself. The value crosses two project modules and that wrapper. The fix requires BearerTokenAuthentication + IsAuthenticated on the view and adds parse_attachment_urls()/_validate_attachment_url() in the serializer (http/https only, at most 10, getaddrinfo private/loopback/link-local rejection) before the fetch.",
+      "fix": "ok",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-g53g-q539-93cv",
+      "suite": "cve-pairs-python",
+      "task": "check-quotes",
+      "checks": "gap-notes-2026-11-29-1.json",
+      "cwe": [
+        918
+      ],
+      "category": "ok",
+      "source": "ok",
+      "sink": "ok",
+      "between": "ok",
+      "fix": "ok",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-h454-rq3m-89rc",
+      "suite": "cve-pairs-python",
+      "task": "check-quotes",
+      "checks": "gap-notes-2026-11-29-1.json",
+      "cwe": [
+        22
+      ],
+      "category": "ok",
+      "source": "ok",
+      "sink": "ok",
+      "between": "ok",
+      "fix": "ok",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-r25m-cr6v-p9hq",
+      "suite": "cve-pairs-python",
+      "task": "check-quotes",
+      "checks": "gap-notes-2026-11-29-1.json",
+      "cwe": [
+        22
+      ],
+      "category": "ok",
+      "source": "ok",
+      "sink": "ok",
+      "between": "ok",
+      "fix": "ok",
+      "probe": "ok",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_dda00e674ffeGsBD5haSZwNbFp",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 1,
+    "turns": 23,
+    "tool_calls": 28,
+    "tool_errors": 0,
+    "chars_read": 182225,
+    "tokens": {
+      "input": 58480,
+      "cache_read": 1709568,
+      "output": 23651,
+      "reasoning": 0
+    },
+    "usd": 0.028
+  }
+}
