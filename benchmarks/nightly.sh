@@ -6,7 +6,8 @@
 #   benchmarks/nightly.sh [BRANCH]        (default: the branch checked out in this repository)
 #
 # Writes ~/.cache/codewatch/nightly/YYYY-MM-DD/: summary.txt (what changed since the previous report), suites.txt,
-# apps.txt (one finding per line), triage.md (Ollama drafts of the new findings), results/ (the suites' result files) and log.txt.
+# apps.txt (one finding per line), triage.md (Ollama drafts of the new findings), results/ (the suites' result files), disk.tsv (free space
+# every five minutes) and log.txt.
 # summary.txt ends with what the research runs did in the last 24 hours. Blind suites are never run.
 set -u
 REPO=$(cd "$(dirname "$0")/.." && pwd)
@@ -15,7 +16,9 @@ BASE=$HOME/.cache/codewatch/nightly
 SRC=$BASE/src
 OUT=$BASE/$(date +%F)
 APPS=$HOME/.config/codewatch/nightly-apps.txt
-PREV=$(ls -d "$BASE"/20??-??-?? 2>/dev/null | grep -v "$OUT" | tail -1)
+# The last run that scored the suites: a crashed one has no results to compare with.
+PREV=$(ls -d "$BASE"/20??-??-?? 2>/dev/null | grep -v "$OUT" | while read -r d; do
+    [ -s "$d/results/cve-pairs-python.json" ] && echo "$d"; done | tail -1)
 mkdir -p "$OUT"
 exec > "$OUT/log.txt" 2>&1
 
@@ -34,6 +37,16 @@ if [ ! -x tools/semgrep-venv/bin/semgrep ]; then
     echo "FAILED: no tools/semgrep-venv (run make tools in $REPO)"; exit 1
 fi
 echo "commit $(git rev-parse --short HEAD) ($BRANCH), started $(date '+%F %T')"
+# Free space every five minutes (disk.tsv: time, GB free on /, MB free on /tmp): the run of 2026-11-29 died of a
+# full disk and nothing said when it filled or which disk.
+echo "time	root_free_gb	tmp_free_mb" > "$OUT/disk.tsv"
+( while :; do
+    printf '%s\t%s\t%s\n' "$(date +%T)" "$(df -BG --output=avail / | tail -1 | tr -dc 0-9)" \
+        "$(df -BM --output=avail /tmp | tail -1 | tr -dc 0-9)" >> "$OUT/disk.tsv"
+    sleep 300
+  done ) &
+SAMPLER=$!
+trap 'kill "$SAMPLER" 2>/dev/null' EXIT
 
 "$REPO/venv/bin/ruff" check . > "$OUT/lint.txt" 2>&1; echo "lint: $(tail -1 "$OUT/lint.txt")"
 "$REPO/venv/bin/pytest" -q -n auto > "$OUT/tests.txt" 2>&1; echo "tests: $(tail -1 "$OUT/tests.txt")"
@@ -44,10 +57,20 @@ if [ "${skipped:-0}" -gt 5 ]; then echo "FAILED: $skipped tests skipped"; exit 1
 start=$(date +%s)
 # Each fetch and scan's seconds, per analyzer: the "== time" section of the summary.
 rm -f "$OUT/timings.tsv"
+touch "$OUT/.suites-started"
 CODEWATCH_BENCH_TIMINGS="$OUT/timings.tsv" "$PY" benchmarks/devtools.py bench > "$OUT/suites.txt" 2>&1
 echo "suites: $(( ($(date +%s) - start) / 60 )) min"
 grep -q "Traceback" "$OUT/suites.txt" && echo "WARNING: a scan crashed, see suites.txt"
-mkdir -p "$OUT/results" && cp benchmarks/results/*.json benchmarks/results/*.md "$OUT/results/" 2>/dev/null
+grep -q "No space left on device" "$OUT/suites.txt" && echo "WARNING: a disk filled up, see disk.tsv"
+# Only the result files this run wrote. On 2026-11-29 the suites crashed, the copy took the snapshot committed on
+# 2026-11-02 instead, and the gap runner wrote notes for cases that had been found for weeks.
+mapfile -t fresh < <(find benchmarks/results -maxdepth 1 \( -name '*.json' -o -name '*.md' \) -newer "$OUT/.suites-started")
+if [ "${#fresh[@]}" -gt 0 ]; then
+    mkdir -p "$OUT/results" && cp "${fresh[@]}" "$OUT/results/"
+else
+    echo "WARNING: the suites wrote no results, so this run has none (the gap runner keeps the previous run's)"
+fi
+rm -f "$OUT/.suites-started"
 git checkout -q -- benchmarks/results
 
 if [ -f "$APPS" ]; then
@@ -69,6 +92,9 @@ fi
     echo "commit $(git rev-parse --short HEAD) ($BRANCH), $(date '+%F %T')"
     cat "$OUT/lint.txt" | tail -1; tail -1 "$OUT/tests.txt"
     grep '^triage:' "$OUT/log.txt" 2>/dev/null
+    awk -F'\t' 'NR > 1 && $2 != "" { if (r == "" || $2 + 0 < r) { r = $2; rt = $1 } if (t == "" || $3 + 0 < t) { t = $3; tt = $1 } }
+        END { if (r != "") printf "disk: least free %s GB on / at %s, %s MB on /tmp at %s\n", r, rt, t, tt }' "$OUT/disk.tsv"
+    grep '^WARNING' "$OUT/log.txt" 2>/dev/null
     echo; echo "== suites"; grep -v '^ ' "$OUT/suites.txt"
     if [ -n "$PREV" ]; then
         echo; echo "== compared with $(basename "$PREV")"

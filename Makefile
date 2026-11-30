@@ -13,6 +13,7 @@ lock:
 	printf 'ruff\nbandit\nradon\nlizard\npip-audit\ncomplexipy\nbasedpyright\ndetect-secrets\n' | uv pip compile - --upgrade --generate-hashes --no-header -q -o tools/analyzers.lock
 	for t in semgrep checkov; do echo $$t | uv pip compile - --upgrade --generate-hashes --no-header -q -o tools/$$t.lock; done
 	cd tools && npm outdated || true   # then set new exact versions in tools/package.json and run npm install
+	@echo "Now set the analyzers.lock versions of the eight analyzers in pyproject.toml too (tests/test_packaging.py checks)."
 
 test:
 	venv/bin/pytest -q -n auto

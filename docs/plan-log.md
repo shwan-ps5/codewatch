@@ -3009,3 +3009,45 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
      not precision). Python open-redirect has 33 findings in 3 of them.
    - CONTRIBUTING.md, docs/architecture.md, docs/benchmarks.md. GitHub's default branch is now `detection-gaps`.
      README scope: Python is the main product; JS/TS and PHP are earlier-stage.
+
+161. **A PyPI package** (2026-11-29, branch `pypi-packaging`). Asked whether codewatch could go on PyPI: not as it
+   was. A built wheel had 84 files and none of the rules, templates or tool configs, the rules and tools were found
+   by paths into a checkout, and with Semgrep missing `check` passed quietly (a missing analyzer was only a
+   status). `codewatch` on PyPI is another project, so the maintainer chose `codewatch-scan`; the commands stay
+   `codewatch` and `codewatch-scan`.
+   - `core/paths.py`: a checkout's folders, else `core/bundled/` (rules and tool files that `setup.py` copies into
+     the wheel) and `~/.local/share/codewatch` for the tools and the database. A checkout and an editable install
+     behave as before.
+   - `codewatch setup` installs semgrep and checkov (a venv each, with hashes) and `npm ci`, from the shipped lock
+     files (`core/tool_setup.py`, which the catalogue's tool upgrade now uses too). Semgrep isn't a dependency:
+     its pins clash with codewatch's, which is why it had its own venv already.
+   - `check` now exits 2 when an analyzer the files need can't run, naming it once and saying what to do
+     (`test_an_analyzer_that_is_not_installed_means_the_files_were_not_checked`).
+   - Background scans and catalogue updates run `python -m codewatch` instead of the checkout's manage.py.
+   - pyproject: metadata, a short PyPI page (docs/pypi.md), Alpha, and the eight Python analyzers pinned at
+     their `analyzers.lock` versions (`tests/test_packaging.py`).
+   - CI's new package job builds, installs the wheel on Python 3.12 outside the checkout, checks a small Flask app
+     (exit 2 before setup, the SQL injection found by codewatch's own rule after), and `release.yml` publishes a
+     `v*` tag the same way through trusted publishing. Tried locally the same way first.
+   - Published the same day: the maintainer added the trusted publisher, and tag `v0.1.0` on 95b17d9 (the merge
+     of PR #34, CI passed) ran release.yml, which built, checked and uploaded `codewatch-scan` 0.1.0. A fresh
+     `pip install codewatch-scan` reads its bundled rules and the data folder. The tag went on `detection-gaps`'
+     commit; `main` is fast-forwarded after the nightly as usual.
+
+
+162. **The nightly of 2026-11-29 died of a full disk** (commit 76cc9e0). The root disk filled at about 03:30
+   (another program logged the same error at 03:33) and the suites stopped with "No space left on device", so
+   there are no numbers for that night. Lint, tests (389) and the apps (205 findings, identical to 2026-11-28)
+   ran. The cause isn't known: by midday 126 GB were free again, the benchmark cache is 6.3 GB, and no Claude
+   session was running between 23:00 and 03:56. `nightly.sh` now samples free space on / and /tmp every five
+   minutes into `disk.tsv`, puts the lowest of each in the summary and warns when a suite hit a full disk.
+   `check-wheel.sh` removes its 1.3 GB work folder on exit (one was left in /tmp). `main` waits for a
+   nightly that finishes.
+
+164. **A crashed nightly passed stale results to the gap runner** (2026-11-29). With no result files written,
+   nightly.sh copied the repository's committed snapshot (2026-11-02, 33 Python cases) into the night's
+   results/, and export_misses, which takes the newest nightly with results, gave the gap runner that month-old
+   list: gap-notes-2026-11-29-1 and -2 are about ten cases all found on 2026-11-28. nightly.sh now copies only
+   result files written during the run (warning when there are none), and compares with the last run that
+   scored the suites. The 11-29 folder's copy is renamed results-stale-copy-of-2026-11-02, so the runner works
+   from 2026-11-28 again (11 still-flagged rows, those of gap-notes-2026-11-28-1).

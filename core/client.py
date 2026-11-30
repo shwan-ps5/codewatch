@@ -18,7 +18,7 @@ import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 
-from .analyzers.base import node_tool
+from .analyzers.base import TOOLS_DIR, node_tool
 from .catalog import custom_semgrep_rules
 from .collect import GitError, LocalRepo, ScanConfig, ScanInput, choose_reference, collect, excluded
 
@@ -27,6 +27,7 @@ COVERAGE_CANDIDATES = ["coverage.xml", "coverage/cobertura-coverage.xml", "cover
 HOOK_MARKER = "# installed by codewatch init"
 COVERAGE = "coverage"
 ERROR = "error"
+MISSING = "missing"
 STORE_TRUE = "store_true"
 
 
@@ -320,18 +321,38 @@ def print_issues(issues, blocking, reviewed):
         print(f"= {issue_line(i)}\n    reviewed {review['status']}: {review['comment']}", flush=True)
 
 
+def tools_by_status(payload):
+    """{status: {analyzer: its detail, or ""}} for the analyzers in a payload."""
+    grouped = {}
+    for name, tool in payload["tools"].items():
+        grouped.setdefault(tool.get("status"), {})[name] = tool.get("detail", "")
+    return grouped
+
+
 def failed_tools(payload):
     """{analyzer: what went wrong} for each analyzer that failed, said aloud: their files weren't fully checked."""
-    failed = {name: t.get("detail", "") for name, t in payload["tools"].items() if t.get("status") == ERROR}
+    failed = tools_by_status(payload).get(ERROR, {})
     for name, detail in failed.items():
         log(f"codewatch check: {name} failed, so these files weren't fully checked: {detail[:300]}")
     return failed
 
 
+def missing_tools(payload):
+    """{analyzer: what's missing} for each analyzer these files needed that can't run, said aloud and counted as a
+    failure: a check that skipped Semgrep must not pass as if it had run."""
+    missing = tools_by_status(payload).get(MISSING, {})
+    for name, detail in missing.items():
+        log(f"codewatch check: {name} can't run ({detail}), so these files weren't fully checked. Run `codewatch "
+            f"setup` (the JavaScript analyzers also need Node.js 20+), or list {name} in disabledAnalyzers in "
+            f"{CONFIG_FILE}")
+    return missing
+
+
 def tool_notes(payload):
     """What each analyzer said about its run (Semgrep giving up on rules in a file, which may hide findings), said
     aloud: a check that passes must not have quietly skipped part of a file."""
-    notes = {name: t["detail"] for name, t in payload["tools"].items() if t.get("status") != ERROR and t.get("detail")}
+    notes = {name: detail for status, tools in tools_by_status(payload).items() if status not in {ERROR, MISSING}
+             for name, detail in tools.items() if detail}
     for name, detail in notes.items():
         log(f"codewatch check: {name}: {detail[:300]}")
     return notes
@@ -339,7 +360,8 @@ def tool_notes(payload):
 
 def cmd_check(args):
     """Every analyzer on some files, nothing uploaded and nothing run: exit 1 if a changed line has a bug, a
-    vulnerability or a blocker/critical issue, 2 if an analyzer failed (the files weren't fully checked)."""
+    vulnerability or a blocker/critical issue, 2 if an analyzer failed or isn't installed (the files weren't fully
+    checked)."""
     repo = LocalRepo(".")
     cfg = check_config(args, repo, load_config(repo.root))
     files = checked_files(repo, args, cfg)
@@ -355,7 +377,7 @@ def cmd_check(args):
     blocking = [i for i in issues if blocks(i, changed, args.strict)] + unused_reviews(args, reviews, reviewed)
     print_issues(issues, blocking, reviewed)
     tool_notes(payload)
-    failed = failed_tools(payload)
+    failed = failed_tools(payload) | missing_tools(payload)
     where = "anywhere in these files" if changed is None else "on changed lines"
     log(f"{len(issues)} open issue(s) and {len(reviewed)} reviewed in {len(files)} file(s); "
         f"{len(blocking)} blocking {where} (marked !)")
@@ -459,7 +481,7 @@ def coverage_commands(root, conf):
     if package.exists() and json.loads(package.read_text()).get("scripts", {}).get("test"):
         c8 = node_tool("c8")
         if c8 is None:
-            raise ClientError("c8 missing: run npm ci --prefix tools in the codewatch checkout")
+            raise ClientError("c8 missing: run codewatch setup")
         return [[c8, "--reporter=cobertura", "--reports-dir=coverage", "npm", "test"]]
     raise ClientError(f"Don't know how to run these tests; set testCommand in {CONFIG_FILE}")
 
@@ -567,21 +589,38 @@ def build_parser():
     init.add_argument("--url")
     init.add_argument("--hook", choices=["pre-push", "pre-commit", "none"], default="none")
     init.add_argument("--strict", action=STORE_TRUE, help="Make the hook block when the quality gate fails")
+    setup = sub.add_parser("setup", help="Install the analyzers codewatch runs, at the versions it is tested with")
+    setup.add_argument("--browser", action=STORE_TRUE,
+                       help="Also Chromium, for the accessibility checks of live pages (axe)")
     bench = sub.add_parser("benchmark", help="Score codewatch against suites with known vulnerabilities")
     bench.add_argument("suites", nargs="*", help="Suite names from benchmarks/suites.json (default: all)")
     return parser
 
 
+def cmd_setup(args):
+    from .tool_setup import install_tools
+
+    log(f"Installing codewatch's analyzers into {TOOLS_DIR} (the versions and hashes it is tested with)")
+    if install_tools(log, browser=args.browser):
+        log("codewatch setup: done")
+        return 0
+    log("codewatch setup: some analyzers weren't installed (see above); codewatch check will say which")
+    return 2
+
+
 def cmd_benchmark(args):
-    from .benchmark import WORKERS
+    from .benchmark import ROOT, WORKERS
     from .benchmark import run as run_benchmarks
+
+    if not ROOT.is_dir():
+        raise ClientError("benchmarks run from a source checkout (git clone https://github.com/shwan-ps5/codewatch)")
 
     for name, result in run_benchmarks(args.suites or None, log=log, workers=WORKERS).items():
         log(f"{name}: {json.dumps(result['overall'])}")
     return 0
 
 
-COMMANDS = {"scan": cmd_scan, "check": cmd_check, COVERAGE: cmd_coverage, "init": cmd_init,
+COMMANDS = {"scan": cmd_scan, "check": cmd_check, COVERAGE: cmd_coverage, "init": cmd_init, "setup": cmd_setup,
             "benchmark": cmd_benchmark}
 
 

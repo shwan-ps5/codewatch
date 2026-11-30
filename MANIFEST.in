@@ -1,0 +1,6 @@
+# The source distribution carries what setup.py bundles into a wheel (see core/paths.py).
+graft catalog
+include tools/package.json tools/package-lock.json tools/*.lock tools/*.config.js tools/*.config.json tools/*.mjs
+include docs/pypi.md
+graft core/templates
+global-exclude __pycache__ *.py[cod]

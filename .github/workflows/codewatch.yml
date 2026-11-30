@@ -62,3 +62,22 @@ jobs:
       - uses: ./.github/actions/setup
       - name: Re-score the smoke CVE pairs
         run: venv/bin/python benchmarks/smoke.py --workers 3
+
+  # The PyPI package as a user gets it: built, installed from the wheel into a clean venv on the oldest Python it
+  # claims, and run on a small vulnerable app before and after `codewatch setup` (.github/scripts/check-wheel.sh).
+  package:
+    name: PyPI package installs and works
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        with:
+          node-version: "22"
+      - name: Build, install the wheel, check a vulnerable app with it
+        run: .github/scripts/check-wheel.sh
