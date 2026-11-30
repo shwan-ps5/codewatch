@@ -3044,6 +3044,22 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    `check-wheel.sh` removes its 1.3 GB work folder on exit (one was left in /tmp). `main` waits for a
    nightly that finishes.
 
+163. **Research batches 2026-11-28 new-4 to new-9 and 2026-11-29 new to new-6 reviewed** (217 rows read, 9
+   accepted: 4 open, 5 blind). Accepted into cve-pairs-php, each fix checked on GitHub (one parent, at most 3
+   source files and 120 lines, tests not counted) and its patch read against the claimed flow: ILIAS GHSA-xh43
+   (ad1423c, an uploaded image's client filename kept as the question image and later passed to an ImageMagick
+   command; the fix stores a random name with an allowlisted extension), Bolt GHSA-3xjf (41d7aaf, upload-from-URL
+   and embed fetches followed redirects to unchecked addresses; now NoPrivateNetworkHttpClient), AVideo GHSA-8whc
+   (8be71e5, WebSocket handshake page_title and selfURI broadcast into the page; now http(s) only and escaped)
+   and Aureus ERP CVE-2026-93454 (e034055, the Payment Term note stored and rendered as HtmlString; now
+   sanitized). The blind accepts (WeGIA GHSA-vxf4, OpenCATS GHSA-v9gx, Vvveb GHSA-75qx and CVE-2026-39918,
+   Dolibarr GHSA-2mfj) went into cve-pairs-blind-php-36 unread. Rejections kept as written, mostly libraries,
+   frameworks and language runtimes (NLTK, CPython, llama_index, CakePHP, axios), fixes spread over several
+   commits or over the size limit (Pulp Python's signed redirect is 6 files and 277 lines), stored data and
+   operator settings, and 24 SuiteCRM ids that all point at two bulk release commits. No Python case accepted.
+   2026-11-29 new-7 arrived during CI (5 read, none accepted): AsyncSSH (library), Databasement (a denylist made
+   stricter, and a Blade template injection whose fix is 6 files), Hi.Events (stored data) and Monkeytype (self-XSS).
+
 164. **A crashed nightly passed stale results to the gap runner** (2026-11-29). With no result files written,
    nightly.sh copied the repository's committed snapshot (2026-11-02, 33 Python cases) into the night's
    results/, and export_misses, which takes the newest nightly with results, gave the gap runner that month-old
@@ -3051,3 +3067,11 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    result files written during the run (warning when there are none), and compares with the last run that
    scored the suites. The 11-29 folder's copy is renamed results-stale-copy-of-2026-11-02, so the runner works
    from 2026-11-28 again (11 still-flagged rows, those of gap-notes-2026-11-28-1).
+
+165. **Research batches 2026-11-29 new-8 and 2026-11-30 new reviewed** (2026-11-30). One case accepted: Umami
+   CVE-2026-138445 (98937e7, open) into cve-pairs-javascript. POST /api/reports/* filters from the JSON body were
+   spread into each filter object, so a client-supplied prefix or column reached the column expression that the
+   SQL builder concatenates into the WHERE clause; the fix copies only operator and value from the client. Scope
+   widened from the runner's src/lib/params.ts to src/lib so the SQL builders beside it are scanned too.
+   Rejections kept as written: CHGNet (torch.load of local model files in a library), OpenCLI (CLI plugin
+   installer) and OpenAgents (the only fix is an unmerged pull request that changes a default).
