@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2026-11-30-1",
-  "status": "research only: not read yet",
+  "status": "read 2026-11-30 (PLAN.md step 166): PHP, kept as a lead (Python first)",
   "method": "misses.tsv held one row, the missed PHP case CVE-2026-138152 (cve-pairs-php); read its fix commit 4654cc1467ecdfc49290fe24a94b84abaef21580 and, at its parent 773c32e, inc/integrations/providers/class-mailchimp.php, inc/server/class-form-server.php and inc/integrations/api/form-request-data.php for the source, the steps between and the sink.",
   "notes": [
     {

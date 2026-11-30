@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2026-11-28-1",
-  "status": "research only: not read yet",
+  "status": "read 2026-11-30 (PLAN.md step 166): no rule change; roxy-wi's typed route parameter kept as a lead",
   "method": "The whole of ~/codewatch-research/gaps/misses.tsv: 11 rows, all still-flagged and all in Python (10 cve-pairs-python, 1 cve-pairs-python-nonhttp), so all 11 were read and none skipped. For each case I read the fix commit's message and diff (gh api repos/O/R/commits/SHA) and the changed files at the fix commit (gh api contents?ref=SHA, raw), plus the parent of psiturk/experiment.py and mlflow/server/auth/__init__.py to see the vulnerable side, the postgraas_server management_resources.py and roxy-wi common/class_models helpers, the SQLBot datasource API and model files, and the mcp-for-stata mcp_servers.py tool layer, all at the fix commit; 1.5-2 s between API calls, no scans. Notes are still-flagged notes (no recheck, check-quotes or missed tasks in this row set). 0 rows of misses.tsv remain unread.",
   "notes": [
     {
