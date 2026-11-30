@@ -3122,6 +3122,20 @@
           "scope": [
             "server/controller"
           ]
+        },
+        {
+          "id": "CVE-2026-138445",
+          "cve": "CVE-2026-138445",
+          "repo": "https://github.com/umami-software/umami.git",
+          "fix": "98937e71bd776a44c58190051a58cdac811a5daf",
+          "cwe": [
+            89
+          ],
+          "license": "MIT",
+          "summary": "Umami: Reports API object filters copied a client-supplied prefix/column into the SQL column expression (CVE-2026-138445)",
+          "scope": [
+            "src/lib"
+          ]
         }
       ]
     },

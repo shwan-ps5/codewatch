@@ -3067,3 +3067,11 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    result files written during the run (warning when there are none), and compares with the last run that
    scored the suites. The 11-29 folder's copy is renamed results-stale-copy-of-2026-11-02, so the runner works
    from 2026-11-28 again (11 still-flagged rows, those of gap-notes-2026-11-28-1).
+
+165. **Research batches 2026-11-29 new-8 and 2026-11-30 new reviewed** (2026-11-30). One case accepted: Umami
+   CVE-2026-138445 (98937e7, open) into cve-pairs-javascript. POST /api/reports/* filters from the JSON body were
+   spread into each filter object, so a client-supplied prefix or column reached the column expression that the
+   SQL builder concatenates into the WHERE clause; the fix copies only operator and value from the client. Scope
+   widened from the runner's src/lib/params.ts to src/lib so the SQL builders beside it are scanned too.
+   Rejections kept as written: CHGNet (torch.load of local model files in a library), OpenCLI (CLI plugin
+   installer) and OpenAgents (the only fix is an unmerged pull request that changes a default).
