@@ -3075,3 +3075,15 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    widened from the runner's src/lib/params.ts to src/lib so the SQL builders beside it are scanned too.
    Rejections kept as written: CHGNet (torch.load of local model files in a library), OpenCLI (CLI plugin
    installer) and OpenAgents (the only fix is an unmerged pull request that changes a default).
+
+166. **Gap notes 2026-11-28-1 and 2026-11-30-1 read** (2026-11-30). No rule change. Of the 11 Python fixes still
+   flagged, 8 are third-party audit rules that flag by shape in review mode (Semgrep's render-template-string,
+   make-response, raw-html-format and sqlalchemy-execute-raw-query; bandit B602, B608 and B704). The value is
+   escaped, quoted with psycopg2's Identifier, replaced by a database row, or never request data. Tautulli
+   CVE-2026-52835's :3937 is right to stay flagged: the fix left that copy from a caller-named path. lollms
+   GHSA-hq38 is quiet in verdict mode at its fix (sanitize_path is a known-safe name), so the note's "no
+   pattern" is wrong; review mode keeps the name-trusted check as a hotspot, as intended. Kept as a lead, with
+   its quotes checked against aecc797: roxy-wi CVE-2026-33076/-33077, where flask_pydantic's @validate() with a
+   `server_ip: Union[IPvAnyAddress, DomainName]` parameter (and common.is_ip_or_dns) stands between the route
+   value and the config path. The PHP note (CVE-2026-138152, an API key's data-centre segment kept on a property
+   and put into a URL's host) waits for PHP work.
