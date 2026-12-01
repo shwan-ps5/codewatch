@@ -3087,3 +3087,16 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    `server_ip: Union[IPvAnyAddress, DomainName]` parameter (and common.is_ip_or_dns) stands between the route
    value and the config path. The PHP note (CVE-2026-138152, an API key's data-centre segment kept on a property
    and put into a URL's host) waits for PHP work.
+
+167. **Research batches 2026-11-30 new-2 to new-10 reviewed** (2026-12-01). Three cases accepted, all open:
+   baserCMS CVE-2026-120962 (79eba73, cve-pairs-php: the site-search term and indexed titles went through
+   BcBaserHelper::mark() into a <strong> tag unescaped, and the template linked them with escape=false; mark()
+   now escapes by default), GLPI CVE-2026-139990 (7dd5eba, cve-pairs-php: the planning availability check's
+   `begin`/`end` from $_GET were concatenated into QueryExpression strings; now $DB::quoteValue()) and the
+   JPMorgan documentation MCP server CVE-2026-139902 (6649f9c, cve-pairs-python-nonhttp: the related() tool
+   fetched a caller-supplied URL with no host check; now an allowlist plus a private-address check on every
+   redirect hop). Rejections kept as written: libraries (python-semver, node-mysql2, html-minifier-next,
+   CPython, languagemodels), fixes over the size limit (fusionpbx, Breeze, Databasement, pluggedin-app,
+   pinepaper's MCP server, baserCMS's MCP tool), unmerged pull requests (OctoPrint, openSIS), stored or
+   administrator-set data (two FV Player shortcode attributes, baserCMS mail settings, AIL's export URL), CLI
+   tools, other languages and one withdrawn advisory.
