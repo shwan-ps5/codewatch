@@ -1,0 +1,37 @@
+{
+  "batch": "gap-notes-2026-11-30-1",
+  "status": "read 2026-11-30 (PLAN.md step 166): PHP, kept as a lead (Python first)",
+  "method": "misses.tsv held one row, the missed PHP case CVE-2026-138152 (cve-pairs-php); read its fix commit 4654cc1467ecdfc49290fe24a94b84abaef21580 and, at its parent 773c32e, inc/integrations/providers/class-mailchimp.php, inc/server/class-form-server.php and inc/integrations/api/form-request-data.php for the source, the steps between and the sink.",
+  "notes": [
+    {
+      "id": "CVE-2026-138152",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        918
+      ],
+      "category": "functions",
+      "source": "inc/server/class-form-server.php:863 `$valid_api_key = $service::validate_api_key( $form_data->get_data_from_payload( 'apiKey' ) );` (set_api_key() at :865), reached from the `listId` handler of the `POST /form/editor` REST route (:226-234, `current_user_can( 'edit_posts' )` -> :248-268 `editor()`); the payload is the request's JSON body, read at inc/integrations/api/form-request-data.php:156-158 (`json_decode( $request->get_body(), true )`) and returned by :211 from `$this->request_data['payload']['apiKey']`",
+      "sink": "inc/integrations/providers/class-mailchimp.php:78 `$url = 'https://' . $this->server_name . '.api.mailchimp.com/3.0/lists?count=1000';` then :91 `$response = wp_remote_get( $url, $args );` (the same host is built at :125/:146, :255/:263 and :312/:323)",
+      "between": "set_api_key() (class-mailchimp.php:183-194) stores `$key_info[1]` of `explode( '-', $api_key )` in `$this->server_name`; validate_api_key() (:219-235) only requires exactly two dash-separated segments, so `x-attacker:8443/r#` passes and the `#` ends the host at `attacker:8443` in the URL get_lists() (:73-91) fetches, called through get_information_from_provider() (:280-287). The value crosses class-form-server.php -> set_api_key() -> get_lists() and is held on a property, which the rule's `interprocedural: false` cannot follow. Second explanation: source, the value is read through the project wrapper Form_Data_Request::get_data_from_payload() rather than a superglobal or a `$request->get()` pattern.",
+      "fix": "adds `preg_match( '/^[a-z0-9]+$/', $key_info[1] )` to validate_api_key() so the data center can only be a bare token, and changes the requests to wp_safe_remote_get()/wp_safe_remote_post() so a redirect to a private or loopback address is refused",
+      "probe": "<?php\n// POST /wp-json/plugin/v1/form/editor\n// {\"provider\":\"mailchimp\",\"apiKey\":\"x-attacker:8443/r#\"}\n$payload = json_decode( file_get_contents( 'php://input' ), true );\n\nclass Provider {\n    private $host = '';\n    public function set_key( $key ) {\n        $parts = explode( '-', $key );\n        if ( 2 === count( $parts ) ) {\n            $this->host = $parts[1];\n        }\n    }\n    public function lists() {\n        $url = 'https://' . $this->host . '.api.mailchimp.com/3.0/lists';\n        return wp_remote_get( $url );\n    }\n}\n\n$provider = new Provider();\n$provider->set_key( $payload['apiKey'] );\n$provider->lists();\n",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_dd5117fc5ffeM2KlnwvbrKE3eU",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 1,
+    "turns": 42,
+    "tool_calls": 44,
+    "tool_errors": 0,
+    "chars_read": 173901,
+    "tokens": {
+      "input": 187043,
+      "cache_read": 2736940,
+      "output": 15362,
+      "reasoning": 0
+    },
+    "usd": 0.045
+  }
+}

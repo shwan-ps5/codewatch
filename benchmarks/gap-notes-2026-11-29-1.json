@@ -1,0 +1,168 @@
+{
+  "batch": "gap-notes-2026-11-29-1",
+  "status": "read 2026-11-29 (PLAN.md step 164): written from the stale 2026-11-02 results a crashed nightly left; every case it covers was found on 2026-11-28, so none was acted on",
+  "method": "The whole of ~/codewatch-research/gaps/misses.tsv: 10 rows, all Python (9 cve-pairs-python, 1 cve-pairs-python-frontend), taken in file order: 8 missed and 2 still-flagged, no check-quotes or recheck rows, none skipped. For each case I read the fix commit's message and diff (gh api repos/O/R/commits/SHA) and the files holding the source and the sink at the fix's parent (gh api contents?ref=SHA^, raw), and the two still-flagged cases' files at the fix commit: whoogle's app/routes.py, app/models/config.py and app/templates/error.html; changedetectionio/flask_app.py; psiturk/experiment.py; firefighter's src/firefighter/raid/views/__init__.py, serializers.py and client.py plus firefighter/firefighter/http_client.py; scout's alignviewers/views.py; coderedcms/views.py and urls.py; fides's src/fides/api/main.py and ui.py; and mlflow/server/handlers.py and pyload's cnl_blueprint.py at the fix commits. 1.5-2 s between API calls, no scans. IMPORTANT for the review: the 2026-11-29 nightly run crashed ('No space left on device', see its suites.txt), and ~/.cache/codewatch/nightly/2026-11-29/results still carry scanned_at 2026-11-02T15:46:34, so all 10 rows come from the 2026-11-02 scan. The current rules have moved since: python-web.yml's SSRF sink comment names Scout GHSA-g53g, its validated-guard names validate_path_is_safe (MLflow) and carries pyLoad's abspath startswith form, its Django URL-text source comment names CodeRed GHSA-h454, and tests cover changedetection.io's re.sub. Check the rule before writing a new one from a note; the two still-flagged notes say the same in fix_check. 0 rows of misses.tsv remain unread.",
+  "notes": [
+    {
+      "id": "GHSA-2689-cw26-6cpj",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        78,
+        502
+      ],
+      "category": "functions",
+      "source": "app/routes.py:111-113 (fix parent) g.request_params = (request.args if request.method == 'GET' else request.form), read again in search() at :304 as g.user_config.from_params(g.request_params); the 'preferences' key of that query string is the value (Flask query parameter)",
+      "sink": "app/models/config.py:265 (fix parent) config = pickle.loads(brotli.decompress(urlsafe_b64decode(preferences.encode() + b'=='))) - the 'u' (unencrypted) branch of _decode_preferences, where the request's bytes are handed to pickle",
+      "between": "Config.from_params() (app/models/config.py:193-194) takes params['preferences'] and calls self._decode_preferences(); the first character picks the branch (:250-251) and mode 'u' needs no key, so one request reaches pickle.loads. The request dict itself is copied into flask.g in a before_request hook (routes.py:111-113), then crossed as an argument into a Config method, so the value travels through a g attribute and two project methods before the sink. The fix encodes with json.dumps and decodes with json.loads in _encode_preferences/_decode_preferences.",
+      "fix": "replaces the pickle encoding of the preferences blob with json.dumps/json.loads, so the request value can no longer build a pickle",
+      "probe": "import base64\nimport pickle\n\nfrom flask import Flask, g, request\n\napp = Flask(__name__)\n\n\n@app.before_request\ndef capture():\n    g.params = request.args\n\n\nclass Config:\n    @classmethod\n    def from_params(cls, params):\n        return cls()._decode(params[\"preferences\"])\n\n    def _decode(self, token):\n        return pickle.loads(base64.urlsafe_b64decode(token.encode() + b\"==\"))\n\n\n@app.get(\"/search\")\ndef search():\n    config = Config.from_params(g.params)\n    return str(config)\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-9jj8-v89v-xjvw",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        22
+      ],
+      "category": "sink",
+      "source": "changedetectionio/flask_app.py:711-712 (fix parent) @app.route(\"/static/<string:group>/<string:filename>\", methods=['GET']) def static_content(group, filename): - two Flask route path parameters; check_authentication at :505 lets the endpoint through unauthenticated",
+      "sink": "changedetectionio/flask_app.py:815 (fix parent) return send_from_directory(f\"static/{group}\", path=filename) - group goes into the directory Flask serves from, so group='..' shifts the base to static/.. and reads package files",
+      "between": "the only gate is two re.subs at :715-716, group = re.sub(r'[^\\w.-]+', '', group.lower()) and the same for filename; \\w and '.' keep '..', and both only remove characters, so group passes through as '..'. Nothing else stands between the route parameters and send_from_directory at :815. The fix tightens both regexes to [^a-z0-9_]+ and aborts when either result is empty. Second explanation: check (the old stripper is the kind of regex a rule may take as a sanitizer).",
+      "fix": "strips everything but a-z, 0-9 and _ from both route parameters and 404s when either is empty, so '..' can no longer name the parent directory",
+      "probe": "import re\n\nfrom flask import Flask, send_from_directory\n\napp = Flask(__name__)\n\n\n@app.route(\"/static/<string:group>/<string:filename>\", methods=[\"GET\"])\ndef static_content(group, filename):\n    group = re.sub(r\"[^\\w.-]+\", \"\", group.lower())\n    filename = re.sub(r\"[^\\w.-]+\", \"\", filename.lower())\n    return send_from_directory(f\"static/{group}\", path=filename)\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-9mq4-9556-6qxq",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        94,
+        1336
+      ],
+      "category": "functions",
+      "source": "psiturk/experiment.py:328 (fix parent) mode = request.args['mode'] in advertisement() (routes /ad and /pub) and :406 the same in give_consent() (route /consent) - Flask query parameters",
+      "sink": "psiturk/experiment.py:384-385 return render_template_string(ad_string, hitid=..., ...) in advertisement(), and :410-411 the same in give_consent(); the template source is ad_string/consent_string, the file just read with the request value spliced in",
+      "between": "insert_mode(ad_string, mode) at :383 (:409 for consent) calls :734-745, which finds 'workerId={{ workerid }}' and returns page_html[:match.end()] + '&mode=' + mode + page_html[match.end():], so the request value is concatenated into the template text rather than passed as a variable. The value crosses a project helper and comes back in its return value. The fix makes insert_mode append the literal '&mode={{ mode }}' (:743) and passes mode=mode as an autoescaped keyword argument in both views.",
+      "fix": "passes mode to render_template_string as a template variable and leaves the literal {{ mode }} in the page, so Jinja renders the value instead of compiling it as template code",
+      "probe": "from flask import Flask, render_template_string, request\n\napp = Flask(__name__)\nPAGE = \"<p>workerId={{ workerid }}</p>\"\n\n\ndef insert_mode(page, mode):\n    marker = \"workerId={{ workerid }}\"\n    end = page.index(marker) + len(marker)\n    return page[:end] + \"&mode=\" + mode + page[end:]\n\n\n@app.get(\"/ad\")\ndef ad():\n    mode = request.args[\"mode\"]\n    page = insert_mode(PAGE, mode)\n    return render_template_string(page, workerid=request.args.get(\"workerId\"))\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-fqvv-jvhr-g5jc",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        306,
+        918
+      ],
+      "category": "sink",
+      "source": "src/firefighter/raid/views/__init__.py:83-85 (fix parent) serializer = self.get_serializer(data=request.data) in CreateJiraBotView.post (POST /api/v2/firefighter/raid/jira_bot) into LandbotIssueRequestSerializer.attachments, a serializers.CharField at src/firefighter/raid/serializers.py:185-189 - a DRF request body field",
+      "sink": "src/firefighter/raid/client.py:150 response = http_client.get(url) in RaidJiraClient.add_attachments_to_issue - the server fetches every URL the request supplied; http_client is HttpClient() from :145",
+      "between": "serializer.create() (serializers.py:214) splits validated_data['attachments'] on ',' at :254-264 and calls jira_client.add_attachments_to_issue(issue_id, attachments) at :265; client.py:135-150 then loops the list and fetches each url. HttpClient (src/firefighter/firefighter/http_client.py:44-47) is a project wrapper: get() -> call() -> getattr(self._client, method)(url) on httpx.Client, so the request code never calls httpx.get/requests.get itself. The value crosses two project modules and that wrapper. The fix requires BearerTokenAuthentication + IsAuthenticated on the view and adds parse_attachment_urls()/_validate_attachment_url() in the serializer (http/https only, at most 10, getaddrinfo private/loopback/link-local rejection) before the fetch.",
+      "fix": "requires authentication on the view and validates every attachments URL (http/https, at most 10, no host resolving to a private, loopback or link-local address) before add_attachments_to_issue fetches it",
+      "probe": "import httpx\nfrom rest_framework import serializers\nfrom rest_framework.decorators import api_view\nfrom rest_framework.response import Response\n\nclass HttpClient:\n    def __init__(self):\n        self._client = httpx.Client()\n\n    def get(self, url):\n        return self._client.get(url)\n\n\nclass AttachmentsSerializer(serializers.Serializer):\n    attachments = serializers.CharField(required=False, allow_blank=True)\n\n    def create(self, data):\n        urls = [u for u in data[\"attachments\"].replace(\"[\", \"\").replace(\"]\", \"\").replace(\"'\", \"\").split(\", \") if u]\n        client = HttpClient()\n        for url in urls:\n            client.get(url)\n        return {}\n\n\n@api_view([\"POST\"])\ndef jira_bot(request):\n    serializer = AttachmentsSerializer(data=request.data)\n    serializer.is_valid(raise_exception=True)\n    serializer.save()\n    return Response({\"ok\": True})\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-g53g-q539-93cv",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        918
+      ],
+      "category": "sink",
+      "source": "scout/server/blueprints/alignviewers/views.py:33-34 (fix parent) @alignviewers_bp.route(\"/remote/cors/<path:remote_url>\", methods=[\"OPTIONS\", \"GET\"]) def remote_cors(remote_url): - a Flask blueprint <path:...> route parameter, i.e. everything after /remote/cors/",
+      "sink": "scout/server/blueprints/alignviewers/views.py:42-44 resp = requests.request(method=request.method, url=remote_url, headers={... if key != 'Host'}, data=request.get_data(), cookies=request.cookies, allow_redirects=True) - the server fetches the caller's URL with the caller's headers, cookies and body and returns the reply",
+      "between": "nothing stands between the route parameter and requests.request at the parent; the response is proxied back at :63-64. The fix adds controllers.check_session_tracks(remote_url) before the request at :42-43 (a login test plus `remote_url in session['igv_tracks']`, controllers.py:17-33) and lets set_session_tracks accept cloud_public_tracks.",
+      "fix": "requires a logged-in user and a URL already present in the session's igv_tracks list before proxying it",
+      "probe": "import requests\nfrom flask import Blueprint, Response, request\n\nbp = Blueprint(\"alignviewers\", __name__)\n\n\n@bp.route(\"/remote/cors/<path:remote_url>\", methods=[\"OPTIONS\", \"GET\"])\ndef remote_cors(remote_url):\n    resp = requests.request(\n        method=request.method,\n        url=remote_url,\n        headers={k: v for k, v in request.headers if k != \"Host\"},\n        data=request.get_data(),\n        cookies=request.cookies,\n        allow_redirects=True,\n    )\n    return Response(resp.content, resp.status_code)\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-h454-rq3m-89rc",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        22
+      ],
+      "category": "source",
+      "source": "coderedcms/urls.py:21-24 (fix parent) re_path(r'^{0}(?P<path>.*)$'.format(cr_settings['PROTECTED_MEDIA_URL'].lstrip('/')), serve_protected_file) - a Django re_path group that matches any text, including '..', passed to coderedcms/views.py:110 def serve_protected_file(request, path)",
+      "sink": "coderedcms/views.py:117 (fix parent) with open(fullpath, 'rb') as f: (the body returned by HttpResponse at :118); fullpath is PROTECTED_MEDIA_ROOT joined with the route's path at :114",
+      "between": "os.path.join(cr_settings['PROTECTED_MEDIA_ROOT'], path) at :114 and an os.path.isfile(fullpath) test at :115 are the only steps: os.path.join collapses '..' segments, so path='../secret' leaves the root, and isfile even confirms the outside file exists. The fix resolves both sides with os.path.abspath and serves only when fullpath.startswith(mediapath). The route regex is built with .format() from a setting rather than a literal, so the view's second argument is not visibly a URL text argument on the scanned file.",
+      "fix": "resolves the media root and the joined path with os.path.abspath and serves the file only when the result is a sub-path of the root",
+      "probe": "# site/urls.py\nfrom django.urls import re_path\nfrom . import views\n\nurlpatterns = [\n    re_path(r\"^media/(?P<path>.*)$\", views.serve_protected_file),\n]\n\n# site/views.py\nimport os\nfrom django.http import HttpResponse\n\nROOT = \"/srv/protected\"\n\n\ndef serve_protected_file(request, path):\n    fullpath = os.path.join(ROOT, path)\n    if os.path.isfile(fullpath):\n        with open(fullpath, \"rb\") as f:\n            return HttpResponse(f.read())\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-r25m-cr6v-p9hq",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        22
+      ],
+      "category": "functions",
+      "source": "src/fides/api/main.py:154-160 (fix parent) @app.get(\"/{catchall:path}\", ...) def read_other_paths(request) with path = request.path_params[\"catchall\"] - a FastAPI catch-all path parameter",
+      "sink": "src/fides/api/main.py:180 (fix parent) return FileResponse(ui_file) - Starlette opens the path built from the request value",
+      "between": "path goes to match_route(get_ui_file_map(), path) at :163 and, when that misses, to get_path_to_admin_ui_file(path) at :167, which returns package_path / ADMIN_UI_DIRECTORY / path (src/fides/api/ui.py:42); ui_file.is_file() at :170 and path_is_in_ui_directory(ui_file) at :171 (a `ui_directory in path.parents` test, ui.py:134-141) are the only gates, and the parents test is lexical, so an unnormalised '../..' still lists the UI directory among its parents. The fix adds sanitise_url_path() (unquote, os.path.normpath, reject any token containing '..') and calls it on the catch-all parameter before match_route. The value crosses two project functions in another module and comes back as a Path.",
+      "fix": "runs the catch-all path through sanitise_url_path() (unquote, normpath, reject '..' tokens) before any UI file lookup",
+      "probe": "from pathlib import Path\n\nfrom fastapi import FastAPI, Request\nfrom fastapi.responses import FileResponse\nfrom starlette.responses import Response\n\napp = FastAPI()\nBASE = Path(\"/srv/ui\")\n\n\ndef admin_file(name: str) -> Path:\n    return BASE / name\n\n\n@app.get(\"/{catchall:path}\")\ndef read_other_paths(request: Request, catchall: str):\n    ui_file = admin_file(catchall)\n    if ui_file.is_file() and BASE in ui_file.parents:\n        return FileResponse(ui_file)\n    return Response(\"not found\")\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-mxvc-fwgx-j778",
+      "suite": "cve-pairs-python-frontend",
+      "cwe": [
+        79
+      ],
+      "category": "template",
+      "source": "app/routes.py:442 (fix parent) q = request.args.get('q') in url() (route /url, GET query parameter)",
+      "sink": "app/templates/error.html:19 (fix parent) {{ error_message|safe }} - the message is printed without Jinja's escaping",
+      "between": "the else branch at :445-448 builds error_message='Unable to resolve query: ' + q and passes it to render_template('error.html', error_message=...); q is only tested for len(q) > 0 and 'http' in q at :443. The fix drops the |safe filter at error.html:19, so Jinja escapes the message. The suite's template rule (codewatch.templates.unescaped-output) is an audit hotspot (type: security_hotspot), which is why verdict mode reports this case as missed and only review mode flags the |safe line.",
+      "fix": "removes |safe from {{ error_message }}, so the query text is autoescaped",
+      "probe": "# app/templates/error.html\n<p>{{ error_message|safe }}</p>\n\n# app/routes.py\nfrom flask import Flask, render_template, request\n\napp = Flask(__name__)\n\n\n@app.get(\"/url\")\ndef url():\n    q = request.args.get(\"q\")\n    message = \"Unable to resolve query: \" + q\n    return render_template(\"error.html\", error_message=message)\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-48rp-jc79-2264",
+      "suite": "cve-pairs-python",
+      "task": "still-flagged",
+      "cwe": [
+        22
+      ],
+      "flagged": "codewatch:codewatch.python.web.path-traversal@96",
+      "flagged_code": "src/pyload/webui/app/blueprints/cnl_blueprint.py:96 with open(dlc_path, mode=\"wb\") as fp: in addcrypted(), at the fix commit",
+      "source": "src/pyload/webui/app/blueprints/cnl_blueprint.py:85-87 package = flask.request.form.get(\"package\", flask.request.form.get(\"source\", flask.request.form.get(\"referer\"))) - a Flask form field on POST /flash/addcrypted",
+      "fix_check": "the fix at :89-94 builds dlc_filename = package.replace(\"/\", \"\").replace(\"\\\\\", \"\").replace(\":\", \"\") + \".dlc\", joins it under dl_path, sets dlc_path = os.path.normpath(dlc_path), and returns 400 unless os.path.abspath(dlc_path).startswith(os.path.abspath(dl_path) + os.sep). That resolve-and-compare sits between the form field and the flagged open() at :96. python-web.yml's path-traversal sanitizer already carries a pattern-inside for exactly this form (its comment names this case), so the current rules should clear the line; the nightly result used for this row is the 2026-11-02 scan (see method).",
+      "category": "check-unknown",
+      "probe": "import os\n\nfrom flask import Blueprint, request\n\nbp = Blueprint(\"cnl\", __name__)\nDL_PATH = \"/srv/downloads\"\n\n\n@bp.route(\"/flash/addcrypted\", methods=[\"POST\"])\ndef addcrypted():\n    package = request.form.get(\"package\")\n    name = package.replace(\"/\", \"\").replace(\"\\\\\", \"\").replace(\":\", \"\") + \".dlc\"\n    path = os.path.normpath(os.path.join(DL_PATH, name))\n    if not os.path.abspath(path).startswith(os.path.abspath(DL_PATH) + os.sep):\n        return \"failed: invalid package name\", 400\n    with open(path, mode=\"wb\") as fp:\n        fp.write(request.form[\"crypted\"])\n    return \"success\"\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-wc6j-5g83-xfm6",
+      "suite": "cve-pairs-python",
+      "task": "still-flagged",
+      "cwe": [
+        22
+      ],
+      "flagged": "codewatch:codewatch.python.web.path-traversal@1312,codewatch:codewatch.python.web.path-traversal@568",
+      "flagged_code": "mlflow/server/handlers.py:568 return _send_artifact(artifact_repo, artifact_path) in get_artifact_handler, and :1312 the same in get_model_version_artifact_handler, at the fix commit",
+      "source": "mlflow/server/handlers.py:551-554 (fix commit) query_string = request.query_string.decode(\"utf-8\"); request_dict = parser.parse(query_string, normalized=True); path = request_dict[\"path\"] in get_artifact_handler (GET /get-artifact), and :1295-1299 the same in get_model_version_artifact_handler (GET /model-versions/get-artifact) - HTTP query parameters",
+      "fix_check": "the fix adds validate_path_is_safe(path) at :555 and :1300; the function at :530-544 runs posixpath.normpath() on the value and raises MlflowException when it still contains an OS alternative separator, is absolute, is '..' or starts with '../'. It lies between the query parameter and both flagged _send_artifact calls, and python-web.yml's validated-guard names validate_path_is_safe(path), so the current rules should clear them; the nightly result used for this row is the 2026-11-02 scan (see method).",
+      "category": "check-unknown",
+      "probe": "import posixpath\n\nfrom flask import Flask, abort, request\n\napp = Flask(__name__)\n\n\ndef validate_path_is_safe(path):\n    if path != \"\":\n        path = posixpath.normpath(path)\n    if path == \"..\" or path.startswith(\"../\") or path.startswith(\"/\"):\n        abort(400)\n\n\ndef send_artifact(relative_path):\n    with open(\"/srv/artifacts/\" + relative_path, \"rb\") as f:\n        return f.read()\n\n\n@app.get(\"/get-artifact\")\ndef get_artifact():\n    path = request.args[\"path\"]\n    validate_path_is_safe(path)\n    return send_artifact(path)\n",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_dda37de9cffeMIuFpUZdP3Tkg5",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 4,
+    "turns": 82,
+    "tool_calls": 85,
+    "tool_errors": 0,
+    "chars_read": 382024,
+    "tokens": {
+      "input": 138800,
+      "cache_read": 9596416,
+      "output": 49355,
+      "reasoning": 0
+    },
+    "usd": 0.079
+  }
+}
