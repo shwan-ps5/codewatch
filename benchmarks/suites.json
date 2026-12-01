@@ -5355,6 +5355,20 @@
             "zyrabit-slm/api-rag/app/domain/services",
             "zyrabit-slm/api-rag/app"
           ]
+        },
+        {
+          "id": "CVE-2026-139902",
+          "cve": "CVE-2026-139902",
+          "repo": "https://github.com/jpmorgan-payments/ai.git",
+          "fix": "6649f9c908dfc716d8f2c65c65ae0bc05eede528",
+          "cwe": [
+            918
+          ],
+          "license": "Apache-2.0",
+          "summary": "JPMorgan Documentation-Search MCP Server before commit cc72482 SSRF via related() Tool",
+          "scope": [
+            "mcp/mcp-for-api-documentation/jpmc/mcp_for_api_documentation"
+          ]
         }
       ]
     },
@@ -11862,6 +11876,35 @@
           "summary": "Aureus ERP: stored cross-site scripting in the Payment Term note field",
           "scope": [
             "plugins/webkul/accounts/src"
+          ]
+        },
+        {
+          "id": "CVE-2026-120962",
+          "cve": "CVE-2026-120962",
+          "repo": "https://github.com/baserproject/basercms.git",
+          "fix": "79eba73803e322e01ae66d5b7f6d92fec02eccc3",
+          "cwe": [
+            79
+          ],
+          "license": "NOASSERTION",
+          "summary": "baserCMS contains a cross-site scripting vulnerability in site search results (CVE-2026-120962)",
+          "scope": [
+            "plugins/baser-core/src/View/Helper",
+            "plugins/bc-front/templates/plugin/BcSearchIndex/SearchIndexes"
+          ]
+        },
+        {
+          "id": "CVE-2026-139990",
+          "cve": "CVE-2026-139990",
+          "repo": "https://github.com/glpi-project/glpi.git",
+          "fix": "7dd5eba31d4e6d3378f1cd2869f4d95a27af3174",
+          "cwe": [
+            89
+          ],
+          "license": "GPL-3.0",
+          "summary": "GLPI 11.0.0 before 11.0.9 unauthenticated SQL injection in the planning availability check via the begin and end parameters",
+          "scope": [
+            "src"
           ]
         }
       ]
