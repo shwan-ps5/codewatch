@@ -132,6 +132,9 @@ Housekeeping:
   open.
 - Released (step 161): `codewatch-scan` 0.1.0 (alpha) on PyPI since 2026-11-29, from tag `v0.1.0` (95b17d9).
   Next releases only when the maintainer asks (CLAUDE.md, "Releases").
+- App scans can lose findings to Semgrep timeouts (step 168): netbox's dcim/views.py lost 7 open redirects on
+  2026-12-02 with nothing changed. The nightly now lists "Semgrep gave up" notes under "gone". If they recur,
+  give app scans the focus timeout or measure what that costs in time.
 
 ## Next steps
 

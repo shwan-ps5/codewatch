@@ -3100,3 +3100,13 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    pinepaper's MCP server, baserCMS's MCP tool), unmerged pull requests (OctoPrint, openSIS), stored or
    administrator-set data (two FV Player shortcode attributes, baserCMS mail settings, AIL's export URL), CLI
    tools, other languages and one withdrawn advisory.
+
+168. **The nightly measured a stale branch, and dropped Semgrep's timeout notes** (2026-12-02). The timer runs
+   nightly.sh detection-gaps, which checked out the local branch; pull requests merge on GitHub, so on 2026-12-01
+   and -02 it measured 6658d55 and none of steps 165-167 (the six PHP, one JavaScript and one Python case added
+   since). It now fetches and fast-forwards the branch from origin first, and warns when it can't (unpushed or
+   diverged local commits). Same night, same code: netbox's 7 open redirects in dcim/views.py, there every night
+   since 2026-11-25, were gone; a scan of that file alone finds them again in a minute, so the likeliest cause is
+   a Semgrep rule timing out under the nightly's load (apps get Semgrep's default 5 s per rule and file). The
+   nightly threw every scanner note away, that "Semgrep gave up" note included; it now keeps it and lists it
+   under "gone", so a dropped file no longer looks like fixed code.

@@ -22,6 +22,18 @@ PREV=$(ls -d "$BASE"/20??-??-?? 2>/dev/null | grep -v "$OUT" | while read -r d; 
 mkdir -p "$OUT"
 exec > "$OUT/log.txt" 2>&1
 
+# Pull requests merge on GitHub, so the local branch falls behind: on 2026-12-01 and -02 the run measured
+# 6658d55, three merges old. Fast-forward it from origin first; a branch with unpushed commits (or the one checked
+# out in $REPO) can't be, and is measured as it is, with a warning.
+if git -C "$REPO" fetch -q origin 2>/dev/null; then
+    if git -C "$REPO" show-ref -q --verify "refs/remotes/origin/$BRANCH" &&
+       ! git -C "$REPO" fetch -q origin "$BRANCH:$BRANCH" 2>/dev/null &&
+       [ "$(git -C "$REPO" rev-parse "$BRANCH")" != "$(git -C "$REPO" rev-parse "origin/$BRANCH")" ]; then
+        echo "WARNING: $BRANCH differs from origin/$BRANCH and can't be fast-forwarded; measuring the local branch"
+    fi
+else
+    echo "WARNING: git fetch failed; measuring the local $BRANCH as it is"
+fi
 if [ -d "$SRC" ]; then
     git -C "$SRC" checkout -q --detach "$BRANCH" || exit 1
 else
@@ -76,7 +88,9 @@ git checkout -q -- benchmarks/results
 if [ -f "$APPS" ]; then
     start=$(date +%s)
     mapfile -t dirs < <(grep -v '^\s*#' "$APPS" | grep -v '^\s*$' | sed "s|^~|$HOME|")
-    "$PY" benchmarks/devtools.py repos "${dirs[@]}" 2>&1 | grep -v '^-- note' > "$OUT/apps-raw.txt"
+    # Notes are dropped except Semgrep giving up on a file, which drops findings without an error: netbox's 7
+    # open redirects in dcim/views.py, there every night for a week, were gone on 2026-12-02 with nothing changed.
+    "$PY" benchmarks/devtools.py repos "${dirs[@]}" 2>&1 | awk '!/^-- note/ || /gave up/' > "$OUT/apps-raw.txt"
     awk '/^== /{n=$2; sub(":","",n); next} /^-- /{next} NF>=3 {print n, $1, $2, $3}' "$OUT/apps-raw.txt" \
         | LC_ALL=C sort -u > "$OUT/apps.txt"
     echo "apps: $(( ($(date +%s) - start) / 60 )) min, $(wc -l < "$OUT/apps.txt") findings"
@@ -110,6 +124,7 @@ fi
         if [ -f "$OUT/apps.txt" ] && [ -f "$PREV/apps.txt" ]; then
             echo "-- new app findings:"; LC_ALL=C comm -13 "$PREV/apps.txt" "$OUT/apps.txt"
             echo "-- gone:"; LC_ALL=C comm -23 "$PREV/apps.txt" "$OUT/apps.txt"
+            awk '/^== /{n=$2; sub(":","",n)} /^-- note.*gave up/{print "-- " n ": " substr($0, 10)}' "$OUT/apps-raw.txt"
         fi
     fi
     # The unattended research runs (tools/research-batch.sh): a stalled or failing runner shows here.
