@@ -3110,3 +3110,14 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    a Semgrep rule timing out under the nightly's load (apps get Semgrep's default 5 s per rule and file). The
    nightly threw every scanner note away, that "Semgrep gave up" note included; it now keeps it and lists it
    under "gone", so a dropped file no longer looks like fixed code.
+
+169. **Node analyzers: minimatch 11.0.9 and glob 14.0.6** (2026-12-02). Dependabot opened two alerts on
+   2026-12-01 in tools/package-lock.json: minimatch's quadratic compile for long wildcard patterns (fixed in
+   11.0.7) and glob's ignore patterns without the brace-expansion limit (14.0.6). npm audit then showed two more
+   minimatch advisories published the same day (escape() output and the pattern cache, both up to 11.0.7, fixed in
+   11.0.8). The step-98 overrides now pin minimatch 11.0.9 (16 days old; 11.0.10 is 2 days old) for test-exclude,
+   typescript-estree and glob 14.0.6, which needs its own `glob@14.0.6` override because its copy is nested.
+   Left: cross-spawn 7.0.6 (GHSA-ghv9, critical, command injection when spawning batch files on Windows only;
+   codewatch supports Linux and macOS). Its fix, 7.1.0, is 4 days old, with 7.1.1, 7.1.2 and 8.0.0 within a
+   day, so it waits until mid-December. ESLint's results are unchanged: juice-shop, vulnerable-snippets-js and
+   vulnerable-node-seeds score as in the 2026-12-02 nightly, and the tests pass.
