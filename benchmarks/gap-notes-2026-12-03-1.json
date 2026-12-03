@@ -1,0 +1,151 @@
+{
+  "batch": "gap-notes-2026-12-03-1",
+  "status": "research only: not read yet",
+  "method": "The whole of ~/codewatch-research/gaps/misses.tsv on 2026-12-03: 9 rows, taken in file order (Python first, then JavaScript, then PHP) - 8 missed and 1 still-flagged (CVE-2026-139902 has both). Read each fix commit's diff and the files at its parent that hold the source and the sink; the still-flagged note reads the fix commit's own files. Nothing was skipped.",
+  "notes": [
+    {
+      "id": "CVE-2026-139902",
+      "suite": "cve-pairs-python-nonhttp",
+      "cwe": [
+        918
+      ],
+      "category": "functions",
+      "source": "mcp/mcp-for-api-documentation/jpmc/mcp_for_api_documentation/server.py:262 url: str = Field(description='URL of the JPMC-PDP documentation page to get related pages for') in related() - the MCP tool argument the model fills in",
+      "sink": "mcp/mcp-for-api-documentation/jpmc/mcp_for_api_documentation/server_utils.py:82 response = await client.get(url_str, follow_redirects=True, headers={'User-Agent': DEFAULT_USER_AGENT}, timeout=30) in read_documentation_page_raw (httpx.AsyncClient.get)",
+      "between": "related() (server.py:260) does url_str = str(url) at :296 and calls read_documentation_page_raw(ctx, url_str) at :300; that helper (server_utils.py:57) fetches the caller's URL with follow_redirects=True and no allowlist on this path - read_documentation()'s re.match on the domain at server.py:250 guards only its own call. The value crosses two project functions in two files and a str() call, and no check applies on related()'s path.",
+      "fix": "read_documentation_page_raw() now runs validate_documentation_url() (scheme, embedded credentials, developer.payments.jpmorgan.com allowlist and resolved-address rejection) before the request and on every redirect hop; related() itself is unchanged.",
+      "probe": "import httpx\nfrom mcp.server.fastmcp import Context, FastMCP\n\nmcp = FastMCP('docs')\n\nasync def fetch_page(url: str) -> str:\n    async with httpx.AsyncClient() as client:\n        response = await client.get(url, follow_redirects=True, timeout=30)\n    return response.text\n\n@mcp.tool()\nasync def related(ctx: Context, url: str) -> str:\n    return await fetch_page(url)\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-139902",
+      "suite": "cve-pairs-python-nonhttp",
+      "cwe": [
+        918
+      ],
+      "task": "still-flagged",
+      "flagged": "codewatch:codewatch.python.web.ssrf@261",
+      "flagged_code": "mcp/mcp-for-api-documentation/jpmc/mcp_for_api_documentation/server.py:261 return await read_documentation_impl(ctx, url_str, 5000, 0, SESSION_UUID), at the fix commit (the call the summaries pass reports for the value that reaches client.get inside read_documentation_impl -> read_documentation_page_raw)",
+      "source": "mcp/mcp-for-api-documentation/jpmc/mcp_for_api_documentation/server.py:220 url: str = Field(description='URL of the JPMC documentation page to read') in read_documentation, the MCP tool argument",
+      "fix_check": "server.py:255-256 try: validate_documentation_url(url_str) raises InvalidDocumentationUrlError; the helper (server_utils.py:110-136) checks http/https, no embedded credentials, an ALLOWED_DOC_URL_PATTERN host allowlist and rejects private/loopback/link-local/resolved addresses. It sits directly before line 261, but codewatch does not take the project helper as a sanitizer, so the call into read_documentation_impl is still flagged; the same check runs again at server_utils.py:164-168 before client.get.",
+      "category": "check-unknown",
+      "probe": "import re\nimport httpx\nfrom mcp.server.fastmcp import Context, FastMCP\n\nmcp = FastMCP('docs')\nALLOWED = re.compile(r'^https?://docs\\.example\\.com(/.*)?$')\n\ndef validate_documentation_url(url: str) -> None:\n    if not ALLOWED.match(url):\n        raise ValueError('URL must be from docs.example.com')\n\nasync def read_documentation_page_raw(url: str) -> str:\n    async with httpx.AsyncClient() as client:\n        response = await client.get(url, follow_redirects=False, timeout=30)\n    return response.text\n\n@mcp.tool()\nasync def read_documentation(ctx: Context, url: str) -> str:\n    validate_documentation_url(url)\n    return await read_documentation_page_raw(url)\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-138445",
+      "suite": "cve-pairs-javascript",
+      "cwe": [
+        89
+      ],
+      "category": "functions",
+      "source": "src/lib/request.ts:29 let body = await getJsonBody(request) (the POST body, read with request.clone().json() at :77; GET query parameters come from url.searchParams at :28) and :152 const filters = getRequestFilters(resolvedParams) - the client's filter object",
+      "sink": "src/lib/prisma.ts:194 const clause = mapFilter(`${prefix}${column}`, operator, name, '', paramName) - the client's prefix and column are concatenated into the SQL text - and :761 return queryClient.$queryRawUnsafe(query, ...params) executes it",
+      "between": "getRequestFilters (request.ts:114-124) copies each filter key into the filters object; filtersObjectToArray (src/lib/params.ts:73-102) spreads the client's object filter (...filter at :83), so its client-supplied prefix and column survive, and getFilterQuery/getQueryParams in prisma.ts (:187-194, :285-300) read them back before rawQuery() builds the unsafe query. Nothing checks prefix or column; the value crosses request.ts -> the query modules -> params.ts -> prisma.ts.",
+      "fix": "filtersObjectToArray builds each object filter from the validated key and only the client's operator and value; column comes from FILTER_COLUMNS/options.columns and prefix from options.prefix, so client-supplied prefix and column are ignored.",
+      "probe": "const express = require('express');\nconst { PrismaClient } = require('@prisma/client');\nconst prisma = new PrismaClient();\nconst app = express();\napp.use(express.json());\n\nconst FILTER_COLUMNS = { path: 'url_path' };\n\nfunction filtersObjectToArray(filters) {\n  return Object.keys(filters).map((key) => ({ ...filters[key], name: key }));\n}\n\nfunction getFilterQuery(filters) {\n  return filtersObjectToArray(filters)\n    .map(({ column, prefix = '' }) => `${prefix}${column} is not null`)\n    .join(' and ');\n}\n\napp.post('/api/events', async (req, res) => {\n  const sql = getFilterQuery(req.body.filters);\n  res.json(await prisma.$queryRawUnsafe(`select * from event where ${sql}`));\n});\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-xh43-6gc2-xccj",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        78,
+        88
+      ],
+      "category": "functions",
+      "source": "components/ILIAS/TestQuestionPool/classes/class.assImagemapQuestionGUI.php:126 $this->object->setImageFilename($_FILES['image']['name'], $_FILES['image']['tmp_name']) - the uploaded file's client-supplied name",
+      "sink": "components/ILIAS/TestQuestionPool/classes/class.assImagemapQuestion.php:303 ilFileUtils::moveUploadedFile($image_tempfilename, $image_filename, $imagepath . $image_filename) - the destination path is built from the same name",
+      "between": "setImageFilename (class.assImagemapQuestion.php:290-309) keeps only str_replace(' ', '_') at :295 before storing the name at :296, with no extension allowlist or traversal/containment test before moveUploadedFile; the value crosses from the GUI class in one file to the question object in another, and the wrapper ilFileUtils::moveUploadedFile is not PHP's own move_uploaded_file(). The fix adds uploadImageFile() with a jpg/jpeg/png/gif extension allowlist and a random name.",
+      "fix": "a new uploadImageFile() validates the extension and moves the upload under a random filename; setImageFilename() only stores the chosen name.",
+      "probe": "<?php\nfunction ilFileUtils_moveUploadedFile($tmp, $name, $dest) {\n    return move_uploaded_file($tmp, $dest);\n}\n\nclass Question {\n    public $image_filename;\n    public function getImagePath(): string { return '/var/data/questions/'; }\n    public function setImageFilename(string $name, string $tmp): void {\n        $this->image_filename = str_replace(' ', '_', $name);\n        ilFileUtils_moveUploadedFile($tmp, $this->image_filename, $this->getImagePath() . $this->image_filename);\n    }\n}\n\nclass QuestionGUI {\n    public function save(Question $object): void {\n        if ($_FILES['image']['tmp_name'] !== '') {\n            $object->setImageFilename($_FILES['image']['name'], $_FILES['image']['tmp_name']);\n        }\n    }\n}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-3xjf-9q55-vxw4",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        918
+      ],
+      "category": "check",
+      "source": "src/Controller/Backend/Async/EmbedController.php:37 $url = $request->request->getString('url') ?? '' (POST body) and src/Controller/Backend/Async/UploadController.php:62 $url = $request->get('url', '') (request parameter)",
+      "sink": "src/Controller/Backend/Async/EmbedController.php:52 $info = (new EmbedFactory())->get($url) (the Embed crawler fetches the URL and follows HTTP and <meta http-equiv=\"refresh\"> redirects) and src/Controller/Backend/Async/UploadController.php:93 $this->filesystem->copy($url, $tmpFile) (Symfony Filesystem fetches the URL)",
+      "between": "both actions call UrlSafetyChecker::assertSafe($url) first (EmbedController.php:42, UploadController.php:77), which validates only the submitted URL; the fetch then follows redirects to an address that is never re-checked, so the existing guard is too weak and codewatch may take it as a sanitizer. The fix routes both fetches through NoPrivateNetworkHttpClient, which re-validates the address actually connected to on every hop.",
+      "fix": "the Embed and URL-upload downloads use NoPrivateNetworkHttpClient (and a Crawler for Embed), so every redirect hop is checked against private/reserved addresses.",
+      "probe": "<?php\n// GET /async/embed?url=... or POST /async/upload-url\n$url = $_POST['url'];\n\nif (!UrlSafetyChecker::isSafe($url)) {\n    exit('blocked');\n}\n\n// the guard only saw the submitted URL; this follows a redirect\n$content = file_get_contents($url);\necho $content;\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-8whc-2wmv-ww35",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        79
+      ],
+      "category": "front-end",
+      "source": "plugin/YPTSocket/MessageSQLiteV2.php:50-53 $query = $conn->httpRequest->getUri()->getQuery(); parse_str($query, $wsocketGetVars); urldecode each value - the WebSocket handshake's query parameters - then :92 $client['selfURI'] = $wsocketGetVars['webSocketSelfURI'] and :97 $client['page_title'] = @utf8_encode(@$wsocketGetVars['page_title'])",
+      "sink": "plugin/YPTSocket/script.js:683 <a href=\"${selfURI}\" target=\"_blank\" ...> built in updateSocketUserCard (selfURI read at :639; page_title pushed into textParts at :662-663 and inserted into the anchor body at :689)",
+      "between": "onOpen stores the handshake values on the client record (MessageSQLiteV2.php:463 and :653 send them out) and the page receives them as userData; script.js interpolates userData.selfURI into the href and userData.page_title into the anchor markup with no validation, so a javascript: selfURI becomes a clickable script link and an HTML page_title is parsed as markup. The fix accepts selfURI only when FILTER_VALIDATE_URL and ^https?:// pass, and htmlspecialchars() the page_title.",
+      "fix": "selfURI is accepted only from http/https URLs (filter_var plus a scheme regex), otherwise the token's value is used; page_title is escaped with htmlspecialchars(ENT_QUOTES | ENT_HTML5).",
+      "probe": "function updateSocketUserCard(userData) {\n  const selfURI = userData.selfURI;\n  const pageTitle = userData.page_title;\n  const html = `\n    <a href=\"${selfURI}\" target=\"_blank\" class=\"btn btn-primary\">\n      ${pageTitle}\n    </a>`;\n  document.querySelector('.socketUserPages').insertAdjacentHTML('beforeend', html);\n}\n\n// selfURI and page_title come from the WebSocket handshake query string\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-93454",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        79
+      ],
+      "category": "stored",
+      "source": "plugins/webkul/accounts/src/Http/Requests/PaymentTermRequest.php:31 'note' => ['nullable', 'string'] - the note field of the payment-term create/update API body, saved as sent before the fix",
+      "sink": "plugins/webkul/accounts/src/Filament/Resources/PaymentTermResource/Schemas/PaymentTermInfolist.php:59 ->formatStateUsing(fn ($state) => new HtmlString($state)) - the stored note is rendered as HTML in the admin infolist",
+      "between": "the note is in PaymentTerm's $fillable (plugins/webkul/accounts/src/Models/PaymentTerm.php:39); an API client stores it through the form request and an admin opening the payment term reads it back on a different request, so the sink only ever sees database data. Nothing escaped or sanitised it on either side, so <script> or <img onerror> in the note runs in the admin panel. The fix sanitises on save (prepareForValidation and a model mutator, str()->sanitizeHtml()) and again on display.",
+      "fix": "prepareForValidation() and setNoteAttribute() sanitise the note on save, and the infolist sanitises it again before HtmlString.",
+      "probe": "<?php\n// routes/api.php\nRoute::post('/api/payment-terms', function (Request $request) {\n    return PaymentTerm::create($request->validate([\n        'name' => 'required|string|max:255',\n        'note' => 'nullable|string',\n    ]));\n});\n\n// Filament infolist\nTextEntry::make('note')\n    ->formatStateUsing(fn ($state) => new HtmlString($state));\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-120962",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        79
+      ],
+      "category": "template",
+      "source": "plugins/bc-front/templates/plugin/BcSearchIndex/SearchIndexes/search.php:50-51 $query (the q keyword of the site-search form at :35, a reflected request value) and $searchIndex->title / $searchIndex->detail (content stored by editors)",
+      "sink": "search.php:50 $this->BcBaser->link($this->BcBaser->mark($query, $searchIndex->title), $searchIndex->url, ['escape' => false]) and :51 echo $this->BcBaser->mark($query, $this->BcBaser->truncateText($searchIndex->detail, 100)); mark() (plugins/baser-core/src/View/Helper/BcBaserHelper.php:1799-1812) builds its <strong> tags with $options['escape'] = $escape (false by default) and str_replaces the raw search term into the raw text",
+      "between": "the helper defaults $escape = false (BcBaserHelper.php:1799) and passes it to BcHtml->tag, so neither the stored title/body nor the reflected search term is escaped, and the link title is printed with escape=false; the search-result page renders them for any visitor. The fix escapes text and search term by default with h() and sets escapeTitle=false for the link only.",
+      "fix": "mark() now defaults $escape = true and escapes both the text and the search term with h(); the template's link uses escapeTitle=false instead of escape=false.",
+      "probe": "<?php\nfunction mark($search, $text, $name = 'strong', $escape = false) {\n    foreach ((array)$search as $value) {\n        $text = str_replace($value, \"<{$name}>{$value}</{$name}>\", (string)$text);\n    }\n    return $text;\n}\n\n$query = $_GET['q'];\nforeach ($searchIndexes as $searchIndex) {\n    echo '<h3>' . link(mark($query, $searchIndex->title), $searchIndex->url, ['escape' => false]) . '</h3>';\n    echo '<p>' . mark($query, $searchIndex->detail) . '</p>';\n}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-139990",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        89
+      ],
+      "category": "functions",
+      "source": "src/Glpi/Features/PlanningEvent.php:107-110 Planning::checkAlreadyPlanned($this->fields['users_id'], $this->fields['begin'], $this->fields['end'], ...) - the begin/end dates submitted with a planning event (the trait's post_addItem)",
+      "sink": "src/CommonITILTask.php:1437-1438 new QueryExpression($edate . \" >= '\" . $begin . \"'\") / ($bdate . \" <= '\" . $end . \"'\") in genericPopulatePlanning, and src/ProjectTask.php:2016-2017 the same concatenation in populatePlanning",
+      "between": "Planning::checkAlreadyPlanned (src/Planning.php:348-380) forwards begin and end to each planning item type's populatePlanning with no quoting; CommonITILTask::genericPopulatePlanning reads $options['begin']/$options['end'] at :1413-1414 and builds the QueryExpression, and ProjectTask does the same from its options. The value crosses Planning -> the item classes -> the shared generic method, and nothing checks it. The fix replaces the concatenation with $DB::quoteValue($begin)/$DB::quoteValue($end).",
+      "fix": "the two QueryExpression values quote the dates with $DB::quoteValue() in both CommonITILTask.php and ProjectTask.php.",
+      "probe": "<?php\nfunction checkAlreadyPlanned($users_id, $begin, $end) {\n    foreach (['TicketTask', 'ProjectTask'] as $itemtype) {\n        $itemtype::populatePlanning(['who' => $users_id, 'begin' => $begin, 'end' => $end]);\n    }\n}\n\nclass TicketTask {\n    public static function populatePlanning($options) {\n        $begin = $options['begin'];\n        $end = $options['end'];\n        return [\n            new QueryExpression(\"date >= '\" . $begin . \"'\"),\n            new QueryExpression(\"date <= '\" . $end . \"'\"),\n        ];\n    }\n}\n\ncheckAlreadyPlanned($_POST['users_id'], $_POST['begin'], $_POST['end']);\n",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_dc565a6bfffefBoPbNhlfCYp7P",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 5,
+    "turns": 86,
+    "tool_calls": 95,
+    "tool_errors": 0,
+    "chars_read": 363938,
+    "tokens": {
+      "input": 139863,
+      "cache_read": 10112640,
+      "output": 47440,
+      "reasoning": 0
+    },
+    "usd": 0.08
+  }
+}
