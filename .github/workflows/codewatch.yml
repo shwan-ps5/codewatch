@@ -51,10 +51,11 @@ jobs:
   # A few dozen real CVE fix pairs (benchmarks/smoke.json), re-scored on every push and pull request: a change that
   # loses one of these detections, or flags its fixed code, fails here instead of in the nightly run. The full
   # benchmark (every suite, about 50 apps) still runs nightly on the maintainer's machine.
+  # 55 minutes: the same 23 cases took 23 to over 40 minutes on GitHub's runners in one week (PLAN.md step 173).
   smoke:
     name: CVE pairs smoke test
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:

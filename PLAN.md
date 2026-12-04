@@ -134,7 +134,8 @@ Housekeeping:
   Next releases only when the maintainer asks (CLAUDE.md, "Releases").
 - App scans can lose findings to Semgrep timeouts (step 168): netbox's dcim/views.py lost 7 open redirects on
   2026-12-02 with nothing changed. The nightly now lists "Semgrep gave up" notes under "gone". If they recur,
-  give app scans the focus timeout or measure what that costs in time.
+  give app scans the focus timeout or measure what that costs in time. The
+  notes are listed only for apps that lost findings (step 173).
 - Node analyzers (step 169): cross-spawn 7.0.6 has a Windows-only advisory (GHSA-ghv9); move to 7.1.x once it
   has been out two weeks (mid-December), with an override as for minimatch.
 

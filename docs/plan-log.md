@@ -3156,3 +3156,20 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    `\n\r<>` to checkAjaxInput's denylist: no rule can tell its two sides apart, and under step 22 ("an existing
    validator made stricter") it would have been rejected. Of the 9 new misses, 6 are the PHP and JavaScript cases
    added on 2026-11-29/30 (5 of them crossing functions or files); none is Python.
+
+172. **A raising validator inside a try counts as a check** (2026-12-04), from step 171's lead. JPMorgan's
+   documentation MCP server (CVE-2026-139902) at its fix: `try: validate_documentation_url(url_str) except
+   InvalidDocumentationUrlError as e: raise ValueError(str(e)) from e`, then the fetch. validated-guard already took
+   a raising validator called on its own; it now also takes one inside a try whose except raises (also `raise ...
+   from e`, which Semgrep's `raise ...` doesn't match) or returns. An except that carries on, a fetch inside the
+   except, and a bare `raise` with a `finally` still don't count. The case goes from missed and still flagged to
+   found (ssrf at related(), line 300, which line 261's survival had hidden) and quiet. Test:
+   test_a_validator_in_a_try_whose_except_ends_the_request_guards_what_follows (fails without the rule: lines 23
+   and 33). The three new Python cases of step 170 score the same with and without it: Seahub GHSA-c2q5 found and
+   quiet; CyberPanel GHSA-9f2v found but path traversal at line 161 survives the fix; Agenta GHSA-96p7 missed in
+   verdict mode while review mode flags the text(f"...") lines. Both are next to read.
+
+173. **Nightly and CI upkeep** (2026-12-04). The "Semgrep gave up" notes of step 168 showed for about ten apps every
+   night; the summary now lists one only for an app that lost findings that night (tried on 2026-12-04's output
+   with a netbox finding taken away). The smoke job's limit goes from 40 to 55 minutes: its 23 cases took 23,
+   36, over 40 (cancelled) and 38 minutes on GitHub's runners this week, about 13 minutes of scanning here.
