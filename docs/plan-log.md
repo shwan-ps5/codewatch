@@ -3121,3 +3121,24 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    codewatch supports Linux and macOS). Its fix, 7.1.0, is 4 days old, with 7.1.1, 7.1.2 and 8.0.0 within a
    day, so it waits until mid-December. ESLint's results are unchanged: juice-shop, vulnerable-snippets-js and
    vulnerable-node-seeds score as in the 2026-12-02 nightly, and the tests pass.
+
+170. **Research batches 2026-12-01 new to 2026-12-02 new-4 reviewed** (2026-12-04). Twelve batches, which is the
+   runner's cap, so it skipped every run on 2026-12-03. Two cases accepted, both open: Borg Backup Server
+   CVE-2026-140131 (cd0c64b, cve-pairs-php: restoreOrphan() appended the POSTed repo_name to the client's storage
+   folder after only trimming it; the fix refuses any name that sanitizeName() would change) and functype's MCP
+   server GHSA-wcjj-9m6g-2fr2 (c0d58ad, cve-pairs-javascript-nonhttp: the set_functype_version tool's version
+   argument went into a `pnpm add functype@<version>` spec, so npm:/file:/git+ aliases installed and imported any
+   package; the fix adds a semver/dist-tag allowlist). Rejections kept as written, with the closest ones re-read:
+   the Voting System login SQLi (fix 5 files, 105 lines), FOG Project's two path traversals (4 and 6 files),
+   Postiz's provider-name reflection and WordPress path (both fixes are merge commits) and DIRAC (Tornado). The
+   rest are libraries and frameworks (node-tar 9 times, React Router 4, cross-spawn, Bootstrap, Symfony,
+   LangChain, NLTK), CLI tools and stored data.
+   2026-12-04 new arrived during CI (62 read, 7 accepted): four open cases added, three of them Python. Agenta
+   GHSA-96p7 (345d6d3: the span search's `content` value f-stringed into text() for websearch_to_tsquery; now a
+   bound parameter), Seahub GHSA-c2q5 (01b79c7: the OCM share's to_server_url from the request body fetched with
+   requests.get; now built from the configured OCM_REMOTE_SERVERS peer; the commit also gates the feature and adds
+   timeouts), CyberPanel GHSA-9f2v (8feebf1: cancelRemoteBackup's `dir` concatenated into `sudo rm -rf` through
+   ProcessUtilities; now a numeric id and shlex.quote) and Logto GHSA-wcp8 (4885ab7, JavaScript: the identity
+   target interpolated into a SQL string literal through sql.identifier, which doesn't escape single quotes; now
+   bound). Seahub GHSA-8jvw has the same fix commit as GHSA-c2q5 and is left out as a duplicate. The two blind
+   accepts (AgentCrew GHSA-qr6j, kicad-mcp-pro GHSA-wfmg) went into cve-pairs-blind-python-nonhttp-2 unread.
