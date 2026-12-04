@@ -123,8 +123,13 @@ fi
         done
         if [ -f "$OUT/apps.txt" ] && [ -f "$PREV/apps.txt" ]; then
             echo "-- new app findings:"; LC_ALL=C comm -13 "$PREV/apps.txt" "$OUT/apps.txt"
-            echo "-- gone:"; LC_ALL=C comm -23 "$PREV/apps.txt" "$OUT/apps.txt"
-            awk '/^== /{n=$2; sub(":","",n)} /^-- note.*gave up/{print "-- " n ": " substr($0, 10)}' "$OUT/apps-raw.txt"
+            gone=$(LC_ALL=C comm -23 "$PREV/apps.txt" "$OUT/apps.txt")
+            echo "-- gone:"; [ -n "$gone" ] && echo "$gone"
+            # Semgrep's gave-up note, only for an app that lost findings: about ten apps have one every night.
+            awk -v gone="$(cut -d' ' -f1 <<< "$gone" | sort -u | tr '\n' ' ')" \
+                'BEGIN {split(gone, g, " "); for (i in g) lost[g[i]] = 1}
+                 /^== /{n=$2; sub(":","",n)} /^-- note.*gave up/ && (n in lost) {print "-- " n ": " substr($0, 10)}' \
+                "$OUT/apps-raw.txt"
         fi
     fi
     # The unattended research runs (tools/research-batch.sh): a stalled or failing runner shows here.

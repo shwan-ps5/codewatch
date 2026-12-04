@@ -1,0 +1,94 @@
+{
+  "batch": "gap-notes-2026-12-02-4",
+  "status": "read 2026-12-04 (PLAN.md step 171): leads recorded there, no rule change yet",
+  "method": "The whole of ~/codewatch-research/gaps/misses.tsv at 09:30 on 2026-12-02: 5 rows, all task=recheck and all in cve-pairs-python-nonhttp (the file had no Python web, JavaScript or PHP rows). None was skipped; the 5 notes left nothing in the file. For each row I read the note named in detail (gap-notes-2026-11-25-6.json, the check-quotes pass) and the earlier note it checks (gap-notes-2026-11-23-3.json), the fix commit's message and per-file diff (gh api repos/O/R/commits/SHA) and the files at the fix commit's parent (gh api repos/O/R/contents/PATH?ref=PARENT, raw), 1.6 s between calls. I then read the rules as they are now in catalog/codewatch/rules/python-web.yml: web-sources (flask/starlette/Django/DRF/Frappe request objects, route parameters, @mcp.tool and agent *Tool class arguments), the shared propagators, validated-guard, prefix-guard, checked-inside, checked-or-replaced, known-safe, lookup-result, the command-injection, path-traversal and ssrf sinks, and catalog/codewatch/rules/python-injection.yml, plus docs/plan-log.md steps since the notes that touch these rules (144, 146, 150, 151, 152/154, 156, 166, 168).",
+  "notes": [
+    {
+      "id": "GHSA-4p62-hqp5-g644",
+      "suite": "cve-pairs-python-nonhttp",
+      "task": "recheck",
+      "cwe": [
+        77
+      ],
+      "checks": "gap-notes-2026-11-25-6.json",
+      "still_holds": "yes",
+      "explanation": "the command-injection rule's sinks are still subprocess.$FUNC($CMD, ...), os.system and os.popen, with the command as the call's own argument; the vulnerable side gives subprocess.Popen a fixed argv list (shell=False) and writes the request-built Stata script to the process's stdin with proc.communicate(input=commands), so the value reaches no sink pattern. The MCP tool that passes log_file_name in also sits outside the file the fix changes.",
+      "category": "sink",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-105793",
+      "suite": "cve-pairs-python-nonhttp",
+      "task": "recheck",
+      "cwe": [
+        78
+      ],
+      "checks": "gap-notes-2026-11-25-6.json",
+      "still_holds": "yes",
+      "explanation": "the command-injection rule still matches only subprocess.$FUNC($CMD, ...), os.system and os.popen; the call is asyncio.create_subprocess_exec(adb_path, \"shell\", \"input\", \"keyevent\", key_code), which is neither the subprocess module nor a single command argument, and adb's own shell re-parses key_code. The @mcp.tool source (key_code: Annotated[str, Field(...)]) is already known, so the sink is what still explains the miss.",
+      "category": "sink",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-vmhf-j68f-c7h8",
+      "suite": "cve-pairs-python-nonhttp",
+      "task": "recheck",
+      "cwe": [
+        20,
+        918
+      ],
+      "checks": "gap-notes-2026-11-25-6.json",
+      "still_holds": "yes",
+      "explanation": "web-sources still has no source for a MISP module's request body: handler(q) does request = json.loads(q) and takes attribute[\"value\"], and neither json.loads nor request.get is a source, so the value is never tainted. The fetch is also the url_archiver library's Archive.fetch(url=...), not one of the ssrf sinks (requests/httpx/urllib calls).",
+      "category": "source",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-vvr2-h2jp-838m",
+      "suite": "cve-pairs-python-nonhttp",
+      "task": "recheck",
+      "cwe": [
+        22
+      ],
+      "checks": "gap-notes-2026-11-25-6.json",
+      "still_holds": "no",
+      "explanation": "the note's check claim does not hold: nothing in path-traversal's sanitizers (validated-guard, checked-inside, known-safe, lookup-result, the containment helpers of PLAN.md step 150) matches `await self._file_reader_tool.function(file_path=file_path)`, because \"function\" is not a validator, safe or lookup name. What stops the finding is the source: read_file is an MCP handler registered as ToolMetadata(handler=self.read_file, input_schema=MCPInputSchema(...)), not an @mcp.tool function, and web-sources knows only the decorator form (and the agent *Tool class form), so its file_path parameter is never tainted.",
+      "category": "source",
+      "probe": "from pathlib import Path\n\nROOT = Path(\"/srv/project\")\n\nasync def read_file(file_path: str, offset: int | None = None, limit: int | None = None) -> str:\n    if offset is not None or limit is not None:\n        full_path = ROOT / file_path\n        with open(full_path, encoding=\"utf-8\") as f:\n            return \"\".join(f)\n    return await checked_read(file_path)\n\nasync def checked_read(file_path: str) -> str:\n    p = (ROOT / file_path).resolve()\n    p.relative_to(ROOT.resolve())\n    return p.read_text(encoding=\"utf-8\")\n\nTOOLS = {\n    \"read_file\": {\n        \"input_schema\": {\n            \"properties\": {\"file_path\": {\"type\": \"string\"}},\n            \"required\": [\"file_path\"],\n        },\n        \"handler\": read_file,\n    }\n}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-57496",
+      "suite": "cve-pairs-python-nonhttp",
+      "task": "recheck",
+      "cwe": [
+        22
+      ],
+      "checks": "gap-notes-2026-11-25-6.json",
+      "still_holds": "yes",
+      "explanation": "path traversal's sinks are file opens and pathlib/shutil calls; an HTTP client request built as f\"{BASE_URL}{path}\" and sent with httpx (client.get(url)) is not one, though httpx's RFC 3986 dot-segment removal is what collapses /product/../token onto /token. The value also crosses from the tool module into client.py's nl_get/nl_post/nl_put/nl_delete, but the missing sink alone still explains the miss.",
+      "category": "sink",
+      "probe": "import httpx\nfrom mcp.server.fastmcp import FastMCP\n\nmcp = FastMCP(\"netlicensing\")\nBASE_URL = \"https://api.example.test/rest\"\n\n@mcp.tool()\nasync def get_product(product_number: str) -> dict:\n    async with httpx.AsyncClient() as client:\n        r = await client.get(f\"{BASE_URL}/product/{product_number}\")\n        return r.json()\n",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_dc9e909a0ffeMd2ruVmHc5wyjo",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 3,
+    "turns": 43,
+    "tool_calls": 54,
+    "tool_errors": 0,
+    "chars_read": 256381,
+    "tokens": {
+      "input": 248119,
+      "cache_read": 3772014,
+      "output": 26301,
+      "reasoning": 0
+    },
+    "usd": 0.064
+  }
+}

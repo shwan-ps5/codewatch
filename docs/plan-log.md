@@ -3142,3 +3142,34 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    target interpolated into a SQL string literal through sql.identifier, which doesn't escape single quotes; now
    bound). Seahub GHSA-8jvw has the same fix commit as GHSA-c2q5 and is left out as a duplicate. The two blind
    accepts (AgentCrew GHSA-qr6j, kicad-mcp-pro GHSA-wfmg) went into cve-pairs-blind-python-nonhttp-2 unread.
+
+171. **Gap notes 2026-12-02-1 to 2026-12-03-2 read** (2026-12-04): 60 notes, 50 of them the first weekly rechecks
+   (step 159). 36 rechecks say the earlier explanation still holds; 14 correct it. Two corrections were tried and
+   are wrong: Horizon GHSA-j72v's `from django.utils.http import same_origin` does clear the value (a probe with
+   the fix's shape is quiet either way it's imported), and Vibe-Trading GHSA-3j25 is missed outright, no finding
+   surviving the fix (the miss is the hop into PersistentMemory.add() in another file, not the compiled regex).
+   Leads, checked against the code: JPMorgan CVE-2026-139902's still-flagged note (a raising validator inside a
+   try whose except re-raises; step 172), MLflow GHSA-wp72 (the request is parsed into a protobuf message by
+   `parse_dict(request_json, request_message)`, an argument written into, then returned: no rule follows that),
+   and helper boundaries again (Fugue's _decode, a contextmanager that opens the path, a template tag's keyword
+   argument, Zulip's thumbnail helper, OpenHands' runtime callable). Roxy-wi CVE-2026-22265's fix only adds
+   `\n\r<>` to checkAjaxInput's denylist: no rule can tell its two sides apart, and under step 22 ("an existing
+   validator made stricter") it would have been rejected. Of the 9 new misses, 6 are the PHP and JavaScript cases
+   added on 2026-11-29/30 (5 of them crossing functions or files); none is Python.
+
+172. **A raising validator inside a try counts as a check** (2026-12-04), from step 171's lead. JPMorgan's
+   documentation MCP server (CVE-2026-139902) at its fix: `try: validate_documentation_url(url_str) except
+   InvalidDocumentationUrlError as e: raise ValueError(str(e)) from e`, then the fetch. validated-guard already took
+   a raising validator called on its own; it now also takes one inside a try whose except raises (also `raise ...
+   from e`, which Semgrep's `raise ...` doesn't match) or returns. An except that carries on, a fetch inside the
+   except, and a bare `raise` with a `finally` still don't count. The case goes from missed and still flagged to
+   found (ssrf at related(), line 300, which line 261's survival had hidden) and quiet. Test:
+   test_a_validator_in_a_try_whose_except_ends_the_request_guards_what_follows (fails without the rule: lines 23
+   and 33). The three new Python cases of step 170 score the same with and without it: Seahub GHSA-c2q5 found and
+   quiet; CyberPanel GHSA-9f2v found but path traversal at line 161 survives the fix; Agenta GHSA-96p7 missed in
+   verdict mode while review mode flags the text(f"...") lines. Both are next to read.
+
+173. **Nightly and CI upkeep** (2026-12-04). The "Semgrep gave up" notes of step 168 showed for about ten apps every
+   night; the summary now lists one only for an app that lost findings that night (tried on 2026-12-04's output
+   with a netbox finding taken away). The smoke job's limit goes from 40 to 55 minutes: its 23 cases took 23,
+   36, over 40 (cancelled) and 38 minutes on GitHub's runners this week, about 13 minutes of scanning here.

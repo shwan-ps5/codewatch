@@ -1,0 +1,234 @@
+{
+  "batch": "gap-notes-2026-12-02-3",
+  "status": "read 2026-12-04 (PLAN.md step 171): leads recorded there, no rule change yet",
+  "method": "rows 2-16 of gaps/misses.tsv in file order (15 recheck rows: 9 cve-pairs-python and 6 cve-pairs-python-nonhttp, Python first; 5 rows left). For each row I read the note named in detail (gap-notes-2026-11-25-4.json and -6.json) and the earlier note it checks (gap-notes-2026-11-23-1.json and -3.json), the rules as they are now (catalog/codewatch/rules/python-web.yml: the shared sources, validated-guard, checked-inside, known-safe, lookup-result, prefix-guard, and the xss, path-traversal, open-redirect, ssrf, sql-injection and code-injection sinks, with core/analyzers/template_sinks.py for the template case), and docs/plan-log.md's steps since the notes (144, 146, 150, 151, 152/154, 156, 168) plus PLAN.md's open items. I fetched the fix's parent for 14 of the cases (gh api contents, two seconds apart) to check the note's source/sink quotes and the fix; the horizon fixes' diffs were read too. Where a later rule covers the note's blamed part, still_holds is no and explanation says what stops the finding now. No still-flagged, check-quotes or missed rows were in this file.",
+  "notes": [
+    {
+      "id": "GHSA-wp72-7hj9-5265",
+      "suite": "cve-pairs-python",
+      "task": "recheck",
+      "cwe": [
+        36
+      ],
+      "checks": "gap-notes-2026-11-25-4.json",
+      "still_holds": "no",
+      "explanation": "the weak `_validate_model_name` is not what stops the finding now: validated-guard's standalone-validator names must hold path/url/uri/file/filename/safe/ssrf/lfi/traversal/redirect/host, and `_validate_model_name` holds none of them, so the rules do not clear the value there. What stops it is the source: the handler reads the value off `request_message.name`, a protobuf that `_get_request_message()` fills from `flask_request` with `parse_dict()` and returns, and no propagator or returner carries the request into that object.",
+      "category": "source",
+      "probe": "import os\nfrom flask import Flask, request\n\napp = Flask(__name__)\nMODELS = \"/tmp/models\"\n\nclass Msg:\n    def __init__(self):\n        self.name = \"\"\n\ndef build_message(payload):\n    msg = Msg()\n    msg.name = payload[\"name\"]\n    return msg\n\ndef validate_model_name(name):\n    if not name:\n        raise ValueError(\"invalid name\")\n\n@app.post(\"/registered-models/create\")\ndef create():\n    request_message = build_message(request.get_json())\n    validate_model_name(request_message.name)\n    path = os.path.join(MODELS, request_message.name)\n    os.makedirs(path)\n    return {\"ok\": True}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-h3h4-3r2q-9m76",
+      "suite": "cve-pairs-python",
+      "task": "recheck",
+      "cwe": [
+        79
+      ],
+      "checks": "gap-notes-2026-11-25-4.json",
+      "still_holds": "yes",
+      "explanation": "the XSS rule's sinks are response bodies (make_response/Response/HttpResponse/HTMLResponse/render_template_string/Markup/format_html); Flask-RESTful's `abort(400, message=...)` serialises the message to JSON and is still not one, by design (PLAN.md step 128).",
+      "category": "sink",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-3mmf-29wp-jc9p",
+      "suite": "cve-pairs-python",
+      "task": "recheck",
+      "cwe": [
+        601
+      ],
+      "checks": "gap-notes-2026-11-25-4.json",
+      "still_holds": "yes",
+      "explanation": "checked-inside still takes `if is_safe_url(location): return location` for a check and clears the value, though `is_safe_url` only urljoin()s the raw location and compares the netloc (backslashes and encoded separators pass); the redirect itself is a known sink (flask.redirect).",
+      "category": "check",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-j657-m4c4-24jq",
+      "suite": "cve-pairs-python",
+      "task": "recheck",
+      "cwe": [
+        918
+      ],
+      "checks": "gap-notes-2026-11-25-4.json",
+      "still_holds": "yes",
+      "explanation": "the route-parameter source's `$ROUTE` regex is route|get|post|put|patch|delete|api_route, with no `websocket`, so `session_id` from `@router.websocket('/{server_id}/api/terminals/{session_id}')` is never tainted; the SSRF sink list has no `ws_connect` either, so the f-string upstream URL would reach no sink even if it were.",
+      "category": "source",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-8prr-286p-4w7j",
+      "suite": "cve-pairs-python",
+      "task": "recheck",
+      "cwe": [
+        89
+      ],
+      "checks": "gap-notes-2026-11-25-4.json",
+      "still_holds": "yes",
+      "explanation": "the view that reads `request.args['q']` is outside the case's scope (alerta/database/backends/postgres), and inside it the WHERE text comes back from `QueryParser().parse()` as a list entry joined into the query, then goes to `cursor.execute(query, vars)` through utils.py, queryparser.py and base.py; no propagator or returner connects the request value to the query.",
+      "category": "functions",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-7h8w-hj9j-8rjw",
+      "suite": "cve-pairs-python",
+      "task": "recheck",
+      "cwe": [
+        78
+      ],
+      "checks": "gap-notes-2026-11-25-4.json",
+      "still_holds": "yes",
+      "explanation": "the command string crosses the runtime object: the `/git/diff` route's `path` goes to `runtime.get_git_diff(path, cwd)`, then `GitHandler.get_git_diff` formats it into the command and calls `self.execute(cmd, self.cwd)`, a callable the runtime hands over; `git_diff.py`'s `run()` builds the `subprocess.run(cmd, shell=True)` only inside that callable, which is not a subprocess/os sink and whose body the summaries cannot follow.",
+      "category": "functions",
+      "probe": "import subprocess\nfrom fastapi import FastAPI\n\nclass Runtime:\n    def execute(self, cmd: str) -> str:\n        return subprocess.run(cmd, shell=True, capture_output=True, text=True).stdout\n\nclass Handler:\n    def __init__(self):\n        self.runtime = Runtime()\n\n    def diff(self, path: str) -> str:\n        cmd = f'git show \"HEAD:{path}\"'\n        return self.runtime.execute(cmd)\n\napp = FastAPI()\nhandler = Handler()\n\n@app.get(\"/diff\")\ndef git_diff(path: str):\n    return {\"diff\": handler.diff(path)}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-f8fh-xp28-q59m",
+      "suite": "cve-pairs-python",
+      "task": "recheck",
+      "cwe": [
+        601
+      ],
+      "checks": "gap-notes-2026-11-25-4.json",
+      "still_holds": "no",
+      "explanation": "post() reads `self.request.POST.get(workflow.redirect_param_name)` itself, so a GET-only source is not the problem and the template round-trip is not needed to reach the sink; what stops the credit is the fix (2524671): it guards only the GET value in get_context_data (its `is_safe_url(url=..., allowed_hosts=...)` replacement is taken as checked-or-replaced), while post() at the fix still reads the same parameter from POST and passes it to `shortcuts.redirect()`, so a finding survives the fix and nothing goes away.",
+      "category": "stored",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-rhjj-f6gq-6gx2",
+      "suite": "cve-pairs-python",
+      "task": "recheck",
+      "cwe": [
+        79
+      ],
+      "checks": "gap-notes-2026-11-25-4.json",
+      "still_holds": "yes",
+      "explanation": "the template copy of the XSS rule (codewatch.python.web.template.xss) makes the argument of a render_template/render/render_to_string/TemplateResponse call that names the template a sink; here `{{ field.help_text|safe }}` is in horizon/templates/horizon/common/_form_field.html, and the value is set on a form field in stacks/forms.py and rendered by Horizon's generic form rendering, so no named render call connects the heat template's Description to the `|safe` variable.",
+      "category": "template",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-j72v-mpwp-rg79",
+      "suite": "cve-pairs-python",
+      "task": "recheck",
+      "cwe": [
+        601
+      ],
+      "checks": "gap-notes-2026-11-25-4.json",
+      "still_holds": "no",
+      "explanation": "the source (`request.REQUEST`) and the sink (`shortcuts.redirect`, added for this case in PLAN.md step 128) are recognised; what stops the credit is the fix's check: it imports `same_origin` directly from django.utils.http, so it does not match the rules' `django.utils.http.same_origin(...)` replacement pattern (and the generic checked-or-replaced name regex has no same_origin), so the fixed side keeps the sink tainted; the fallback `base.Horizon.get_user_home(...)` is tainted too, through the helper handed `request` (PLAN.md open items, step 128).",
+      "category": "check",
+      "probe": "from django import shortcuts\nfrom django.utils.http import same_origin\nfrom django.views import View\n\nclass LoginView(View):\n    def post(self, request):\n        redirect_to = request.REQUEST.get(\"next\", None)\n        if redirect_to and not same_origin(\n                request.build_absolute_uri(redirect_to),\n                request.build_absolute_uri()):\n            redirect_to = None\n        return shortcuts.redirect(redirect_to or \"/\")\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-xq87-v97r-jw5g",
+      "suite": "cve-pairs-python-nonhttp",
+      "task": "recheck",
+      "cwe": [
+        22
+      ],
+      "checks": "gap-notes-2026-11-25-6.json",
+      "still_holds": "yes",
+      "explanation": "agent-tool sources cover `@mcp.tool`/`@$MCP.tool` parameters and the methods of a `*Tool` class; `skill_view` is a plain module function whose handler is registered by the project's own `registry.register(handler=...)`, so its tool-call JSON `name` is never a source (the Path join and `read_text()` are known sinks).",
+      "category": "source",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-2xj7-6vvg-p9hp",
+      "suite": "cve-pairs-python-nonhttp",
+      "task": "recheck",
+      "cwe": [
+        918
+      ],
+      "checks": "gap-notes-2026-11-25-6.json",
+      "still_holds": "no",
+      "explanation": "the `*Tool` class anchor does reach this tool now: `class Vision(BaseTool)` declares `description`, and execute(self, args: Dict[str, Any]) has a text-typed argument, so `args` is a source. What stops the finding is the two helper hops: `args.get('image')` goes to `self._build_image_content(image)`, then to the static `_download_to_data_url(url)`, which calls `requests.get(url)`, and the URL passes a `startswith(('http://', 'https://'))` branch.",
+      "category": "functions",
+      "probe": "import requests\nfrom typing import Any\n\nclass BaseTool:\n    description = \"\"\n    def execute(self, args: dict) -> str: ...\n\nclass Vision(BaseTool):\n    description = \"Describe an image URL\"\n    params = {\"type\": \"object\", \"properties\": {\"image\": {\"type\": \"string\"}}}\n\n    def execute(self, args: dict) -> str:\n        image = args.get(\"image\", \"\")\n        return self._build(image)\n\n    def _build(self, image: str) -> bytes:\n        if image.startswith((\"http://\", \"https://\")):\n            return requests.get(image, timeout=30).content\n        with open(image, \"rb\") as f:\n            return f.read()\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-3j25-mjx3-pwg4",
+      "suite": "cve-pairs-python-nonhttp",
+      "task": "recheck",
+      "cwe": [
+        22
+      ],
+      "checks": "gap-notes-2026-11-25-6.json",
+      "still_holds": "no",
+      "explanation": "the agent-tool class anchor already makes `execute(**kwargs)` request input, and the flow is found at the tool's entry; what stops the credit now is the fixed side: the fix's `if memory_type not in MEMORY_TYPES: raise` is taken as a membership guard, but `title` still reaches `path.write_text()` through `_SLUG_DISALLOWED_RE.sub(...)`, a compiled pattern that the rule's literal-`re.sub` path sanitizer does not match, so a path-traversal finding survives the fix and nothing goes away.",
+      "category": "functions",
+      "probe": "from pathlib import Path\n\nBASE = Path(\"/srv/memory\")\n\nclass BaseTool:\n    description = \"\"\n    def execute(self, **kwargs): ...\n\nclass RememberTool(BaseTool):\n    description = \"Persistent cross-session memory\"\n    parameters = {\"type\": \"object\", \"properties\": {\"memory_type\": {\"type\": \"string\"}}}\n\n    def execute(self, **kwargs):\n        return self._save(kwargs)\n\n    def _save(self, kwargs):\n        memory_type = kwargs.get(\"memory_type\", \"project\")\n        slug = kwargs[\"title\"].strip().lower().replace(\" \", \"_\")\n        path = BASE / f\"{memory_type}_{slug}.md\"\n        path.write_text(kwargs[\"content\"], encoding=\"utf-8\")\n        return str(path)\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-m54h-vhf9-3w3m",
+      "suite": "cve-pairs-python-nonhttp",
+      "task": "recheck",
+      "cwe": [
+        22,
+        73
+      ],
+      "checks": "gap-notes-2026-11-25-6.json",
+      "still_holds": "yes",
+      "explanation": "lookup-result makes what an outbound HTTP call returns the remote server's data, not the request's, so the Postman workspace `name` taken from the API reply never taints; the module has no HTTP-request source at all.",
+      "category": "source",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-3mp7-vp6j-2mxx",
+      "suite": "cve-pairs-python-nonhttp",
+      "task": "recheck",
+      "cwe": [
+        918
+      ],
+      "checks": "gap-notes-2026-11-25-6.json",
+      "still_holds": "yes",
+      "explanation": "the realm comes out of the registry's 401 `www-authenticate` response header, so it is the remote server's data; lookup-result clears what an HTTP call returns, and no request value reaches `self.helpers.request(auth_url)`.",
+      "category": "source",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-6rmm-3cfr-7939",
+      "suite": "cve-pairs-python-nonhttp",
+      "task": "recheck",
+      "cwe": [
+        95
+      ],
+      "checks": "gap-notes-2026-11-25-6.json",
+      "still_holds": "yes",
+      "explanation": "the code-injection rule's sources are HTTP request data and MCP/agent tool arguments; the TXSIG/RXSIG cells are read from a CSV radio image the user opens (`generic_csv.get_datum_by_header`), a file on disk, so they never taint (eval() itself is a known sink).",
+      "category": "source",
+      "probe": "ok",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_dca1ffe35ffe5YNiSKvboBHEYr",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 5,
+    "turns": 51,
+    "tool_calls": 67,
+    "tool_errors": 0,
+    "chars_read": 399478,
+    "tokens": {
+      "input": 142705,
+      "cache_read": 5931392,
+      "output": 42208,
+      "reasoning": 0
+    },
+    "usd": 0.065
+  }
+}

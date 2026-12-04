@@ -3258,6 +3258,54 @@ def test_a_validator_that_raises_guards_what_follows(tmp_path):
     assert found == {("app.py", 35, "path-traversal")}
 
 
+def test_a_validator_in_a_try_whose_except_ends_the_request_guards_what_follows(tmp_path):
+    """JPMorgan's documentation MCP server (CVE-2026-139902 at its fix): `try: validate_documentation_url(url_str)
+    except InvalidDocumentationUrlError as e: raise ValueError(str(e)) from e`, then the fetch. The except has to end
+    the request (raise, `raise ... from`, return); one that carries on, or a fetch inside the except, stays flagged."""
+    if not Semgrep().available():
+        pytest.skip("semgrep not installed")
+    found = semgrep_vulnerabilities(tmp_path, {"app.py": (
+        "import requests\nfrom flask import Flask, request\n\napp = Flask(__name__)\n\n\n"
+        "class BadUrl(ValueError):\n    pass\n\n\n"
+        "def validate_documentation_url(url):\n"
+        "    if not url.startswith('https://docs.example.com/'):\n"
+        "        raise BadUrl(url)\n\n\n"
+        "@app.get('/chained')\n"
+        "def chained():\n"
+        "    url = request.args['url']\n"
+        "    try:\n"
+        "        validate_documentation_url(url)\n"
+        "    except BadUrl as e:\n"
+        "        raise ValueError(str(e)) from e\n"
+        "    return requests.get(url, timeout=5).text\n\n\n"
+        "@app.get('/answered')\n"
+        "def answered():\n"
+        "    url = request.args['url']\n"
+        "    try:\n"
+        "        validate_documentation_url(url)\n"
+        "    except BadUrl:\n"
+        "        return 'not allowed', 400\n"
+        "    return requests.get(url, timeout=5).text\n\n\n"
+        "@app.get('/swallowed')\n"
+        "def swallowed():\n"
+        "    url = request.args['url']\n"
+        "    try:\n"
+        "        validate_documentation_url(url)\n"
+        "    except BadUrl:\n"
+        "        pass\n"
+        "    return requests.get(url, timeout=5).text\n\n\n"
+        "@app.get('/in-except')\n"
+        "def in_except():\n"
+        "    url = request.args['url']\n"
+        "    try:\n"
+        "        validate_documentation_url(url)\n"
+        "    except BadUrl:\n"
+        "        requests.get(url, timeout=5)\n"
+        "        raise\n"
+        "    return 'ok'\n")})
+    assert found == {("app.py", 43, "ssrf"), ("app.py", 52, "ssrf")}
+
+
 def test_django_url_arguments_that_carry_text_are_request_input(tmp_path):
     """CodeRed CMS (GHSA-h454-rq3m-89rc): re_path(r'^media/(?P<path>.*)$', serve_protected_file) passes any text,
     `..` included, as `path`. Only arguments a route passes as free text: <int:pk>, <slug:slug> and \\d+ can't hold a
