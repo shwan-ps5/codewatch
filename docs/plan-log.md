@@ -3121,3 +3121,15 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    codewatch supports Linux and macOS). Its fix, 7.1.0, is 4 days old, with 7.1.1, 7.1.2 and 8.0.0 within a
    day, so it waits until mid-December. ESLint's results are unchanged: juice-shop, vulnerable-snippets-js and
    vulnerable-node-seeds score as in the 2026-12-02 nightly, and the tests pass.
+
+170. **Research batches 2026-12-01 new to 2026-12-02 new-4 reviewed** (2026-12-04). Twelve batches, which is the
+   runner's cap, so it skipped every run on 2026-12-03. Two cases accepted, both open: Borg Backup Server
+   CVE-2026-140131 (cd0c64b, cve-pairs-php: restoreOrphan() appended the POSTed repo_name to the client's storage
+   folder after only trimming it; the fix refuses any name that sanitizeName() would change) and functype's MCP
+   server GHSA-wcjj-9m6g-2fr2 (c0d58ad, cve-pairs-javascript-nonhttp: the set_functype_version tool's version
+   argument went into a `pnpm add functype@<version>` spec, so npm:/file:/git+ aliases installed and imported any
+   package; the fix adds a semver/dist-tag allowlist). Rejections kept as written, with the closest ones re-read:
+   the Voting System login SQLi (fix 5 files, 105 lines), FOG Project's two path traversals (4 and 6 files),
+   Postiz's provider-name reflection and WordPress path (both fixes are merge commits) and DIRAC (Tornado). The
+   rest are libraries and frameworks (node-tar 9 times, React Router 4, cross-spawn, Bootstrap, Symfony,
+   LangChain, NLTK), CLI tools and stored data.

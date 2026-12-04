@@ -3689,6 +3689,20 @@
           "scope": [
             "src"
           ]
+        },
+        {
+          "id": "GHSA-wcjj-9m6g-2fr2",
+          "cve": "CVE-2026-59176",
+          "repo": "https://github.com/jordanburke/functype.git",
+          "fix": "c0d58ad9c2a7d15c6117bd3adbbd75de37317dcf",
+          "cwe": [
+            94
+          ],
+          "license": "MIT",
+          "summary": "functype-mcp-server: MCP `set_functype_version` Package Alias RCE via Unsanitized pnpm install + Dynamic Import",
+          "scope": [
+            "packages/mcp-server"
+          ]
         }
       ]
     },
@@ -11905,6 +11919,21 @@
           "summary": "GLPI 11.0.0 before 11.0.9 unauthenticated SQL injection in the planning availability check via the begin and end parameters",
           "scope": [
             "src"
+          ]
+        },
+        {
+          "id": "CVE-2026-140131",
+          "cve": "CVE-2026-140131",
+          "repo": "https://github.com/marcpope/borgbackupserver.git",
+          "fix": "cd0c64b5e80ca6dc7327f6a5a68434d3d20c8df6",
+          "cwe": [
+            22
+          ],
+          "license": "NOASSERTION",
+          "summary": "marcpope borgbackupserver RepositoryController.php restoreOrphan path traversal",
+          "scope": [
+            "src/Controllers",
+            "src/Services"
           ]
         }
       ]
