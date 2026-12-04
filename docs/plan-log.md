@@ -3133,3 +3133,12 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    Postiz's provider-name reflection and WordPress path (both fixes are merge commits) and DIRAC (Tornado). The
    rest are libraries and frameworks (node-tar 9 times, React Router 4, cross-spawn, Bootstrap, Symfony,
    LangChain, NLTK), CLI tools and stored data.
+   2026-12-04 new arrived during CI (62 read, 7 accepted): four open cases added, three of them Python. Agenta
+   GHSA-96p7 (345d6d3: the span search's `content` value f-stringed into text() for websearch_to_tsquery; now a
+   bound parameter), Seahub GHSA-c2q5 (01b79c7: the OCM share's to_server_url from the request body fetched with
+   requests.get; now built from the configured OCM_REMOTE_SERVERS peer; the commit also gates the feature and adds
+   timeouts), CyberPanel GHSA-9f2v (8feebf1: cancelRemoteBackup's `dir` concatenated into `sudo rm -rf` through
+   ProcessUtilities; now a numeric id and shlex.quote) and Logto GHSA-wcp8 (4885ab7, JavaScript: the identity
+   target interpolated into a SQL string literal through sql.identifier, which doesn't escape single quotes; now
+   bound). Seahub GHSA-8jvw has the same fix commit as GHSA-c2q5 and is left out as a duplicate. The two blind
+   accepts (AgentCrew GHSA-qr6j, kicad-mcp-pro GHSA-wfmg) went into cve-pairs-blind-python-nonhttp-2 unread.
