@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2026-12-02-4",
-  "status": "research only: not read yet",
+  "status": "read 2026-12-04 (PLAN.md step 171): leads recorded there, no rule change yet",
   "method": "The whole of ~/codewatch-research/gaps/misses.tsv at 09:30 on 2026-12-02: 5 rows, all task=recheck and all in cve-pairs-python-nonhttp (the file had no Python web, JavaScript or PHP rows). None was skipped; the 5 notes left nothing in the file. For each row I read the note named in detail (gap-notes-2026-11-25-6.json, the check-quotes pass) and the earlier note it checks (gap-notes-2026-11-23-3.json), the fix commit's message and per-file diff (gh api repos/O/R/commits/SHA) and the files at the fix commit's parent (gh api repos/O/R/contents/PATH?ref=PARENT, raw), 1.6 s between calls. I then read the rules as they are now in catalog/codewatch/rules/python-web.yml: web-sources (flask/starlette/Django/DRF/Frappe request objects, route parameters, @mcp.tool and agent *Tool class arguments), the shared propagators, validated-guard, prefix-guard, checked-inside, checked-or-replaced, known-safe, lookup-result, the command-injection, path-traversal and ssrf sinks, and catalog/codewatch/rules/python-injection.yml, plus docs/plan-log.md steps since the notes that touch these rules (144, 146, 150, 151, 152/154, 156, 166, 168).",
   "notes": [
     {

@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2026-12-02-2",
-  "status": "research only: not read yet",
+  "status": "read 2026-12-04 (PLAN.md step 171): leads recorded there, no rule change yet",
   "method": "15 recheck rows of gaps/misses.tsv, rows 17-31 in file order, all python/cve-pairs-python (the 15 cve-pairs-python rows from 2026-11-25-5.json that an earlier run today (gap-notes-2026-12-02-1) did not take; 5 rows left, all cve-pairs-python-nonhttp). For each row I opened the note named in detail (gap-notes-2026-11-25-5.json) and the earlier gap note it checks (gap-notes-2026-11-23-1/-2/-4.json), then read the weakness's rule in catalog/codewatch/rules/python-web.yml (shared &web-sources, &propagators, &validated-guard, &prefix-guard, &known-safe, &lookup-result and the rule's own sanitizers and sinks) and docs/plan-log.md steps since 2026-11-25 (161-168: packaging, a crashed nightly, three research batches and step 166's gap-notes reading, which records no rule change). The rules are unchanged since the notes' date, so the probes recorded as missed/found on 2026-11-23 were used to tell a wrong diagnosis from a live gap. routes/reasoning.py of clawmetry was read at the fix's parent (da1d1d8^) to settle whether the sink is in another function. Nothing was skipped.",
   "notes": [
     {

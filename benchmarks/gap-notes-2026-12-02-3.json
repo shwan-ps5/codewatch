@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2026-12-02-3",
-  "status": "research only: not read yet",
+  "status": "read 2026-12-04 (PLAN.md step 171): leads recorded there, no rule change yet",
   "method": "rows 2-16 of gaps/misses.tsv in file order (15 recheck rows: 9 cve-pairs-python and 6 cve-pairs-python-nonhttp, Python first; 5 rows left). For each row I read the note named in detail (gap-notes-2026-11-25-4.json and -6.json) and the earlier note it checks (gap-notes-2026-11-23-1.json and -3.json), the rules as they are now (catalog/codewatch/rules/python-web.yml: the shared sources, validated-guard, checked-inside, known-safe, lookup-result, prefix-guard, and the xss, path-traversal, open-redirect, ssrf, sql-injection and code-injection sinks, with core/analyzers/template_sinks.py for the template case), and docs/plan-log.md's steps since the notes (144, 146, 150, 151, 152/154, 156, 168) plus PLAN.md's open items. I fetched the fix's parent for 14 of the cases (gh api contents, two seconds apart) to check the note's source/sink quotes and the fix; the horizon fixes' diffs were read too. Where a later rule covers the note's blamed part, still_holds is no and explanation says what stops the finding now. No still-flagged, check-quotes or missed rows were in this file.",
   "notes": [
     {

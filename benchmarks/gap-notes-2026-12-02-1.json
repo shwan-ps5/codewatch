@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2026-12-02-1",
-  "status": "research only: not read yet",
+  "status": "read 2026-12-04 (PLAN.md step 171): leads recorded there, no rule change yet",
   "method": "15 recheck rows of gaps/misses.tsv in file order (rows 2-16: all python, cve-pairs-python; 35 rows left). For each row I read the note named in detail (gap-notes-2026-11-25-3.json, -4.json), the earlier gap note it checks (gap-notes-2026-11-22-1.json, -23-1.json), the rules in catalog/codewatch/rules/python-web.yml for the case's weakness (sources, propagators, sanitizers, sinks) and the plan-log steps since the notes (146-167: step 150 containment helpers, 151 local-path redirect helpers, 152/154 regex exclusions, 156 prefix test on a resolved path only, 159 the recheck task, 166 no rule change). OctoPrint's login view was re-read at the fix's parent (src/octoprint/server/views.py:168-196) to settle whether the source or the template is the gap. Nothing was skipped.",
   "notes": [
     {

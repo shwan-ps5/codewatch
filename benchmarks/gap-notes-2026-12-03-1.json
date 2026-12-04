@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2026-12-03-1",
-  "status": "research only: not read yet",
+  "status": "read 2026-12-04 (PLAN.md step 171): leads recorded there, no rule change yet",
   "method": "The whole of ~/codewatch-research/gaps/misses.tsv on 2026-12-03: 9 rows, taken in file order (Python first, then JavaScript, then PHP) - 8 missed and 1 still-flagged (CVE-2026-139902 has both). Read each fix commit's diff and the files at its parent that hold the source and the sink; the still-flagged note reads the fix commit's own files. Nothing was skipped.",
   "notes": [
     {
