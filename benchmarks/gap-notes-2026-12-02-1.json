@@ -1,0 +1,237 @@
+{
+  "batch": "gap-notes-2026-12-02-1",
+  "status": "read 2026-12-04 (PLAN.md step 171): leads recorded there, no rule change yet",
+  "method": "15 recheck rows of gaps/misses.tsv in file order (rows 2-16: all python, cve-pairs-python; 35 rows left). For each row I read the note named in detail (gap-notes-2026-11-25-3.json, -4.json), the earlier gap note it checks (gap-notes-2026-11-22-1.json, -23-1.json), the rules in catalog/codewatch/rules/python-web.yml for the case's weakness (sources, propagators, sanitizers, sinks) and the plan-log steps since the notes (146-167: step 150 containment helpers, 151 local-path redirect helpers, 152/154 regex exclusions, 156 prefix test on a resolved path only, 159 the recheck task, 166 no rule change). OctoPrint's login view was re-read at the fix's parent (src/octoprint/server/views.py:168-196) to settle whether the source or the template is the gap. Nothing was skipped.",
+  "notes": [
+    {
+      "id": "GHSA-gjxm-x497-4h6h",
+      "suite": "cve-pairs-python",
+      "task": "recheck",
+      "cwe": [
+        77,
+        78
+      ],
+      "checks": "gap-notes-2026-11-25-3.json",
+      "still_holds": "yes",
+      "explanation": "Still the stored flag: no rule follows a value saved by one request into the next. /update-settings merges enable_custom_filters into the session settings (dtale/views.py:1224-1234), /query reads it back with global_state.load_flag (2092) to gate the query argument, and build_query() concatenates that argument into data.query(); the code-injection rule's sinks are eval/exec only (python-web.yml:1070-1078) and DataFrame.query is no rule's sink. Steps 150 and 156 changed path containment and prefix tests, not this.",
+      "category": "stored",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-xv5p-fjw5-vrj6",
+      "suite": "cve-pairs-python",
+      "task": "recheck",
+      "cwe": [
+        78,
+        502
+      ],
+      "checks": "gap-notes-2026-11-25-3.json",
+      "still_holds": "no",
+      "explanation": "The sink the note blamed is in the rules now: cloudpickle.loads/load are deserialization sinks (python-web.yml:2264-2266, added from this case, PLAN.md step 128). What still hides it is the call boundary: _invoke reads request.form at fugue/rpc/flask.py:93 and hands the value to _decode, which does the loads at :130, so the taint stops at a helper's parameter that no summary propagates through (step 128 records the same). The fix only adds a startup warning, which is why the flow is unchanged on the fixed side.",
+      "category": "functions",
+      "probe": "import base64, cloudpickle\nfrom flask import Flask, request\n\napp = Flask(__name__)\n\nclass Invoker:\n    def _decode(self, value):\n        return cloudpickle.loads(base64.b64decode(value.encode(\"ascii\")))\n\n    def invoke(self):\n        args = self._decode(str(request.form.get(\"value\")))\n        return str(args)\n\n@app.post(\"/invoke\")\ndef invoke():\n    return Invoker().invoke()\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-pfwg-rxf4-97c3",
+      "suite": "cve-pairs-python",
+      "task": "recheck",
+      "cwe": [
+        601
+      ],
+      "checks": "gap-notes-2026-11-25-3.json",
+      "still_holds": "yes",
+      "explanation": "Still the stored round trip: R.shortner() saves the form value as models.Url and commits (superset/views/redirects.py:51-55), and a later GET of /r/<int:url_id> loads that row and redirects to it (:42). The open-redirect rule's sinks are redirect() and Location headers on a request value (python-web.yml:2140-2165) and no pattern follows a value through the database; the fix's _validate_url allowlist is code the vulnerable side doesn't have, so the rules can't clear on it.",
+      "category": "stored",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-g3cm-qg2v-2hj5",
+      "suite": "cve-pairs-python",
+      "task": "recheck",
+      "cwe": [
+        601
+      ],
+      "checks": "gap-notes-2026-11-25-3.json",
+      "still_holds": "yes",
+      "explanation": "The weak validator is still taken as a check: `if location and is_safe_url(location): return flask.redirect(location)` matches checked-inside (python-web.yml:875-889, an `is_?...safe...` name in its yes branch), and the note's second candidate, request.referrer, is a deliberate sanitizer (2062-2067). Step 151 only let the redirect rule's $SAFE names carry one leading underscore (_safe_next_url); is_safe_url already matched, so nothing changed for this case.",
+      "category": "check",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-frvj-c5qp-xj4w",
+      "suite": "cve-pairs-python",
+      "task": "recheck",
+      "cwe": [
+        22,
+        918
+      ],
+      "checks": "gap-notes-2026-11-25-3.json",
+      "still_holds": "yes",
+      "explanation": "The guard is still taken at face value: the route parameter goes through _sanitize_proxy_path (backend/open_webui/routers/terminals.py:101), a helper whose name matches known-safe's sanitize form (python-web.yml:913-917), so its return is treated as checked; the 8-round unquote loop that leaves the value once-encoded for the literal '..' test (:40-51) is the weak check the note describes. Steps 150/151/156 added containment helpers, local-path redirect helpers and a resolved-path prefix test, none of which this helper's shape is.",
+      "category": "check",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-f9fq-78ch-4wmj",
+      "suite": "cve-pairs-python",
+      "task": "recheck",
+      "cwe": [
+        601
+      ],
+      "checks": "gap-notes-2026-11-25-3.json",
+      "still_holds": "yes",
+      "explanation": "get_safe_url is still trusted by name: known-safe's `(get_|make_|to_)?safe...` form (python-web.yml:913-917) clears what the helper returns, so `origin = get_safe_url(request.form.get('origin'))` never reaches the redirect sink (redirect_or_json at airflow/www/views.py:1752). The fix's urljoin-plus-netloc rewrite is a check added where the vulnerable side had the weaker urlparse test, and the rule has no pattern for that old test.",
+      "category": "check",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-8gh5-qqh8-hq3x",
+      "suite": "cve-pairs-python",
+      "task": "recheck",
+      "cwe": [
+        79,
+        87
+      ],
+      "checks": "gap-notes-2026-11-25-3.json",
+      "still_holds": "yes",
+      "explanation": "The fix is still an authorization decision: the endpoint serves an uploaded .html file inline (backend/open_webui/routers/files.py:442-464) and now refuses unless the file's uploader has the admin role. No request value reaches an escaping call, so there is no source-to-sink for a rule to find; nothing in steps 150-167 changes that.",
+      "category": "not-a-flow",
+      "probe": "",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-2wvg-62qm-gj33",
+      "suite": "cve-pairs-python",
+      "task": "recheck",
+      "cwe": [
+        918
+      ],
+      "checks": "gap-notes-2026-11-25-3.json",
+      "still_holds": "yes",
+      "explanation": "The JSON API method argument is still not a source: parse_urls(url=...) is called through pyload's API object (src/pyload/core/api/__init__.py:573), not from a Flask view, and the SSRF rule's sources are HTTP request data only (python-web.yml:22-364). The value then crosses the webui layer into get_url() in core/utils/web/check.py, a function boundary the analysis does not follow; the rule's sinks (requests/httpx/urlopen, 2559-2625) would catch it in one function. No step since the note touches this rule.",
+      "category": "functions",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-hp84-p2gq-6fvr",
+      "suite": "cve-pairs-python",
+      "task": "recheck",
+      "cwe": [
+        89
+      ],
+      "checks": "gap-notes-2026-11-25-3.json",
+      "still_holds": "no",
+      "explanation": "Not the template: the probe's shape (render_template_string(TPL, d=d), then subprocess.run(['psql', '--command', query])) is found by the command-injection rule, as the note's probe_scanned line recorded. In the case the JSON body is read in web/pgadmin/tools/maintenance/__init__.py:170 and its fields are rendered through the SQL template at :205-208; the rendered command and data['database'] go into an args list passed to BatchProcess(cmd=utility, args=args) at :222-224, from pgadmin.misc.bgprocess.processes (:18), which starts psql elsewhere. The rule sees neither the template file nor the process helper.",
+      "category": "functions",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-x7r7-wmj8-vv5g",
+      "suite": "cve-pairs-python",
+      "task": "recheck",
+      "cwe": [
+        79
+      ],
+      "checks": "gap-notes-2026-11-25-3.json",
+      "still_holds": "no",
+      "explanation": "Not the source: request.args.get is web-sources material (python-web.yml:22-364) and the open-redirect rule has flask.redirect($URL) as a sink (2143). The advisory's XSS is on the template side: src/octoprint/server/views.py:173-196 passes the query value to login.jinja2, which writes it into a JS string with `|e` (src/octoprint/templates/login.jinja2:28), HTML escaping that is not escaping for JavaScript; the xss rule treats render_template() as a sanitizer (1574) and never reads the .jinja2 file, so the script-string sink is what nothing sees.",
+      "category": "template",
+      "probe": "from flask import Flask, request, render_template_string\n\napp = Flask(__name__)\nTPL = '<script>var REDIRECT_URL = \"{{ redirect_url|e }}\";</script>'\n\n@app.get(\"/login\")\ndef login():\n    redirect_url = request.args.get(\"redirect\", \"/\")\n    return render_template_string(TPL, redirect_url=redirect_url)\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-f6pr-83pg-ghh6",
+      "suite": "cve-pairs-python",
+      "task": "recheck",
+      "cwe": [
+        22
+      ],
+      "checks": "gap-notes-2026-11-25-3.json",
+      "still_holds": "yes",
+      "explanation": "Still the provider boundary: the STAC route's path (pygeoapi/api/stac.py:136-137) is passed to the provider as dirpath and concatenated onto self.data in pygeoapi/provider/filesystem.py:79-80 before the walk and open (147-149). The rule's sinks (open, os.listdir, shutil, FileResponse: python-web.yml:1424-1504) would catch it in one function; step 150's containment helpers and step 156's resolved-path prefix rule clear only a value some check in the same flow tested, and the provider has no check.",
+      "category": "functions",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-hwv5-w8gm-fq9f",
+      "suite": "cve-pairs-python",
+      "task": "recheck",
+      "cwe": [
+        22
+      ],
+      "checks": "gap-notes-2026-11-25-4.json",
+      "still_holds": "no",
+      "explanation": "Step 156 covers the check the note blamed: prefix-guard now clears for path traversal only a prefix test on a value from os.path.realpath/abspath/normpath or .resolve() (python-web.yml:1200-1264), so sanitized_join's `(root / path).absolute()` plus startswith (xhu.py:43-44) is no longer a check. What still hides the case is helper boundaries: the write is `with write_file(data_file)` (:141), a contextmanager that opens the path at :76-77, and data_file comes from get_paths(dest_path) (:49-52); the direct use the rule could see, dest_path.parent.mkdir() (:137), is not a shape its pathlib sinks match (the $PATH.$USE patterns take a Path built from the request, not a `.parent` attribute).",
+      "category": "functions",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-wqmh-qccw-pqwf",
+      "suite": "cve-pairs-python",
+      "task": "recheck",
+      "cwe": [
+        22
+      ],
+      "checks": "gap-notes-2026-11-25-4.json",
+      "still_holds": "yes",
+      "explanation": "Still the source: the trace id comes from a StartTraceV3 message parsed out of request.get_data() (mlflow/server/handlers.py:4480-4489) and only then reaches os.path.join(traces_dir, trace_info.trace_id) in file_store.py:1773. A field of a parsed message is not request data to the rules: the propagators (python-web.yml:365-373) carry only list/dict/set writes, so FromString() loses the taint before any path is built. Steps 150 and 156 need a tainted path to act on, and the slow-scan open item (step 68) is unchanged.",
+      "category": "source",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-wv28-7fpw-fj49",
+      "suite": "cve-pairs-python",
+      "task": "recheck",
+      "cwe": [
+        22
+      ],
+      "checks": "gap-notes-2026-11-25-4.json",
+      "still_holds": "yes",
+      "explanation": "As the quote check corrected it (gap-notes-2026-11-25-4), the miss is the cross-file flow: the admin API's path goes through db.edit, make_editor_session, EditorSession.get_fs_path and pad.db.to_fs_path before untrusted_to_os_path (lektor/utils.py:152) and the write in editor.py:354. strip/replace is not taken as a sanitizer (the note's one-file probe is found), and steps 150/156 clear a path only where a containment or resolved-path check is written in the flow, which the vulnerable side has none of.",
+      "category": "functions",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-wj85-w4f4-xh8h",
+      "suite": "cve-pairs-python",
+      "task": "recheck",
+      "cwe": [
+        1333
+      ],
+      "checks": "gap-notes-2026-11-25-4.json",
+      "still_holds": "no",
+      "explanation": "The sink is in the rule: re.compile($PATTERN, ...) with the request value as the pattern is a regex-injection sink (python-web.yml:2653-2689), so a missing sink is not what hides the case. The value reaches it as an argument: SearchView keeps cleaned_data['q'] (src/wiki/views/article.py:702-706), the template passes it as the search_query context value, and get_content_snippet in src/wiki/templatetags/wiki_tags.py:132 receives it as its keyword parameter, so the taint stops there. The note's probe also had no source-to-sink connection to begin with.",
+      "category": "functions",
+      "probe": "import re\nfrom django import template\nfrom django.http import HttpResponse\n\nregister = template.Library()\n\n@register.filter\ndef snippet(content, keyword):\n    return re.compile(r\"(\\S*%s\\S*)\" % keyword, re.IGNORECASE).sub(r\"<b>\\1</b>\", content)\n\ndef search(request):\n    q = request.GET[\"q\"]\n    return HttpResponse(snippet(\"some text\", q))\n",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_dca8ddca1ffeAIr3Hc9tgdjk0r",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 3,
+    "turns": 46,
+    "tool_calls": 49,
+    "tool_errors": 0,
+    "chars_read": 278479,
+    "tokens": {
+      "input": 110534,
+      "cache_read": 4542592,
+      "output": 39420,
+      "reasoning": 0
+    },
+    "usd": 0.054
+  }
+}

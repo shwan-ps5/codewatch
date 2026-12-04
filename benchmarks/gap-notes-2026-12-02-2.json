@@ -1,0 +1,235 @@
+{
+  "batch": "gap-notes-2026-12-02-2",
+  "status": "read 2026-12-04 (PLAN.md step 171): leads recorded there, no rule change yet",
+  "method": "15 recheck rows of gaps/misses.tsv, rows 17-31 in file order, all python/cve-pairs-python (the 15 cve-pairs-python rows from 2026-11-25-5.json that an earlier run today (gap-notes-2026-12-02-1) did not take; 5 rows left, all cve-pairs-python-nonhttp). For each row I opened the note named in detail (gap-notes-2026-11-25-5.json) and the earlier gap note it checks (gap-notes-2026-11-23-1/-2/-4.json), then read the weakness's rule in catalog/codewatch/rules/python-web.yml (shared &web-sources, &propagators, &validated-guard, &prefix-guard, &known-safe, &lookup-result and the rule's own sanitizers and sinks) and docs/plan-log.md steps since 2026-11-25 (161-168: packaging, a crashed nightly, three research batches and step 166's gap-notes reading, which records no rule change). The rules are unchanged since the notes' date, so the probes recorded as missed/found on 2026-11-23 were used to tell a wrong diagnosis from a live gap. routes/reasoning.py of clawmetry was read at the fix's parent (da1d1d8^) to settle whether the sink is in another function. Nothing was skipped.",
+  "notes": [
+    {
+      "id": "GHSA-9fpx-fr6j-2vh6",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        78
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-11-25-5.json",
+      "still_holds": "no",
+      "category": "functions",
+      "explanation": "Double-quoted f-string values are not in the command rule's sanitizers (only shlex.quote, secure_filename and URL-prefixed constants are), so the check the note blames clears nothing; what stops the finding is the step between: create_ogr2ogr_command returns the options as one string and the caller does options.split(' ') then ' '.join(commands) before subprocess.Popen (vector.py:1594-1595), and the shared propagators (append/extend/insert/add/update/set/put/write) do not follow a value through split()/join().",
+      "probe": "import subprocess\nfrom django.http import JsonResponse\n\ndef build_options(files, original_name, alternate):\n    return f'\"{files[\"temp_vrt_file\"]}\" -lco FID=ogc_fid -nln {alternate} \"{original_name}\"'\n\ndef import_layer(request):\n    options = build_options(request.FILES, request.POST[\"name\"], request.POST[\"alternate\"])\n    commands = [\"ogr2ogr\"] + options.split(\" \")\n    process = subprocess.Popen(\" \".join(commands), stdout=subprocess.PIPE,\n                               stderr=subprocess.PIPE, shell=True)\n    return JsonResponse({\"ok\": process.wait()})\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-7r34-79r5-rcc9",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        918
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-11-25-5.json",
+      "still_holds": "yes",
+      "category": "source",
+      "explanation": "The header URL is decoded from the ASGI scope by hand in _process_authentication_headers (scope['headers'], main.py:449-473), and the shared web sources name flask.request, a bare request, starlette.requests.Request, req.form/args/values/files/get_json, self.request and route parameters, but no scope['headers'] access; the outbound call is made later by the project's JiraFetcher/ConfluenceFetcher session, so no source pattern starts the flow.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-3jqf-v4mv-747g",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        90
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-11-25-5.json",
+      "still_holds": "yes",
+      "category": "source",
+      "explanation": "The login name and password come from Moonraker's own WebRequest.get_str('username')/get_str('password') (a JSON-RPC body helper, authorization.py:507), which none of the shared web sources name, and the value then crosses into components/ldap.py:78-84 where the filter is built and passed to conn.search; the ldap3 sink would match, so the source is the missing part.",
+      "probe": "import ldap3\n\nclass WebRequest:\n    def __init__(self, params):\n        self.params = params\n    def get_str(self, name):\n        return self.params.get(name, \"\")\n\ndef authenticate(username, password):\n    server = ldap3.Server(\"ldap.internal\", 389)\n    with ldap3.Connection(server, user=\"cn=svc,dc=x\", password=\"pw\", auto_bind=True) as conn:\n        ldfilt = f\"(&(objectClass=Person)(uid={username}))\"\n        conn.search(\"dc=example,dc=com\", ldfilt, attributes=[\"memberOf\"])\n\ndef login(web_request):\n    return authenticate(web_request.get_str(\"username\"), web_request.get_str(\"password\"))\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-3fmp-59v6-4qw2",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        20,
+        943
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-11-25-5.json",
+      "still_holds": "yes",
+      "category": "source",
+      "explanation": "The DataTables parameters arrive as nested request.values keys (columns[i][data], order[i][column]) and only become Mongo sort and projection field names; the NoSQL sink is gated on a JSON-labelled body (requires: JSON) and matches a filter/pipeline passed to a collection method, so neither the bracketed source shape nor a sort list is covered.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-33078",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        89
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-11-25-5.json",
+      "still_holds": "yes",
+      "category": "functions",
+      "explanation": "request.json/form.get('serv') and the <server_ip> route parameter are sources, but the value is formatted into a path by app/modules/config/common.py:46 (generate_config_path) and used in config.py/mod_ssh by paramiko's ssh_connect and ssh.get_sftp, so it crosses two project modules and its use is a client-object method, not one of the path sinks (open/os.path/flask.send_file/FileResponse).",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-34977",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        78
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-11-25-5.json",
+      "still_holds": "yes",
+      "category": "stored",
+      "explanation": "The form password is saved on the Submission row by the upload view (app.py:227) and read back by the analyzer worker (workers.py:87) before JpseekAnalyzer.build_cmd builds the bash -c command, so source and sink sit in different requests; no propagator follows a value through the database, and os.path/command sinks only see what the worker itself builds.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-22265",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        78
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-11-25-5.json",
+      "still_holds": "no",
+      "category": "sink",
+      "explanation": "checkAjaxInput is not in validated-guard (its name must contain path|url|uri|file|filename|safe|ssrf|lfi|traversal|redirect|host to clear) and known-safe does not match a name starting with check, so the denylist clears nothing; what stops the finding is the sink: the command goes to the project wrapper server_mod.subprocess_execute(cmd) at logs.py:139, while the command-injection sinks are only subprocess.$FUNC, os.system, os.popen and os.exec*/os.spawn*.",
+      "probe": "import re, subprocess\nfrom flask import Flask, request\nfrom shlex import quote\n\napp = Flask(__name__)\n\ndef check_input(value):\n    if re.search(r\"[&;|$`]\", value):\n        raise ValueError(\"bad characters\")\n    return quote(value)\n\ndef subprocess_execute(cmd):\n    return subprocess.run(cmd, shell=True, capture_output=True).stdout\n\n@app.get(\"/logs\")\ndef logs():\n    grep = request.args.get(\"grep\", \"\")\n    grep_act = '|egrep \"%s\"' % check_input(grep)\n    return subprocess_execute(f\"tail -100 /var/log/app.log {grep_act}\")\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-63502",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        22
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-11-25-5.json",
+      "still_holds": "yes",
+      "category": "stored",
+      "explanation": "The export name is saved on the ExportTask row by POST /tasks/export/new and the file is written later by the task runner, whose file_name property (core/schemas/task.py:295-300) is built from the stored name before LocalStorage joins it at local_storage.py:17-18; no request value reaches joinpath/write_bytes in the same request, so there is no stored-to-sink flow for the rules to see.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2019-19775",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        601
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-11-25-5.json",
+      "still_holds": "no",
+      "category": "functions",
+      "explanation": "The prefix tests do not clear in the real code (prefix-guard clears only a value inside an `if <... $X.startswith(...) ...>: ... return ...` branch, and generate_thumbnail_url only rewrites the value with `path = '/' + path`); what stops the finding is the value crossing into the helper generate_thumbnail_url (zerver/lib/thumbnail.py, another file), whose return the view then hands to redirect() (views/thumbnail.py:36-37), and the returner pass does not summarise a helper whose parameter is not itself a source.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-52835",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        22,
+        434
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-11-25-5.json",
+      "still_holds": "yes",
+      "category": "framework",
+      "explanation": "The handlers are CherryPy exposed methods (@cherrypy.expose), so the upload arrives as the method's database_file/config_file argument and the raw multipart filename is used directly; the shared sources name Flask/Django/FastAPI/Starlette request APIs, self.request and route parameters, none of which is a CherryPy handler argument, and CherryPy's dispatcher is not a framework the rules model.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-130156",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        22
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-11-25-5.json",
+      "still_holds": "yes",
+      "category": "check",
+      "explanation": "The only check before the open is `if not path.casefold().endswith(SUBTITLE_EXTENSIONS): return ...` (subtitles_contents.py:86), an endswith test inside an if that returns, which validated-guard clears through its `if <... $X.endswith(...) ...>: ... return ...` branch, so a path ending in .srt/.ass/.vtt anywhere on disk is taken as checked.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "FIX-dataelement-bisheng-f4905b6dcb7b",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        918
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-11-25-5.json",
+      "still_holds": "yes",
+      "category": "source",
+      "explanation": "The callback body is an untyped FastAPI dict (data: dict = Body(...)), and the route-parameter source takes only text-typed parameters (str, Optional[str], list[str], Any) while the pydantic body-model source reads the project's own models; data.get('url') therefore never starts a flow, which is why the probe with a plain requests.get(url=file_url) sink is still missed.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "FIX-CounterpartyXCP-counterparty-core-fde3545ddaa0",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        89
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-11-25-5.json",
+      "still_holds": "yes",
+      "category": "source",
+      "explanation": "The filters list is a JSON-RPC method argument (the generated get_method(**kwargs) forwarding to get_rows), not a Flask/Django/Starlette request object, a route parameter or a pydantic model, so no source pattern starts it; cursor.execute(statement, bindings) is a sink and the field name is interpolated, so the source is the missing part.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "FIX-vivekchand-clawmetry-da1d1d8fd021",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        22
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-11-25-5.json",
+      "still_holds": "yes",
+      "category": "functions",
+      "explanation": "The query value is read in api_reasoning (routes/reasoning.py:387) and the sink is in _parse_session_reasoning, another function of the same file (:139 os.path.join, :143 os.path.isfile, :147 open), reached through a call argument at :399; codewatch's taint stays within a function (only source-returning helpers are summarised), so the join, the isfile check and the open are never reached from the request value.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "FIX-snarfed-bridgy-fed-1f977a7d5c0d",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        601
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-11-25-5.json",
+      "still_holds": "yes",
+      "category": "sink",
+      "explanation": "The redirect is webapp2's RequestHandler.self.redirect(to, permanent=True) at redirect.py:48, a method call on the handler; the redirect sinks are flask.redirect/redirect, django.shortcuts.redirect, django.http.HttpResponseRedirect/HttpResponsePermanentRedirect, starlette.responses.RedirectResponse and Location header writes, so the bare redirect() pattern does not match the handler method and the 301 is never a sink. The protocol test at :37 (`if not to.startswith('http://') and not to.startswith('https://'): self.error(...)`) does not return or raise, so it is not a sanitizer either, and the value (self.request.path_qs) is already a web source.",
+      "probe": "ok",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_dca56db99ffekn4gHzMYBfSkt4",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 4,
+    "turns": 40,
+    "tool_calls": 48,
+    "tool_errors": 0,
+    "chars_read": 234866,
+    "tokens": {
+      "input": 98475,
+      "cache_read": 4018688,
+      "output": 42805,
+      "reasoning": 0
+    },
+    "usd": 0.053
+  }
+}

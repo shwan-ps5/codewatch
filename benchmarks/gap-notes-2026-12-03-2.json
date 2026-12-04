@@ -1,0 +1,39 @@
+{
+  "batch": "gap-notes-2026-12-03-2",
+  "status": "read 2026-12-04 (PLAN.md step 171): leads recorded there, no rule change yet",
+  "method": "The whole of ~/codewatch-research/gaps/misses.tsv on 2026-12-03: 1 row, the check-quotes task for CVE-2026-139902 in cve-pairs-python-nonhttp. Read the fix commit 6649f9c9's diff (server.py, server_utils.py, tests) and server.py and server_utils.py at its parent ea3f5e60, where the source and sink are, and checked the file gap-notes-2026-12-03-1.json. That file holds two entries for this id (the missed-case gap note and a still-flagged note); the five quoted fields and the probe of the missed-case entry were checked against the parent code, and the still-flagged entry's flagged line, source and helper check were also confirmed at the fix commit (server.py:261 return await read_documentation_impl(...), server.py:220 url Field, validate_documentation_url in server_utils.py), so both entries hold. Nothing was skipped.",
+  "notes": [
+    {
+      "id": "CVE-2026-139902",
+      "suite": "cve-pairs-python-nonhttp",
+      "task": "check-quotes",
+      "cwe": [
+        918
+      ],
+      "checks": "gap-notes-2026-12-03-1.json",
+      "source": "ok",
+      "sink": "ok",
+      "between": "ok",
+      "fix": "ok",
+      "category": "ok",
+      "probe": "ok",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_dc530880bffe49hdsCAU0PuaIL",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 1,
+    "turns": 18,
+    "tool_calls": 19,
+    "tool_errors": 0,
+    "chars_read": 104963,
+    "tokens": {
+      "input": 56018,
+      "cache_read": 884480,
+      "output": 7770,
+      "reasoning": 0
+    },
+    "usd": 0.016
+  }
+}
