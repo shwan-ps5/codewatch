@@ -3174,6 +3174,14 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    with a netbox finding taken away). The smoke job's limit goes from 40 to 55 minutes: its 23 cases took 23,
    36, over 40 (cancelled) and 38 minutes on GitHub's runners this week, about 13 minutes of scanning here.
 
+174. **Research batches 2026-12-04 new-2 to new-7 and 2026-12-05 new, new-2 reviewed** (2026-12-05). 29 advisories
+   read, 2 accepted, both open and both checked on GitHub against step 22. NocoBase CVE-2026-144775
+   (cve-pairs-javascript, fc554e1: basic-auth.ts, plugin.ts and the new passwordResetUrl.ts, about 119 lines): the
+   lostPassword action's request `baseURL` became the origin of the emailed reset link; the fix builds it from
+   APP_PUBLIC_ORIGIN and keeps only the pathname. OpenCATS CVE-2026-145175 (cve-pairs-php, 063cf50, one template):
+   `$_GET['questionnaireTitle']` reached Questionnaire.tpl's header unescaped. The 27 rejections hold: library or
+   framework code (docutils, html5-php, axios, Laravel, tar-fs, compressing), fixes too large or over several
+   commits, stored or imported data with no request path, a Go-only fix, a CLI-only flow.
 175. **Gap notes 2026-12-05-1 and -2 read** (2026-12-05). Agenta GHSA-96p7 (missed): the note blamed the FastAPI
    `Body()` model source and the bare `text()` sink. Probes refute both on their own: the full analyzer flags the
    note's probe (body_models.py follows `body.filtering.q`), and `text(f"...")` is a sink. The real miss was the

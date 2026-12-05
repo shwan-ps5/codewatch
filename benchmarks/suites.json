@@ -3195,6 +3195,20 @@
           "scope": [
             "packages/core/src/queries"
           ]
+        },
+        {
+          "id": "CVE-2026-144775",
+          "cve": "CVE-2026-144775",
+          "repo": "https://github.com/nocobase/nocobase.git",
+          "fix": "fc554e179e3edc8e164a9b0f56d02981c3e1433c",
+          "cwe": [
+            601
+          ],
+          "license": "NOASSERTION",
+          "summary": "NocoBase basic-auth.ts BasicAuth.lostPassword redirect",
+          "scope": [
+            "packages/plugins/@nocobase/plugin-auth/src/server"
+          ]
         }
       ]
     },
@@ -11993,6 +12007,20 @@
           "scope": [
             "src/Controllers",
             "src/Services"
+          ]
+        },
+        {
+          "id": "CVE-2026-145175",
+          "cve": "CVE-2026-145175",
+          "repo": "https://github.com/opencats/OpenCATS.git",
+          "fix": "063cf50c17441d3f7333ee434d03fa288d5ef6a6",
+          "cwe": [
+            79
+          ],
+          "license": "NOASSERTION",
+          "summary": "OpenCATS before 0.13.0 reflected XSS via the questionnaireTitle parameter in the candidates show_questionnaire action",
+          "scope": [
+            "modules/candidates"
           ]
         }
       ]
