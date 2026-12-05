@@ -28,7 +28,7 @@ that file, not here, and keep them short: what changed, the case behind it, what
 step gives counts, what was kept, rejections that set a new precedent and any problem found; the batch TSVs hold
 every other reason. This file holds only what is true now: update the sections below when a step changes them.
 
-## Where things stand (nightly 2026-11-28, commit 78d792e)
+## Where things stand (nightly 2026-12-05, commit a1a9c71)
 
 Verdict mode counts findings that claim a vulnerability; review mode adds hotspots. CVE pairs: found = flagged
 before the fix, still flagged = flagged after it (the false-alarm measure).
@@ -41,13 +41,13 @@ before the fix, still flagged = flagged after it (the false-alarm measure).
 | Juice Shop (tuned) | 15/35 | 17/35 |
 | Vulnerable-Code-Snippets JS (held out) | 11/22 | 13/22 |
 | vulnerable-node seeds | 11/12, 0 false alarms | 12/12, 1 |
-| cve-pairs-python (109) | 70 found, 10 still flagged | 74, 21 |
+| cve-pairs-python (112) | 72 found, 11 still flagged | 77, 22 |
 | blind round 2, half the Python cases (40; run once, 2026-11-28, step 160) | 11 found (28%), 3 still flagged | 20, 9 |
 | cve-pairs-python-frontend (32) | 4, 0 | 16, 8 |
-| cve-pairs-python-nonhttp (15) | 4, 2 | 6, 3 |
-| cve-pairs-javascript (103) | 22, 9 | 46, 32 |
-| cve-pairs-javascript-nonhttp (38) | 1, 0 | 10, 8 |
-| cve-pairs-php (341; 342 after step 158) | 75, 27 | 83, 36 |
+| cve-pairs-python-nonhttp (16) | 5, 2 | 7, 3 |
+| cve-pairs-javascript (105) | 22, 9 | 46, 32 |
+| cve-pairs-javascript-nonhttp (39) | 1, 0 | 10, 8 |
+| cve-pairs-php (349) | 75, 27 | 83, 36 |
 
 Apps: 51 in the nightly (learning sets, deliberately vulnerable apps, ordinary apps, the maintainer's own projects;
 listed in `~/.config/codewatch/nightly-apps.txt`, outside the repository). Every finding there has been read;
