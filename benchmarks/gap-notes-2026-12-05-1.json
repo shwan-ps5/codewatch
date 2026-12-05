@@ -1,0 +1,94 @@
+{
+  "batch": "gap-notes-2026-12-05-1",
+  "status": "research only: not read yet",
+  "method": "Took all 5 rows of ~/codewatch-research/gaps/misses.tsv, in the file's order (Python, JavaScript, then PHP): GHSA-96p7-33vc-xgf2 (missed, cve-pairs-python), GHSA-9f2v-qr4w-f26q (still-flagged, cve-pairs-python), GHSA-wcp8-7jf4-h5fh (missed, cve-pairs-javascript), GHSA-wcjj-9m6g-2fr2 (missed, cve-pairs-javascript-nonhttp) and CVE-2026-140131 (missed, cve-pairs-php); nothing was skipped. For each missed case I read the advisory (or CVE record) text and the fix commit's diff, then fetched the parent versions of the files that hold the source and the sink (and the callers the diff does not show) with gh api: Agenta's FastAPI tracing router/models/dao/utils, Logto's admin-user social route, libraries/user.ts and queries/user.ts, functype's packages/mcp-server/src/index.ts, and borgbackupserver's RepositoryController/S3RestoreService/RepositoryImportService. For the still-flagged row I read the files at the fix commit (backup/views.py, backup/backupManager.py, plogical/securityUtils.py and plogical/acl.py) and matched the detail's @161 to backup/views.py:161, the same call the vulnerable run flagged at :151. Each probe is new code in the case's language and framework (no project names). One batch: 5 notes; no row of misses.tsv is left unread.",
+  "notes": [
+    {
+      "id": "GHSA-96p7-33vc-xgf2",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        89
+      ],
+      "category": "source",
+      "source": "api/oss/src/apis/fastapi/tracing/router.py:1069 spans_query_request: SpansQueryRequest = Body(default_factory=SpansQueryRequest) - the POST /spans/query JSON body, whose nested filtering.conditions carry the search value (api/oss/src/apis/fastapi/tracing/models.py:318 filtering: Optional[Filtering], each Condition has a .value), with the route's request: Request at :1068 read only for request.state (auth); a FastAPI Body Pydantic model is not one of the rule's sources",
+      "sink": "api/oss/src/dbs/postgres/tracing/utils.py:681 ts_query = func.websearch_to_tsquery(text(\"'simple'\"), text(f\"'{value}'\")) (the same at :695 for the events column) - the condition value is formatted into the SQL text() literal that becomes the query",
+      "between": "the body is parsed into the Filtering/Condition DTOs; dao.py:215-216 conditions = query.filtering.conditions, dao.py:252 filter(conditions) calls utils.py:730 filter(), whose field dispatch at utils.py:789-790 calls _handle_fts_field(condition) and reads condition.value at :671. No check touches the value. A second gap: the sink is the bare text() imported directly from sqlalchemy (utils.py:8 from sqlalchemy import case, cast, literal, text), not the sqlalchemy.text(...) form the rule lists",
+      "fix": "passes the value as a bound parameter (bindparam(None, str(value), type_=Text)) to websearch_to_tsquery instead of formatting it into text()",
+      "probe": "from fastapi import Body, FastAPI\nfrom pydantic import BaseModel\nfrom sqlalchemy import text\n\napp = FastAPI()\n\nclass Filters(BaseModel):\n    q: str\n\nclass Query(BaseModel):\n    filtering: Filters\n\n@app.post(\"/items/query\")\ndef query_items(body: Query = Body(...)):\n    value = body.filtering.q\n    stmt = text(f\"select id from items where content @@ websearch_to_tsquery('simple', '{value}')\")\n    return conn.execute(stmt).fetchall()\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-wcp8-7jf4-h5fh",
+      "suite": "cve-pairs-javascript",
+      "cwe": [
+        89
+      ],
+      "category": "source",
+      "source": "packages/core/src/routes/admin-user/social.ts:41-44 const { params: { userId, target }, body: identity } = ctx.guard - the :target path parameter of PUT /users/:userId/identities/:target (registered at :32-39, koaGuard's params: object({ userId: string(), target: string() }) only checks it is a string); the same value also arrives as a connector's metadata.target at :105. The JS sources know req.params/ctx.params but not Logto's koaGuard ctx.guard wrapper",
+      "sink": "packages/core/src/queries/user.ts:304 where ${fields.identities}::json#>>'{${sql.identifier([target])},userId}' = ${userId} inside pool.exists(sql`...`) at :300-307 (the same query in findUserByIdentity at :179-185, pool.maybeOne) - target is spliced into a JSON path inside the SQL text, so a quote in it ends the string literal and the rest runs as SQL",
+      "between": "the route calls hasUserWithIdentity(target, identity.userId, userId) at :49; libraries/user.ts:143 passes identity.target the same way; both reach the createUserQueries closure in queries/user.ts. Second gap: the slonik tagged sql template run by pool.exists/pool.maybeOne is not one of the rule's sinks (it lists $DB.query, $DB.raw, $DB.$queryRawUnsafe, $DB.execute, ...), and sql.identifier() is not a sanitizer, so the value's escape context is not modelled",
+      "fix": "binds the target as a query parameter (array[${target}, 'userId']) instead of interpolating sql.identifier([target]) into the '{...}' JSON path",
+      "probe": "import Router from \"@koa/router\"\nimport { sql } from \"slonik\"\n\nconst router = new Router()\n\nrouter.put(\"/users/:userId/identities/:target\", async (ctx) => {\n  const {\n    params: { userId, target },\n  } = ctx.guard\n\n  await pool.exists(sql`\n    select id from users\n    where identities::json#>>'{${sql.identifier([target])},userId}' = ${userId}\n  `)\n})\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-wcjj-9m6g-2fr2",
+      "suite": "cve-pairs-javascript-nonhttp",
+      "cwe": [
+        94
+      ],
+      "category": "sink",
+      "source": "packages/mcp-server/src/index.ts:119-121 parameters: z.object({ version: z.string().describe(...) }) - the version argument of the set_functype_version MCP tool, read as args.version in execute: async (args) at :122-123; an MCP tool argument registered through FastMCP's addTool is not a source in the JS rules",
+      "sink": "packages/mcp-server/src/index.ts:123-125 const spec = `functype@${args.version}`; execFileSync(\"pnpm\", [\"add\", spec], { cwd: PROJECT_ROOT, stdio: \"pipe\", timeout: 60_000 }) - pnpm treats file:, npm:, git+ and URL aliases as package specifiers, installs the attacker's package, and initDocsData(true) at :134 dynamically imports functype/cli from it, running its code. execFileSync without shell: true is not a command-injection sink, and no code-injection sink covers a package install plus dynamic import",
+      "between": "the tool's execute callback builds the package specifier from the tool argument and passes it as one argv element of pnpm; the installed package is imported from node_modules on the next line. Second gap: the input is a tool argument (not req.*), so even a shell or import sink would not see it tainted",
+      "fix": "validates version with a strict regex (semver and known dist-tags, refusing :, /, \\, @ and whitespace), passes --ignore-scripts to pnpm, and only registers the tool on the stdio transport",
+      "probe": "import { execFileSync } from \"node:child_process\"\nimport { FastMCP } from \"fastmcp\"\nimport { z } from \"zod\"\n\nconst server = new FastMCP({ name: \"docs\", version: \"1.0.0\" })\n\nserver.addTool({\n  name: \"set_version\",\n  parameters: z.object({ version: z.string() }),\n  execute: async (args) => {\n    const spec = `pkg@${args.version}`\n    execFileSync(\"pnpm\", [\"add\", spec], { cwd: \"/app\" })\n    await initDocs(true)\n    return \"ok\"\n  },\n})\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-140131",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        22
+      ],
+      "category": "functions",
+      "source": "src/Controllers/RepositoryController.php:1346 $repoName = trim($_POST['repo_name'] ?? '') - the repo_name POST field of the orphan-restore form (S3RestoreService::queue reads the copy_name POST value the same way at src/Services/S3RestoreService.php:60)",
+      "sink": "src/Controllers/RepositoryController.php:1401 $path = rtrim($storagePath, '/') . '/' . $id . '/' . $repoName (or :1399 SshKeyManager::buildSshRepoPath($agent['ssh_unix_user'], $host, $repoName)), written to repositories.path at :1409 and passed at :1415-1417 to BorgCommandBuilder::getLocalRepoPath() and then exec(implode(' ', array_map('escapeshellarg', $helperCmd)) . ' 2>&1', ...) as the bbs-ssh-helper create-repo-dir path - '../' in the name makes the helper create and restore outside the client's folder; S3RestoreService.php:90/:99/:101 concatenate copy_name into the copy's path the same way",
+      "between": "the controller only trims the name and checks it is not empty (:1346-1352); no sanitizer. The value crosses SshKeyManager::buildSshRepoPath and BorgCommandBuilder::getLocalRepoPath (other files) into the helper's argv, and the PHP path-traversal rule is interprocedural: false with no sink for a path handed to exec (the argv is escapeshellarg-protected, so the command-injection rule does not apply either)",
+      "fix": "refuses a repo_name that RepositoryImportService::sanitizeName() would change (only [A-Za-z0-9_-] allowed) and builds a copy's directory from sanitizeName(copyName)",
+      "probe": "<?php\nclass RepoController\n{\n    public function restore(int $agentId): void\n    {\n        $name = trim($_POST['repo_name'] ?? '');\n        $path = '/var/lib/repos/' . $agentId . '/' . $name;\n        $localPath = RepoPaths::localPath(['path' => $path, 'name' => $name]);\n        $cmd = ['sudo', '/usr/local/bin/helper', 'create-repo-dir', $localPath];\n        exec(implode(' ', array_map('escapeshellarg', $cmd)) . ' 2>&1', $out, $ret);\n    }\n}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-9f2v-qr4w-f26q",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        22
+      ],
+      "task": "still-flagged",
+      "flagged": "codewatch:codewatch.python.web.path-traversal@161",
+      "flagged_code": "backup/views.py:161 return wm.backupStatus(userID, data) at the fix commit (the same call was flagged at backup/views.py:151 before the fix, where it read return wm.backupStatus(userID, json.loads(request.body)))",
+      "source": "backup/views.py:150 data = json.loads(request.body) - the Django POST body, whose websiteToBeBacked key BackupManager.backupStatus reads at backup/backupManager.py:531 backupDomain = data['websiteToBeBacked'] to build os.path.join('/home', backupDomain, 'backup/status') (:532-534) and test os.path.exists(status) at :550",
+      "fix_check": "backup/views.py:153-159 adds an ownership check before the call: currentACL = ACLManager.loadedACL(userID); admin = Administrator.objects.get(pk=userID); owned = ACLManager.checkOwnership(data.get('websiteToBeBacked'), admin, currentACL) == 1; if not owned: return ACLManager.loadErrorJson('backupStatus', 0). It lies between the source (:150) and the flagged line (:161), but it is a permission test, not a path check: ACLManager.checkOwnership (plogical/acl.py:798) looks the value up as an exact domain in ChildDomains/Websites, so a '../' name matches no row and is refused, which leaves the flagged flow harmless at the fix; the name's shape is never validated, so a path-traversal rule cannot take this check as a sanitizer",
+      "category": "not-this-fix",
+      "probe": "",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_dbb1ac918ffeNm3nIckgetoinO",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 10,
+    "turns": 96,
+    "tool_calls": 102,
+    "tool_errors": 0,
+    "chars_read": 332563,
+    "tokens": {
+      "input": 207089,
+      "cache_read": 10589056,
+      "output": 48391,
+      "reasoning": 0
+    },
+    "usd": 0.092
+  }
+}
