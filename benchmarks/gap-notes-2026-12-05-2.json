@@ -1,0 +1,39 @@
+{
+  "batch": "gap-notes-2026-12-05-2",
+  "status": "research only: not read yet",
+  "method": "Took the only row of ~/codewatch-research/gaps/misses.tsv: a check-quotes task on GHSA-96p7-33vc-xgf2 (cve-pairs-python), whose newest note is gap-notes-2026-12-05-1.json. Read the fix commit 345d6d3e22bc0ece92ebefdf11d8e453c658e51c's diff and the files at its parent (the parent tree and most files were cached by the earlier run): the FastAPI tracing router, models and DAO, the core tracing service/dtos/utils and the rule's shared sources and sql-injection sinks in catalog/codewatch/rules/python-web.yml. Compared each field of the note's entry with the code. The source, sink, fix, category and probe quotes match; the between field had two wrong line numbers (the text import is utils.py:7, not :8; value = condition.value is utils.py:674, not :671) and skipped the service hop, so it is corrected in full below. No row was skipped.",
+  "notes": [
+    {
+      "id": "GHSA-96p7-33vc-xgf2",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        89
+      ],
+      "task": "check-quotes",
+      "checks": "gap-notes-2026-12-05-1.json",
+      "source": "ok",
+      "sink": "ok",
+      "between": "wrong: the POST body is parsed into the Filtering/Condition DTOs (Condition.value at api/oss/src/core/tracing/dtos.py:160); router.py:1144 spans = await self.service.query_spans(project_id=project_id, query=query) enters core/tracing/service.py:637 query_spans, then :610 query_spans_or_traces, :592 query_span_dtos and :575 query; :582 parse_query(query) (utils/filtering.py:556) runs _parse_fts_field_condition (filtering.py:447-461), which only checks the operator, that the value is not None and that it is a str, so it neither escapes nor parameterizes it; :584 span_dtos = await self.tracing_dao.query(...) reaches dao.py:216 conditions = query.filtering.conditions and dao.py:252 clauses=filter(conditions), i.e. utils.py:730 filter(), whose dispatch at utils.py:789-790 calls _handle_fts_field(condition); that reads value = condition.value at utils.py:674. No check neutralizes the value. A second gap: the sink is the bare text() imported at utils.py:7 (from sqlalchemy import case, cast, literal, text), not the sqlalchemy.text(...) form the rule lists.",
+      "fix": "ok",
+      "category": "ok",
+      "probe": "ok",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_dbae3cc79ffe5uM1a6LKGSWiV2",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 2,
+    "turns": 36,
+    "tool_calls": 50,
+    "tool_errors": 0,
+    "chars_read": 206271,
+    "tokens": {
+      "input": 157876,
+      "cache_read": 2512512,
+      "output": 17536,
+      "reasoning": 0
+    },
+    "usd": 0.042
+  }
+}
