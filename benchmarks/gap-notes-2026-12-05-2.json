@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2026-12-05-2",
-  "status": "research only: not read yet",
+  "status": "read 2026-12-05 (PLAN.md step 175)",
   "method": "Took the only row of ~/codewatch-research/gaps/misses.tsv: a check-quotes task on GHSA-96p7-33vc-xgf2 (cve-pairs-python), whose newest note is gap-notes-2026-12-05-1.json. Read the fix commit 345d6d3e22bc0ece92ebefdf11d8e453c658e51c's diff and the files at its parent (the parent tree and most files were cached by the earlier run): the FastAPI tracing router, models and DAO, the core tracing service/dtos/utils and the rule's shared sources and sql-injection sinks in catalog/codewatch/rules/python-web.yml. Compared each field of the note's entry with the code. The source, sink, fix, category and probe quotes match; the between field had two wrong line numbers (the text import is utils.py:7, not :8; value = condition.value is utils.py:674, not :671) and skipped the service hop, so it is corrected in full below. No row was skipped.",
   "notes": [
     {

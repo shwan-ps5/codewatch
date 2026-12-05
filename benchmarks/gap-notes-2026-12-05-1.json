@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2026-12-05-1",
-  "status": "research only: not read yet",
+  "status": "read 2026-12-05 (PLAN.md step 175)",
   "method": "Took all 5 rows of ~/codewatch-research/gaps/misses.tsv, in the file's order (Python, JavaScript, then PHP): GHSA-96p7-33vc-xgf2 (missed, cve-pairs-python), GHSA-9f2v-qr4w-f26q (still-flagged, cve-pairs-python), GHSA-wcp8-7jf4-h5fh (missed, cve-pairs-javascript), GHSA-wcjj-9m6g-2fr2 (missed, cve-pairs-javascript-nonhttp) and CVE-2026-140131 (missed, cve-pairs-php); nothing was skipped. For each missed case I read the advisory (or CVE record) text and the fix commit's diff, then fetched the parent versions of the files that hold the source and the sink (and the callers the diff does not show) with gh api: Agenta's FastAPI tracing router/models/dao/utils, Logto's admin-user social route, libraries/user.ts and queries/user.ts, functype's packages/mcp-server/src/index.ts, and borgbackupserver's RepositoryController/S3RestoreService/RepositoryImportService. For the still-flagged row I read the files at the fix commit (backup/views.py, backup/backupManager.py, plogical/securityUtils.py and plogical/acl.py) and matched the detail's @161 to backup/views.py:161, the same call the vulnerable run flagged at :151. Each probe is new code in the case's language and framework (no project names). One batch: 5 notes; no row of misses.tsv is left unread.",
   "notes": [
     {
