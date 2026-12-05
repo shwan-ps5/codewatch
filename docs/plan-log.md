@@ -3182,3 +3182,17 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    `$_GET['questionnaireTitle']` reached Questionnaire.tpl's header unescaped. The 27 rejections hold: library or
    framework code (docutils, html5-php, axios, Laravel, tar-fs, compressing), fixes too large or over several
    commits, stored or imported data with no request path, a Go-only fix, a CLI-only flow.
+175. **Gap notes 2026-12-05-1 and -2 read** (2026-12-05). Agenta GHSA-96p7 (missed): the note blamed the FastAPI
+   `Body()` model source and the bare `text()` sink. Probes refute both on their own: the full analyzer flags the
+   note's probe (body_models.py follows `body.filtering.q`), and `text(f"...")` is a sink. The real miss was the
+   case's scope, only the DAO directory (12 files), so no source was scanned; it is now
+   `api/oss/src/{apis/fastapi,core,dbs/postgres}/tracing`, and the case stays missed and quiet: the route is a
+   class method registered with `self.router.add_api_route(...)`, which no source pattern covers;
+   `Condition.value` is `Optional[Union[str, int, float, bool, list, dict]]`, which body_models.py doesn't take
+   as text; and the value goes router -> service (4 calls) -> DAO -> utils.filter() -> _handle_fts_field. A lead
+   for a rule session (PLAN.md next steps, item 1). The check-quotes note corrects two line numbers and adds the
+   service hop; it matches the code. CyberPanel GHSA-9f2v (still flagged at backup/views.py:161): the fix's check
+   is an ownership lookup of the exact domain, not a path check, so a path-traversal rule can't take it; it stays
+   still flagged. Logto GHSA-wcp8 (koaGuard `ctx.guard` source, slonik `sql` template sink), functype GHSA-wcjj
+   (MCP tool argument into `pnpm add`) and borgbackupserver CVE-2026-140131 (a POST field into a path given to a
+   helper through escapeshellarg) wait with the other JavaScript and PHP leads.

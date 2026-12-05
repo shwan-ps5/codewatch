@@ -1659,6 +1659,8 @@
           "license": "NOASSERTION",
           "summary": "Agenta: SQL injection in tracing full-text content filter",
           "scope": [
+            "api/oss/src/apis/fastapi/tracing",
+            "api/oss/src/core/tracing",
             "api/oss/src/dbs/postgres/tracing"
           ]
         },

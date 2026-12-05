@@ -142,7 +142,7 @@ Housekeeping:
 ## Next steps
 
 Target (agreed 2026-11-23): Python first until `cve-pairs-python` verdict detection passes 70% (64 of 109, 59%, on
-2026-11-23; 66 of 110, 60%, on 2026-11-24; 67 of 110, 61%, on 2026-11-25; 67 of 107, 63%, after step 143 dropped three cases no rule should fix; 108 cases after step 145; 69 of 108, 64%, on 2026-11-26; 69 of 109, 63%, on 2026-11-27; 70 of 109, 64%, on 2026-11-28, so 77 needed), with still-flagged fixes not rising. Measure by misses
+2026-11-23; 66 of 110, 60%, on 2026-11-24; 67 of 110, 61%, on 2026-11-25; 67 of 107, 63%, after step 143 dropped three cases no rule should fix; 108 cases after step 145; 69 of 108, 64%, on 2026-11-26; 69 of 109, 63%, on 2026-11-27; 70 of 109, 64%, on 2026-11-28; 72 of 112, 64%, on 2026-12-05, so 79 needed), with still-flagged fixes not rising. Measure by misses
 and the miss rate, not finds: the suites grew faster than the finds (Python misses 22 to 45 from 2026-11-06 to 2026-11-23), and with topic 17 done they now grow
 by about one case a day. JavaScript and PHP rule work waits until then; their gap notes keep coming as leads.
 
@@ -164,6 +164,9 @@ again by the sealed half at the end of the Python push.
    local paths (step 151: MobSF, GHSA-jwxw and araa-search quiet at their fixes, confirmed; no lost detections or
    gone app findings). Still flagged 15 to 10 (step 154). Step 156: a raw path's prefix test no longer clears it (Bazarr found, quiet at its fix; confirmed 2026-11-28,
    no other suite or app changed by its `or` change).
+   Step 175: FastAPI routes registered with `router.add_api_route(path, self.method)` on a class aren't sources
+   (only decorated routes are), nor are body-model fields typed `Optional[Union[str, ...]]`; Agenta GHSA-96p7 needs
+   both and a five-call path to `text()`.
 2. Step 42 I: browser JS writing fetched or form data as HTML (the largest front-end group; step 131 started it).
 3. Step 42 H, templates: stored fields into `|safe` / autoescape-off templates, SQLAlchemy models included.
 4. Each morning: read the nightly, review topic 16's batches and read the gap notes (a still-flagged note's probe
