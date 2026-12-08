@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2026-12-06-1",
-  "status": "research only: not read yet",
+  "status": "read 2026-12-08 (PLAN.md step 177)",
   "method": "Took the only row of ~/codewatch-research/gaps/misses.tsv: a missed task on CVE-2026-144775 (cve-pairs-javascript, nocobase/nocobase, fix fc554e179e3edc8e164a9b0f56d02981c3e1433c). Read the fix commit's diff (gh api repos/nocobase/nocobase/commits/...), and at its parent 624ec4db the server files that hold the source and the sink: packages/plugins/@nocobase/plugin-auth/src/server/basic-auth.ts, actions/auth.ts and utils/buildRedirectPath.ts. Also read the sources and sinks of codewatch.js.open-redirect (and the shared source anchors) in catalog/codewatch/rules/javascript-taint.yml, and confirmed the case is an open entry of cve-pairs-javascript in benchmarks/suites.json. One note written; no rows left in misses.tsv.",
   "notes": [
     {

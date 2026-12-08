@@ -3196,3 +3196,12 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    still flagged. Logto GHSA-wcp8 (koaGuard `ctx.guard` source, slonik `sql` template sink), functype GHSA-wcjj
    (MCP tool argument into `pnpm add`) and borgbackupserver CVE-2026-140131 (a POST field into a path given to a
    helper through escapeshellarg) wait with the other JavaScript and PHP leads.
+
+177. **Gap notes 2026-12-06-1 read** (2026-12-08). NocoBase CVE-2026-144775 (missed, cve-pairs-javascript): the
+   request's `ctx.action.params.values.baseURL` becomes the origin of a password-reset link sent by email. Two
+   gaps: codewatch.js.open-redirect doesn't list the src-resource-action-params source (it was added for another
+   NocoBase case), and its sinks are response redirects and DOM location writes, not a URL built into an email.
+   A request-chosen origin in an emailed link (reset poisoning) is a JavaScript lead for after the Python push.
+   The 12-06 to 12-08 nightlies scored the step 174-175 cases: OpenCATS found and quiet, NocoBase missed, and
+   Agenta still missed with its wider scope; review mode no longer flags Agenta's text(f"...") lines as entry
+   points now that their callers are scanned (Python review totals unchanged).
