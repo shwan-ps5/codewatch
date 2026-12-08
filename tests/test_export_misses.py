@@ -78,7 +78,7 @@ def test_python_notes_of_cases_still_missed_get_their_quotes_checked(tmp_path):
         {"id": "M"}, {"id": "N"}, {"id": "D"}, {"id": "R"}]}))
     (benchmarks / "gap-notes-2026-11-25-1.json").write_text(json.dumps({"notes": [{"id": "N", "task": "check-quotes"}]}))
 
-    rows = export_misses.rows(nightly, benchmarks)
+    rows = export_misses.rows(nightly, benchmarks, missed=[])
     assert [(r[0], r[3], r[8]) for r in rows] == [("missed", "K", ""), ("check-quotes", "M", "gap-notes-2026-11-20-3.json")]
 
 
@@ -113,9 +113,41 @@ def test_notes_a_week_old_on_cases_still_missed_are_rechecked(tmp_path):
     (benchmarks / "gap-notes-2026-11-21-2.json").write_text(json.dumps({"notes": [{"id": "A", "task": "check-quotes"}]}))
     (benchmarks / "gap-notes-2026-11-26-1.json").write_text(json.dumps({"notes": [{"id": "B", "task": "recheck"}]}))
 
-    rows = export_misses.rows(nightly, benchmarks)
+    rows = export_misses.rows(nightly, benchmarks, missed=[])
     assert [(r[0], r[3], r[8]) for r in rows] == [("recheck", "A", "gap-notes-2026-11-21-10.json"),
                                                   ("recheck", "C", "gap-notes-2026-11-21-10.json")]
     six_days = tmp_path / "2026-11-27"
     shutil.copytree(nightly, six_days)
-    assert export_misses.rows(six_days, benchmarks) == []
+    assert export_misses.rows(six_days, benchmarks, missed=[]) == []
+
+
+def test_open_leads_get_a_survey_and_python_misses_a_weekly_cluster_after_everything_else(tmp_path):
+    """PLAN.md step 178: a lead of gap-leads.json without a survey note gets one, and the Python cases still missed
+    get a cluster note once the last is CLUSTER_DAYS old; both come after every language's rows. python-missed.tsv
+    lists those cases with the notes explaining each, never a blind one."""
+    benchmarks, nightly = tmp_path / "benchmarks", tmp_path / "2026-12-08"
+    write_suites(benchmarks, nightly, {"cve-pairs-python": {"A": (False, []), "B": (True, [])},
+                                       "cve-pairs-php": {"P": (False, [])},
+                                       "cve-pairs-blind-python": {"X": (False, [])}})
+    (benchmarks / "gap-leads.json").write_text(json.dumps({"leads": [
+        {"id": "LEAD-one", "status": "open", "shape": "a  route\n registered by a call"},
+        {"id": "LEAD-done", "status": "open"},
+        {"id": "LEAD-closed", "status": "closed (step 9)"}]}))
+    (benchmarks / "gap-notes-2026-12-01-1.json").write_text(json.dumps({"notes": [
+        {"id": "A"}, {"id": "LEAD-done", "task": "survey"}, {"id": "python-misses", "task": "cluster"}]}))
+    (benchmarks / "gap-notes-2026-12-05-1.json").write_text(json.dumps({"notes": [{"id": "A", "task": "check-quotes"}]}))
+
+    rows = export_misses.rows(nightly, benchmarks)
+    assert [(r[0], r[3], r[8]) for r in rows] == [("missed", "P", ""), ("survey", "LEAD-one", "a route registered by a call"),
+                                                  ("cluster", "python-misses", "1 Python cases still missed")]
+    assert export_misses.python_missed(nightly, benchmarks) == [
+        ("A", "cve-pairs-python", "https://github.com/o/A.git", "ab" * 20, "79,22", "app",
+         "gap-notes-2026-12-01-1.json,gap-notes-2026-12-05-1.json")]
+
+    six_days = tmp_path / "2026-12-07"
+    shutil.copytree(nightly, six_days)
+    assert [r[0] for r in export_misses.rows(six_days, benchmarks)] == ["missed", "survey"]
+
+    out = tmp_path / "gaps" / "misses.tsv"
+    assert export_misses.main(["--out", str(out), "--nightly", str(nightly), "--benchmarks", str(benchmarks)]) == 0
+    assert (tmp_path / "gaps" / "python-missed.tsv").read_text().splitlines()[1].startswith("A\tcve-pairs-python\t")

@@ -211,3 +211,37 @@ def test_a_research_run_cannot_mark_its_own_file_read(tmp_path):
     (tmp_path / "benchmarks" / "gap-notes-2026-11-23-11.json").write_text(json.dumps(
         {"status": "read 2026-11-23 (PLAN.md step 130): leads", "notes": []}))
     assert reviewed.pending(tmp_path / "benchmarks", "gap-notes-") == ["gap-notes-2026-11-23-10.json"]
+
+
+def test_guard_takes_survey_and_cluster_notes_naming_open_cases_only(tmp_path):
+    """PLAN.md step 178: a survey names a lead of gap-leads.json and a cluster note the Python misses; every case
+    either lists is open, and a blind case's id anywhere in one is refused."""
+    git = _repo(tmp_path)
+    (tmp_path / "benchmarks" / "suites.json").write_text(json.dumps({"suites": [
+        {"name": "cve-pairs-python", "kind": "cve-pairs", "cases": [{"id": "GHSA-open"}, {"id": "CVE-2026-1"}]},
+        {"name": "cve-pairs-blind-python-3", "kind": "cve-pairs", "blind": True, "cases": [{"id": "GHSA-blind"}]},
+    ]}))
+    (tmp_path / "benchmarks" / "gap-leads.json").write_text(json.dumps({"leads": [{"id": "LEAD-a", "status": "open"}]}))
+    git("add", "-A")
+    git("commit", "-qm", "suites")
+    notes = tmp_path / "benchmarks" / "gap-notes-2026-12-08-1.json"
+    notes.write_text(json.dumps({"status": "research only", "notes": [
+        {"id": "LEAD-a", "task": "survey", "cases": [{"id": "GHSA-open", "shares": "yes"}], "variants": []},
+        {"id": "python-misses", "task": "cluster", "groups": [{"change": "x", "cases": ["GHSA-open"]}],
+         "unexplained": ["CVE-2026-1"], "why": "CVE-2026-12 is another advisory"}]}))
+    git("add", "-A")
+    git("commit", "-qm", "notes")
+    assert reviewed.guard("HEAD~1", repo=tmp_path) == []
+
+    notes.write_text(json.dumps({"status": "research only", "notes": [
+        {"id": "LEAD-b", "task": "survey"},
+        {"id": "LEAD-a", "task": "survey", "variants": [{"where": "like GHSA-blind's fix"}]},
+        {"id": "all", "task": "cluster"},
+        {"id": "python-misses", "task": "cluster", "groups": [{"cases": ["GHSA-other"]}]}]}))
+    git("add", "-A")
+    git("commit", "-qm", "bad")
+    problems = reviewed.guard("HEAD~1", repo=tmp_path)
+    assert any("survey of 'LEAD-b', which is not a lead" in p for p in problems)
+    assert any("LEAD-a names GHSA-blind" in p for p in problems)
+    assert any("a cluster note's id is 'python-misses', not 'all'" in p for p in problems)
+    assert any("python-misses lists GHSA-other" in p for p in problems)

@@ -172,6 +172,8 @@ IDENTITY = "Shwan <344055753+shwan-ps5@users.noreply.github.com>"
 WITHHELD = "accepted; reason withheld so the case stays blind"
 UNREVIEWED = "research only"
 GAP_TASKS = ("missed", "still-flagged", "check-quotes", "recheck")  # AGENTS.md section 9; tools/export_misses.py
+LEAD_TASKS = ("survey", "cluster")  # notes about a lead of gap-leads.json, or about all the Python misses
+CLUSTER_ID = "python-misses"
 # A review session's mark on a file it read: "reviewed DATE (PLAN.md step N)..." or "read DATE (PLAN.md step N)...",
 # or the early batches' "reviewed 2026-11-03 (...)", from before steps were numbered in statuses.
 REVIEWED_RE = re.compile(r"\(PLAN\.md step \d+\)|\breviewed 20\d\d-\d\d-\d\d\b")
@@ -264,8 +266,50 @@ def _case_index(suites):
     return open_cases, {c.get("id") for s in suites if is_blind_suite(s) for c in suite_cases(s)}
 
 
-def _note_problem(name, note, open_cases, blind_cases):
+def _leads_at(head, repo):
+    """The lead ids in benchmarks/gap-leads.json at head (any status), or an empty set."""
+    try:
+        leads = json.loads(_git("show", f"{head}:benchmarks/gap-leads.json", cwd=repo)).get("leads", [])
+    except (subprocess.CalledProcessError, ValueError, AttributeError):
+        return frozenset()
+    return frozenset(str(lead.get("id")) for lead in leads if isinstance(lead, dict))
+
+
+def _named_cases(note):
+    """The case ids a survey or cluster note lists: its cases, each group's cases, and unexplained."""
+    named = list(note.get("cases") or []) + list(note.get("unexplained") or [])
+    for group in note.get("groups") or []:
+        named += group.get("cases") or [] if isinstance(group, dict) else []
+    return [c.get("id") if isinstance(c, dict) else c for c in named]
+
+
+def _lead_id_problem(name, task, note_id, leads):
+    """A survey of anything but a lead, or a cluster note with another id, or None."""
+    if task == "survey" and note_id not in leads:
+        return f"{name}: survey of {note_id!r}, which is not a lead in gap-leads.json"
+    if task == "cluster" and note_id != CLUSTER_ID:
+        return f"{name}: a cluster note's id is {CLUSTER_ID!r}, not {note_id!r}"
+    return None
+
+
+def _lead_note_problem(name, note, open_cases, blind_cases, leads):
+    """What's wrong with a survey or cluster note, or None: it names a lead or the Python misses, and every case it
+    names (anywhere in its text, for blind ones) is an open one."""
+    note_id = note.get("id")
+    if problem := _lead_id_problem(name, note.get("task"), note_id, leads):
+        return problem
+    text = json.dumps(note)
+    if leaked := sorted(c for c in blind_cases if c and re.search(rf"(?<![\w-]){re.escape(c)}(?![\w-])", text)):
+        return f"{name}: {note_id} names {', '.join(leaked)}, not an open CVE-pair case; gap notes are for those only"
+    if unknown := sorted({str(c) for c in _named_cases(note) if c not in open_cases}):
+        return f"{name}: {note_id} lists {', '.join(unknown)}, not an open CVE-pair case; gap notes are for those only"
+    return None
+
+
+def _note_problem(name, note, open_cases, blind_cases, leads=frozenset()):
     """What's wrong with one gap note, or None."""
+    if isinstance(note, dict) and note.get("task") in LEAD_TASKS:
+        return _lead_note_problem(name, note, open_cases, blind_cases, leads)
     case_id = note.get("id") if isinstance(note, dict) else None
     if case_id in blind_cases or case_id not in open_cases:
         return f"{name}: {case_id} is not an open CVE-pair case; gap notes are for those only"
@@ -283,7 +327,8 @@ def gap_note_problems(name, text, head, repo):
     except (ValueError, AttributeError) as error:
         return [f"{name}: not a JSON object with notes ({error})"]
     open_cases, blind_cases = _case_index(_suites_at(head, repo))
-    return [p for p in (_note_problem(name, note, open_cases, blind_cases) for note in notes) if p]
+    leads = _leads_at(head, repo)
+    return [p for p in (_note_problem(name, note, open_cases, blind_cases, leads) for note in notes) if p]
 
 
 def status_problem(name, text):

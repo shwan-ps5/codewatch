@@ -1,0 +1,29 @@
+{
+  "_about": "Rule-gap leads for the gap runner's survey task (AGENTS.md section 9; PLAN.md step 178). Written by Claude sessions only: research runs never edit this file. A lead is one shape codewatch misses, named from a gap note checked against the code. status: 'open' gets one survey note; 'closed (PLAN.md step N): why' once a rule covers it or it's dropped.",
+  "leads": [
+    {
+      "id": "LEAD-fastapi-add-api-route",
+      "language": "python",
+      "status": "open",
+      "added": "2026-12-08 (PLAN.md step 178)",
+      "from": ["GHSA-96p7-33vc-xgf2"],
+      "shape": "A FastAPI route registered by a call instead of a decorator: router.add_api_route(path, endpoint, methods=[...]) or app.add_api_route(...), often self.router.add_api_route('/x', self.method) in a class whose methods are the endpoints. The endpoint's parameters (str, Query/Path/Body, Pydantic body models) are request data, as in a decorated route; codewatch only knows @app.get/@router.post-style decorators. Also look for app.add_route / APIRoute(...) / router.routes.append(...) variants and for Starlette Route(path, endpoint) lists."
+    },
+    {
+      "id": "LEAD-body-model-union-fields",
+      "language": "python",
+      "status": "open",
+      "added": "2026-12-08 (PLAN.md step 178)",
+      "from": ["GHSA-96p7-33vc-xgf2"],
+      "shape": "A Pydantic request-body model field whose type can hold text but isn't plain str: value: Optional[Union[str, int, float, bool, list, dict]], Union[str, List[str]], str | int, Any-like unions, Dict[str, Any] / dict values, Json fields, and models nested in lists (conditions: List[Condition]) iterated before the field is read. core/analyzers/body_models.py only takes fields typed str, Optional[str], List[str], Annotated[str, ...] or Any. Which of these shapes carry text to a sink in real apps, and which are commonly non-text in practice (enums, numeric unions)?"
+    },
+    {
+      "id": "LEAD-protobuf-parse-dict",
+      "language": "python",
+      "status": "open",
+      "added": "2026-12-08 (PLAN.md step 178)",
+      "from": ["GHSA-wp72-7hj9-5265"],
+      "shape": "Request data written into an argument rather than returned: google.protobuf.json_format.Parse(request_json, message) / ParseDict(request_dict, message) fill the message passed in (and return it), then message.field reaches a sink. Also look for the same out-parameter shape elsewhere in Python web code: form.process(formdata=request.form), schema.load(data, partial=...) into an instance, obj.__dict__.update(request.json), setattr(obj, key, value) loops over request data, dict.update(request.args)."
+    }
+  ]
+}

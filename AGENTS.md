@@ -593,7 +593,9 @@ session can write the rules that find the one and stay quiet on the other; it al
 
 **Input.** `~/codewatch-research/gaps/misses.tsv` (written by the runner from the last nightly run): one row per
 piece of work, `task suite language id repo fix cwe scope detail`, Python first, then JavaScript, then PHP. Take
-the rows in that order, about 15 per run, whatever their task. Note only cases in that file. Never read a blind
+the rows in that order, about 15 per run, whatever their task, except `survey` and `cluster` rows (they come last):
+each is a whole run's work, so take one only as the run's first row, and stop after it. Note only cases in that file
+(and, for those two tasks, in `python-missed.tsv` beside it). Never read a blind
 suite's entries in `benchmarks/suites.json` or any `benchmarks/results/*blind*` file; never note a blind case.
 The `task` column says what to write:
 - `missed`: codewatch doesn't find the case before its fix. Write a gap note as below ("What to write for each
@@ -690,6 +692,40 @@ steps since the note's date that name the case or its rule. Then say whether the
 - `probe`: `ok` when the old probe still has the case's shape, or a corrected probe.
 - `confidence`: `sure` when you found the rule parts you name, `unsure` otherwise (say what you couldn't find).
 
+**Survey notes** (task `survey`). A Claude session names a shape codewatch misses as a lead in
+`benchmarks/gap-leads.json` (`id` and `shape`; `detail` repeats the shape). Never edit that file. The survey readies
+the rule session: how many cases the shape would win, how it looks in real code, and what a rule must leave alone.
+- `task`: `survey`; `id`: the lead's id; no `suite`.
+- `cases`: for each case of `~/codewatch-research/gaps/python-missed.tsv` (the Python cases still missed, with the
+  notes explaining each), whether it has the shape: read its notes first, its code only when they don't settle it.
+  `[{"id": "GHSA-...", "shares": "yes" | "partly" | "no", "where": "file:line and the code" (for yes and partly)}]`;
+  list every `yes` and `partly`, and leave out the `no`s.
+- `variants`: 3 to 8 real occurrences of the shape: from those cases first, then from well-known open-source
+  Python web apps on GitHub (code search, section 7's manners: a few searches, pauses between them).
+  `[{"where": "owner/repo path:line", "code": "the lines, shortened", "reaches": "the sink it reaches, or none"}]`.
+- `probes`: `{"vulnerable": [...], "safe": [...]}`, each 5 to 30 lines in the case's framework, no project names.
+  `vulnerable`: the shape carrying request data to a sink, one per real form you saw. `safe`: the shape in ordinary
+  code a rule must leave quiet (a non-text value, a checked value, data that isn't from the request), one per
+  common legitimate use you saw.
+- `rule_hint`: in one or two lines, what codewatch would need to know (a source, a propagator, a sink), in words,
+  not rule syntax.
+- `false_alarm_risks`: the common uses of the shape that aren't vulnerable, and how often you saw them.
+- `confidence`: `sure` when every `yes` was checked in code, `unsure` otherwise (say which weren't).
+
+**Cluster notes** (task `cluster`, about weekly). Read every case of `python-missed.tsv` through its notes (the
+newest recheck or check-quotes note wins over an older note), and group the cases by the one change to codewatch
+that would find each: a source, a sink, a propagator, a step through project functions, a framework's routing.
+- `task`: `cluster`; `id`: `python-misses`; no `suite`.
+- `groups`: `[{"change": "what codewatch would need, in words", "kind": a gap-note category, "cases": ["GHSA-...",
+  ...], "notes": ["gap-notes-....json", ...], "effort": "small" | "medium" | "large", "why": "one line"}]`, the
+  largest first. A case goes in one group only, the change that best explains its miss; say in `why` when cases
+  also need a second change. `small` is one more source, sink or sanitizer form; `large` is following values
+  through several project functions or files.
+- `unexplained`: the cases whose notes don't settle what they need.
+- `in_suite`: how many of each group's cases are in `cve-pairs-python` (the suite the 70% target is measured on),
+  as `{"<change>": N}`.
+- `confidence`: `sure` when every case was placed from notes that agree with each other, `unsure` otherwise.
+
 **Output.** One file per run, `benchmarks/gap-notes-YYYY-MM-DD-N.json` (N counting up from 1 per day), holding
 every note of the run, whatever its task (`task` may be left out on a missed-case note):
 
@@ -709,7 +745,9 @@ A still-flagged note, a check-quotes note and a recheck note sit in the same `no
 and `{"id": "GHSA-...", "suite": "cve-pairs-python", "task": "check-quotes", "checks": "gap-notes-2026-11-20-3.json", "source": "ok", ...}`.
 
 `id` and `suite` exactly as in `misses.tsv`; the push check refuses a note about any case that isn't an open
-CVE-pair case in that suite, or with a task other than the four above. Commit with:
+CVE-pair case in that suite, or with a task other than the six above; a survey must name a lead of
+`gap-leads.json`, a cluster note must have the id `python-misses`, and every case either lists must be an open
+one (a blind case's id anywhere in one is refused). Commit with:
 
 ```
 git add benchmarks/gap-notes-YYYY-MM-DD-N.json

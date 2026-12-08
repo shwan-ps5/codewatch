@@ -3208,3 +3208,26 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    both SuperTokens SDKs, lcapy, cogent3, asari), fixes too large or bundling unrelated fixes (DB-GPT, tududi,
    FssAdmin, bar-assistant, trigger.dev, three Snipe-IT ones), stored data, denylists made stricter, a fix that
    only adds a login check, a vendor-served URL, and 7 duplicate advisories of one fix each.
+177. **Gap notes 2026-12-06-1 read** (2026-12-08). NocoBase CVE-2026-144775 (missed, cve-pairs-javascript): the
+   request's `ctx.action.params.values.baseURL` becomes the origin of a password-reset link sent by email. Two
+   gaps: codewatch.js.open-redirect doesn't list the src-resource-action-params source (it was added for another
+   NocoBase case), and its sinks are response redirects and DOM location writes, not a URL built into an email.
+   A request-chosen origin in an emailed link (reset poisoning) is a JavaScript lead for after the Python push.
+   The 12-06 to 12-08 nightlies scored the step 174-175 cases: OpenCATS found and quiet, NocoBase missed, and
+   Agenta still missed with its wider scope; review mode no longer flags Agenta's text(f"...") lines as entry
+   points now that their callers are scanned (Python review totals unchanged).
+
+178. **The gap runner surveys leads and ranks the Python misses** (2026-12-08). It skipped 21 of 22 runs a day once
+   every miss had a note. Two tasks now come after all the others in `tools/export_misses.py`, one per run:
+   `survey`, for each open lead of the new `benchmarks/gap-leads.json` (Claude sessions write it; the research
+   runs can't, `reviewed.py guard` only takes candidate and gap-note files): which Python misses share the shape,
+   3 to 8 real variants, vulnerable and safe probes, and the false alarms to expect; and `cluster`, about weekly,
+   grouping the Python cases still missed by the one change that would find each, largest group first, with how
+   many are in cve-pairs-python. Both read `python-missed.tsv`, written next to misses.tsv (the open Python suites'
+   misses with their notes; never a blind case). The guard takes a survey only of a known lead and a cluster note
+   only as `python-misses`, refuses any listed case that isn't open, and any blind case's id anywhere in either
+   (as a whole word). AGENTS.md section 9 describes both notes. First leads: FastAPI routes registered with
+   `add_api_route` and body-model fields typed as unions (both from Agenta GHSA-96p7, step 175), and request data
+   parsed into an argument (protobuf `ParseDict(data, message)`, MLflow GHSA-wp72, step 171). Tests:
+   test_open_leads_get_a_survey_and_python_misses_a_weekly_cluster_after_everything_else,
+   test_guard_takes_survey_and_cluster_notes_naming_open_cases_only.
