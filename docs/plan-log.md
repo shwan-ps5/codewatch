@@ -3196,3 +3196,15 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    still flagged. Logto GHSA-wcp8 (koaGuard `ctx.guard` source, slonik `sql` template sink), functype GHSA-wcjj
    (MCP tool argument into `pnpm add`) and borgbackupserver CVE-2026-140131 (a POST field into a path given to a
    helper through escapeshellarg) wait with the other JavaScript and PHP leads.
+
+176. **Research batches 2026-12-05 new-3 to 2026-12-07 new-6 reviewed** (2026-12-08; 12 batches). 46 advisories
+   read, 3 accepted: Formie CVE-2026-145572 to the blind PHP suite (unread), and 2 open ones checked on GitHub
+   against step 22. Snipe-IT GHSA-rjmr-33xf-g87f (cve-pairs-php, 08a689e, one Blade partial): a filter name from
+   the URL went into the advanced-search tag's `data-field="..."` attribute, which jQuery parses, unescaped; the
+   fix adds an attribute-context encoder. Chaterm CVE-2026-146396 (cve-pairs-javascript-nonhttp, 7a2db3e, 7 lines
+   in sftpTransfer.ts): the directory-download IPC handler joined the remote directory's basename onto the chosen
+   local folder, so `..` wrote into its parent; the fix runs safeDirectoryDownloadPath on it first. The 43
+   rejections hold: library or framework code (copier, PHPUnit, CodeIgniter4, feathers, edge.js, isomorphic-git,
+   both SuperTokens SDKs, lcapy, cogent3, asari), fixes too large or bundling unrelated fixes (DB-GPT, tududi,
+   FssAdmin, bar-assistant, trigger.dev, three Snipe-IT ones), stored data, denylists made stricter, a fix that
+   only adds a login check, a vendor-served URL, and 7 duplicate advisories of one fix each.

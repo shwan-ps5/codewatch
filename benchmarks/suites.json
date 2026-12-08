@@ -3776,6 +3776,20 @@
           "scope": [
             "packages/mcp-server"
           ]
+        },
+        {
+          "id": "CVE-2026-146396",
+          "cve": "CVE-2026-146396",
+          "repo": "https://github.com/chaterm/Chaterm.git",
+          "fix": "7a2db3e03e6330c9679948a55a78c087ec2e1e77",
+          "cwe": [
+            22
+          ],
+          "license": "NOASSERTION",
+          "summary": "Path traversal in Chaterm SFTP directory downloads allows writes outside the selected folder",
+          "scope": [
+            "src/main/ssh"
+          ]
         }
       ]
     },
@@ -12022,6 +12036,20 @@
           "scope": [
             "modules/candidates"
           ]
+        },
+        {
+          "id": "GHSA-rjmr-33xf-g87f",
+          "cve": "CVE-2026-145647",
+          "repo": "https://github.com/grokability/snipe-it.git",
+          "fix": "08a689ee5cc29e3dc874f2aeadf871802bcd53b7",
+          "cwe": [
+            79
+          ],
+          "license": "AGPL-3.0",
+          "summary": "DOM-based XSS via unescaped filter[] parameter name",
+          "scope": [
+            "resources/views/partials"
+          ]
         }
       ]
     },
@@ -16622,6 +16650,22 @@
           "scope": [
             "install/controller",
             "system"
+          ]
+        },
+        {
+          "id": "CVE-2026-145572",
+          "cve": "CVE-2026-145572",
+          "repo": "https://github.com/verbb/formie.git",
+          "fix": "f35dd67eea61f9a4fa6ad300f4f3f92f257abae8",
+          "cwe": [
+            1336
+          ],
+          "license": "NOASSERTION",
+          "summary": "Formie evaluates query parameters in Twig-rendered redirect URLs (CVE-2026-145572)",
+          "scope": [
+            "src/controllers",
+            "src/elements",
+            "src/helpers"
           ]
         }
       ]
