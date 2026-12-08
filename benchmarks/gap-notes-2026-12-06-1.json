@@ -1,0 +1,37 @@
+{
+  "batch": "gap-notes-2026-12-06-1",
+  "status": "read 2026-12-08 (PLAN.md step 177)",
+  "method": "Took the only row of ~/codewatch-research/gaps/misses.tsv: a missed task on CVE-2026-144775 (cve-pairs-javascript, nocobase/nocobase, fix fc554e179e3edc8e164a9b0f56d02981c3e1433c). Read the fix commit's diff (gh api repos/nocobase/nocobase/commits/...), and at its parent 624ec4db the server files that hold the source and the sink: packages/plugins/@nocobase/plugin-auth/src/server/basic-auth.ts, actions/auth.ts and utils/buildRedirectPath.ts. Also read the sources and sinks of codewatch.js.open-redirect (and the shared source anchors) in catalog/codewatch/rules/javascript-taint.yml, and confirmed the case is an open entry of cve-pairs-javascript in benchmarks/suites.json. One note written; no rows left in misses.tsv.",
+  "notes": [
+    {
+      "id": "CVE-2026-144775",
+      "suite": "cve-pairs-javascript",
+      "cwe": [
+        601
+      ],
+      "category": "sink",
+      "source": "packages/plugins/@nocobase/plugin-auth/src/server/basic-auth.ts:158 values: { email, baseURL }, destructured at :159 } = ctx.action.params; the lostPassword action is registered at actions/auth.ts:16 (ctx.body = await ctx.auth.lostPassword()) - baseURL is the request body's value of a NocoBase resource action (ctx.action.params.values), not req.body/ctx.request.body",
+      "sink": "packages/plugins/@nocobase/plugin-auth/src/server/basic-auth.ts:210 const resetLink = `${baseURL}/reset-password?resetToken=${resetToken}&name=${authenticatorName}`; the link is put into the email at :222 and :230 (parsedValue, $resetLink) and mailed by notificationManager.send at :239 - no res.redirect, setHeader('Location') or location assignment is involved, the URL leaves in an email body",
+      "between": "the only checks before the sink are the X-Authenticator header (:162) and the email's format (:170); baseURL is used as-is. The reset token is signed at :205-208, the link is built at :210, substituted into the configured subject/content at :222 and :230, and sent to the account's address at :239. A second gap: codewatch.js.open-redirect's pattern-sources list src-request-field, src-request-getter, src-search-params, src-url-search-params, src-nest-param, src-destructured-request and dom-sources but not src-resource-action-params (the anchor added for NocoBase resource actions in GHSA-p849-8hwh-84j9), so ctx.action.params is not a source for this rule, and its sinks are response redirects and DOM location writes only.",
+      "fix": "builds the reset link from the application's configured origin (APP_PUBLIC_ORIGIN, or the cname registered for a sub-application, via getPasswordResetDestination) and keeps only the pathname of the request's baseURL to pick the v1/v2 route, returning 503 when no origin is configured",
+      "probe": "import Router from '@koa/router';\n\nconst router = new Router();\n\nrouter.post('/api/auth:lostPassword', async (ctx) => {\n  const { values } = ctx.action.params;\n  const token = await ctx.app.jwt.sign({ resetPasswordUserId: values.email });\n  const link = `${values.baseURL}/reset-password?resetToken=${token}`;\n  await ctx.mailer.send({\n    to: values.email,\n    subject: 'Reset your password',\n    html: `<a href=\"${link}\">Reset your password</a>`,\n  });\n});\n",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_db5f467c0ffenasV36TwB0Kgjx",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 1,
+    "turns": 26,
+    "tool_calls": 37,
+    "tool_errors": 0,
+    "chars_read": 64505,
+    "tokens": {
+      "input": 106458,
+      "cache_read": 991304,
+      "output": 11302,
+      "reasoning": 0
+    },
+    "usd": 0.026
+  }
+}

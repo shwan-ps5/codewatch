@@ -3208,3 +3208,11 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    both SuperTokens SDKs, lcapy, cogent3, asari), fixes too large or bundling unrelated fixes (DB-GPT, tududi,
    FssAdmin, bar-assistant, trigger.dev, three Snipe-IT ones), stored data, denylists made stricter, a fix that
    only adds a login check, a vendor-served URL, and 7 duplicate advisories of one fix each.
+177. **Gap notes 2026-12-06-1 read** (2026-12-08). NocoBase CVE-2026-144775 (missed, cve-pairs-javascript): the
+   request's `ctx.action.params.values.baseURL` becomes the origin of a password-reset link sent by email. Two
+   gaps: codewatch.js.open-redirect doesn't list the src-resource-action-params source (it was added for another
+   NocoBase case), and its sinks are response redirects and DOM location writes, not a URL built into an email.
+   A request-chosen origin in an emailed link (reset poisoning) is a JavaScript lead for after the Python push.
+   The 12-06 to 12-08 nightlies scored the step 174-175 cases: OpenCATS found and quiet, NocoBase missed, and
+   Agenta still missed with its wider scope; review mode no longer flags Agenta's text(f"...") lines as entry
+   points now that their callers are scanned (Python review totals unchanged).
