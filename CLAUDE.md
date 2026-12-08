@@ -45,7 +45,9 @@ real name, and never add one to commit messages, files or pull requests.
   (AGENTS.md section 9): for each open CVE-pair case the last nightly missed, its source, sink, what's between and
   a probe; for each Python fix still flagged (review mode's hotspots too), why the fix's check isn't taken; a check
   of earlier Python notes' quotes against the code; and, a week after a still-missed case's newest note, a recheck
-  of that note against the rules as they are now. They come to the `research-gaps` branch and the pull request "Gap notes waiting to be read";
+  of that note against the rules as they are now. When those run out it surveys each open lead of
+  `benchmarks/gap-leads.json` (which only Claude sessions write: name a shape there before a rule session on it) and,
+  weekly, groups the Python misses by the change that would find them (step 178). They come to the `research-gaps` branch and the pull request "Gap notes waiting to be read";
   `reviewed.py pending --gaps` lists them. Treat a note as a lead and check its quotes against the diff before
   writing a rule from it; mark the file read (status "read DATE (PLAN.md step N)") and merge as above.
 - Branches. `detection-gaps` is where all work lands, what the nightly measures, and GitHub's default branch (since

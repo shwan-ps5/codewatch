@@ -167,6 +167,10 @@ again by the sealed half at the end of the Python push.
    Step 175: FastAPI routes registered with `router.add_api_route(path, self.method)` on a class aren't sources
    (only decorated routes are), nor are body-model fields typed `Optional[Union[str, ...]]`; Agenta GHSA-96p7 needs
    both and a five-call path to `text()`.
+   Step 178: when the gap runner has nothing else, it surveys each open lead of `benchmarks/gap-leads.json`
+   (which misses share it, real variants, vulnerable and safe probes) and weekly writes a cluster note ranking the
+   Python misses by the change that would find them. Start a rule session from a lead's survey; add a lead there
+   (and close it there) as leads come and go.
 2. Step 42 I: browser JS writing fetched or form data as HTML (the largest front-end group; step 131 started it).
 3. Step 42 H, templates: stored fields into `|safe` / autoescape-off templates, SQLAlchemy models included.
 4. Each morning: read the nightly, review topic 16's batches and read the gap notes (a still-flagged note's probe
