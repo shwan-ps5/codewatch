@@ -3278,3 +3278,7 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    into the mirror path; the BaseHTTPRequestHandler body read is in src/holocron, the scope) to cve-pairs-python,
    DAFoam MCP server GHSA-pr97 (MCP tool arguments in an f-string shell command) to cve-pairs-python-nonhttp, and
    2 blind (python-27, javascript-27). Both open fixes are one check at the sink, 49 and 8 lines.
+   Batch 2026-12-12-new-2 (61 read), the same way: 4 to cve-pairs-php (e107 CVE-2026-97382, a URL id in news SQL;
+   AdminNeo GHSA-r2r4, X-Forwarded-Prefix into REQUEST_URI; Group-Office GHSA-7ggf, a client path written to, fixed by
+   removing the action; NotrinosERP GHSA-cxj7, supplier_id in SQL, its scope widened to purchasing/inquiry where
+   get_post reads it) and 2 blind (python-27, php-36).

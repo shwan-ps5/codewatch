@@ -12183,6 +12183,66 @@
             "src/API",
             "src/Form/DataTransformer"
           ]
+        },
+        {
+          "id": "CVE-2026-97382",
+          "cve": "CVE-2026-97382",
+          "repo": "https://github.com/e107inc/e107.git",
+          "fix": "d11929a0fff343eff6a016b93096897cccd26058",
+          "cwe": [
+            20,
+            89
+          ],
+          "license": "GPL-3.0",
+          "summary": "e107 is a content management system (CMS). From 2.0.0 until 2.3.8, the item action in e107_plugins/news/news.php permits unauthenticated SQL injection through a public news item's identifier.",
+          "scope": [
+            "e107_plugins/news"
+          ]
+        },
+        {
+          "id": "GHSA-r2r4-v3vq-qv2g",
+          "cve": "CVE-2026-96635",
+          "repo": "https://github.com/adminneo-org/adminneo.git",
+          "fix": "22c2ce836ca3a219d69ebdf5e4a26fde8341c027",
+          "cwe": [
+            20,
+            441,
+            601
+          ],
+          "license": "NOASSERTION",
+          "summary": "AdminNeo: X-Forwarded-Prefix open redirect",
+          "scope": [
+            "admin/include"
+          ]
+        },
+        {
+          "id": "GHSA-7ggf-3m83-6c6q",
+          "cve": "CVE-2026-149404",
+          "repo": "https://github.com/Intermesh/groupoffice.git",
+          "fix": "8e337c692da78e7a3919dbce1ad193f76b90e767",
+          "cwe": [
+            73
+          ],
+          "license": "AGPL-3.0",
+          "summary": "Group-Office before 6.8.181, 25.0.116, and 26.0.58 contains an arbitrary file write vulnerability in MessageController::actionSaveToFile that lets authenticated users overwrite files within file_storage_path.",
+          "scope": [
+            "www/modules/email"
+          ]
+        },
+        {
+          "id": "GHSA-cxj7-7r7w-cp98",
+          "cve": "CVE-2026-149402",
+          "repo": "https://github.com/notrinos/NotrinosERP.git",
+          "fix": "f54ab0891c1654af422a71edf4b8ee360621f3fd",
+          "cwe": [
+            89
+          ],
+          "license": "GPL-3.0",
+          "summary": "NotrinosERP through 1.1.0 contains an SQL injection vulnerability that allows authenticated users to execute crafted SQL by supplying an unquoted supplier_id value to the completed purchase order search.",
+          "scope": [
+            "purchasing/includes/db",
+            "purchasing/inquiry"
+          ]
         }
       ]
     },
@@ -16829,6 +16889,20 @@
             "app/Http/Controllers/Api",
             "app/Services/Templates"
           ]
+        },
+        {
+          "id": "GHSA-889j-2w2v-j48c",
+          "cve": "CVE-2026-149400",
+          "repo": "https://github.com/mikopbx/Core.git",
+          "fix": "359f42bf413c1d53b0d0db56592259fb0bc9e301",
+          "cwe": [
+            23
+          ],
+          "license": "GPL-3.0",
+          "summary": "MikoPBX Core before 2026.6.99 contains a relative path traversal vulnerability in the sound-files:playback REST action that allows authenticated users to read files outside allowed directories by supplying ../ sequences in the view parameter.",
+          "scope": [
+            "src/PBXCoreREST/Lib/SoundFiles"
+          ]
         }
       ]
     },
@@ -17214,6 +17288,20 @@
           "summary": "XX-Net through 5.16.7 contains a path traversal vulnerability in the do_GET() handler of web_control.py that allows unauthenticated attackers to read arbitrary files",
           "scope": [
             "code/default/launcher"
+          ]
+        },
+        {
+          "id": "CVE-2026-97393",
+          "cve": "CVE-2026-97393",
+          "repo": "https://github.com/horilla/horilla-hr.git",
+          "fix": "67ac2056813ee95d4c4a0bfe7c0124a361cb6c48",
+          "cwe": [
+            22
+          ],
+          "license": "LGPL-2.1",
+          "summary": "Horilla is an HR and CRM software. From 1.3.1 until 1.6.0, the media-serving view in base/views.py joins an attacker-controlled media path to MEDIA_ROOT with os.path.join without containment validation.",
+          "scope": [
+            "base"
           ]
         }
       ]
