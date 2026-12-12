@@ -1,0 +1,106 @@
+{
+  "batch": "gap-notes-2026-12-08-2",
+  "status": "read 2026-12-12 (PLAN.md step 179)",
+  "method": "Row 1 of ~/codewatch-research/gaps/misses.tsv, the survey LEAD-body-model-union-fields. The file held two survey rows and one cluster row only, so this run takes one survey and stops, as AGENTS.md section 9 says for survey/cluster rows. Read all 51 cases of gaps/python-missed.tsv through their newest notes, then the files at the fix parent for every case whose notes named a request body: Agenta router.py, api/oss/src/apis/fastapi/tracing/models.py, api/oss/src/core/tracing/dtos.py, dbs/postgres/tracing/dao.py and utils.py; yeti core/web/apiv2/tasks.py and core/schemas/task.py; bisheng api/v1/report.py; counterparty apiv1.py; roxy-wi app/routes/config/routes.py; pgadmin web/pgadmin/tools/maintenance/__init__.py; MISP modules/expansion/sourcecache.py. Compared against core/analyzers/body_models.py (TEXT_RE, model_named, model_sources) and catalog/codewatch/rules/python-web.yml. 4 of the 51 cases have the shape (1 yes, 3 partly); the other 47 read their value from a plain query/form/path/header, a protobuf or dataclass, a Flask request.json/json.loads body, a JSON-RPC string field, an MCP tool argument, or a file/archive they were given. Variants: 3 from the cases, 1 from a case's neighbour file and 3 from GitHub code search (6 queries, 5 s apart, section 7; totals 87, 458, 33,408, 24,384, 3,560 and 16,384 files), with the internetarchive, zilliztech and ontorag files read.",
+  "notes": [
+    {
+      "id": "LEAD-body-model-union-fields",
+      "task": "survey",
+      "cases": [
+        {
+          "id": "GHSA-96p7-33vc-xgf2",
+          "shares": "yes",
+          "where": "api/oss/src/core/tracing/dtos.py:157-176 Condition.value: Optional[Union[str, int, float, bool, list, dict]] = None and Filtering.conditions: List[Union[Condition, \"Filtering\"]] = list(); the body SpansQueryRequest.filtering: Optional[Filtering] (api/oss/src/apis/fastapi/tracing/models.py:281, 315-320) is read at router.py:1069, its conditions at api/oss/src/dbs/postgres/tracing/dao.py:215-216 and filter(conditions) at :253, and utils.py:666-681 _handle_fts_field does value = condition.value then text(f\"'{value}'\") inside websearch_to_tsquery"
+        },
+        {
+          "id": "FIX-dataelement-bisheng-f4905b6dcb7b",
+          "shares": "partly",
+          "where": "src/backend/bisheng/api/v1/report.py:30-33 @router.post('/callback') async def callback(data: dict) then file_url = data.get('url') and Requests().get(url=file_url) at :39; the same in src/backend/bisheng/api/v1/workflow.py:219-222 upload_report_file(request, data: dict = Body(...)). A bare dict body, not a model: no field is annotated at all, so body_models.py has nothing to read"
+        },
+        {
+          "id": "FIX-CounterpartyXCP-counterparty-core-fde3545ddaa0",
+          "shares": "partly",
+          "where": "counterparty-core/counterpartycore/lib/api/apiv1.py:540-543 the generated get_method(**kwargs) forwards a JSON-RPC params list to get_rows(filters=...); :203-234 copies list/tuple and dict entries into filter dicts and :275-286 interpolates filter_['field'] into the SQL while filter_['value'] is bound. A list of dicts from the body, no Pydantic model; the untyped container is the miss"
+        },
+        {
+          "id": "CVE-2026-63502",
+          "shares": "partly",
+          "where": "core/web/apiv2/tasks.py:30-34 classes NewExportRequest/PatchExportRequest with export: ExportTask, and core/schemas/task.py:63,283-300 ExportTask.name: str -> file_name. The field holds text and is not a plain str at the body's top level, but body_models.py already follows it one level ($PARAM.export.name), so this case's miss is the database/background-task storage, not the field type"
+        }
+      ],
+      "variants": [
+        {
+          "where": "Agenta-AI/agenta api/oss/src/core/tracing/dtos.py:160",
+          "code": "class Condition(BaseModel):\n    field: str\n    key: Optional[str] = None\n    value: Optional[Union[str, int, float, bool, list, dict]] = None",
+          "reaches": "condition.value -> api/oss/src/dbs/postgres/tracing/utils.py:674-681 text(f\"'{value}'\") passed to func.websearch_to_tsquery"
+        },
+        {
+          "where": "Agenta-AI/agenta api/oss/src/core/tracing/dtos.py:176",
+          "code": "class Filtering(BaseModel):\n    operator: LogicalOperator = LogicalOperator.AND\n    conditions: List[Union[Condition, \"Filtering\"]] = list()",
+          "reaches": "dao.py:215-216 conditions = query.filtering.conditions -> filter(conditions) at :253 -> utils.py:730 filter() loops the conditions and reads each one's value at :674 to build SQL text"
+        },
+        {
+          "where": "dataelement/bisheng src/backend/bisheng/api/v1/report.py:30",
+          "code": "@router.post('/callback')\nasync def callback(data: dict):\n    status = data.get('status')\n    file_url = data.get('url')\n    ...\n        file = Requests().get(url=file_url)",
+          "reaches": "file_url -> requests.get (outbound fetch of the body's URL); the same shape at workflow.py:219-222"
+        },
+        {
+          "where": "CounterpartyXCP/counterparty-core counterparty-core/counterpartycore/lib/api/apiv1.py:281",
+          "code": "for filter_ in filters:\n    marker = value_to_marker(filter_[\"value\"])\n    conditions.append(f\"\"\"{filter_[\"field\"]} {filter_[\"op\"]} {marker}\"\"\")",
+          "reaches": "filter_['field'] -> the WHERE text of cursor.execute at :165/:170 (the value is bound; the field name is not)"
+        },
+        {
+          "where": "internetarchive/web_collection_search api.py:383",
+          "code": "def search_esdsl_via_payload(collection: Collection, payload: dict = Body(...)):\n    \"\"\"Search using ES Query DSL as JSON payload\"\"\"\n    return ES.search(index=collection.name, body=payload)",
+          "reaches": "ES.search body: the whole request body becomes the Elasticsearch query DSL"
+        },
+        {
+          "where": "zilliztech/deep-searcher main.py:62",
+          "code": "@app.post(\"/load-files/\")\ndef load_files(\n    paths: Union[str, List[str]] = Body(...),\n    ...):\n    ...\n    load_from_local_files(paths_or_directory=paths, ...)",
+          "reaches": "load_from_local_files -> the local file loader opens each path (arbitrary file read/write of server paths from the body)"
+        },
+        {
+          "where": "ontorag/ontorag app.py:137",
+          "code": "async def compose(\n    body: Dict[str, Any] = Body(..., examples=[{\"slugs\": [\"foaf\", \"schema_org\"], \"target_namespace\": \"\"}]),\n):\n    slugs = body.get(\"slugs\", [])\n    ...\n    return await _mcp.compose(slugs, target_namespace=ns)",
+          "reaches": "the compose call with body-chosen slugs; no sink in sight (values select ontologies)"
+        }
+      ],
+      "probes": {
+        "vulnerable": [
+          "from typing import List, Optional, Union\n\nfrom fastapi import Depends, FastAPI\nfrom pydantic import BaseModel\nfrom sqlalchemy import text\n\nclass Condition(BaseModel):\n    field: str\n    value: Optional[Union[str, int, float, bool, list, dict]] = None\n\nclass Query(BaseModel):\n    conditions: List[Condition] = []\n\napp = FastAPI()\n\n@app.post(\"/search\")\ndef search(body: Query, conn=Depends(get_conn)):\n    sql = \"select * from items\"\n    for cond in body.conditions:\n        sql += f\" where {cond.field} = '{cond.value}'\"\n    return conn.execute(text(sql)).fetchall()\n",
+          "from typing import Any, Dict\n\nfrom fastapi import FastAPI\nfrom fastapi.responses import FileResponse\nfrom pydantic import BaseModel\n\nEXPORTS = \"/srv/exports\"\n\nclass ExportRequest(BaseModel):\n    options: Dict[str, Any]\n\napp = FastAPI()\n\n@app.post(\"/export\")\ndef export(body: ExportRequest):\n    name = body.options.get(\"file\")\n    return FileResponse(f\"{EXPORTS}/{name}\")\n",
+          "import requests\nfrom fastapi import FastAPI\n\napp = FastAPI()\n\n@app.post(\"/callback\")\ndef callback(data: dict):\n    url = data.get(\"url\")\n    return {\"body\": requests.get(url, timeout=10).text}\n",
+          "from typing import List, Union\n\nfrom fastapi import Body, FastAPI\n\napp = FastAPI()\n\n@app.post(\"/load\")\ndef load(paths: Union[str, List[str]] = Body(...)):\n    if isinstance(paths, str):\n        paths = [paths]\n    for path in paths:\n        with open(path) as handle:\n            content = handle.read()\n    return {\"loaded\": len(paths)}\n",
+          "from typing import List\n\nfrom fastapi import Body, FastAPI\n\napp = FastAPI()\n\n@app.post(\"/rows\")\ndef rows(filters: List[dict] = Body(...), conn=None):\n    where = \" and \".join(f\"{f['field']} = ?\" for f in filters)\n    values = [f[\"value\"] for f in filters]\n    return conn.execute(f\"select * from rows where {where}\", values).fetchall()\n",
+          "from typing import List\n\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel\nfrom sqlalchemy import text\n\nclass Condition(BaseModel):\n    field: str\n    value: str\n\nclass Filter(BaseModel):\n    conditions: List[Condition]\n\napp = FastAPI()\n\n@app.post(\"/items\")\ndef items(body: Filter, conn=None):\n    sql = \"select * from items\"\n    if body.conditions:\n        sql += \" where \" + \" and \".join(f\"{c.field} = '{c.value}'\" for c in body.conditions)\n    return conn.execute(text(sql)).fetchall()\n"
+        ],
+        "safe": [
+          "from typing import Optional, Union\n\nfrom fastapi import FastAPI\nfrom sqlalchemy import text\n\napp = FastAPI()\n\n@app.get(\"/items\")\ndef items(offset: Optional[Union[int, str]] = 0, limit: int = 50, conn=None):\n    try:\n        start = int(offset or 0)\n    except ValueError:\n        start = 0\n    return conn.execute(\n        text(\"select * from items limit :limit offset :start\"),\n        {\"limit\": limit, \"start\": start},\n    ).fetchall()\n",
+          "from typing import Any, Dict\n\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel\n\nclass PredictRequest(BaseModel):\n    features: Dict[str, Any]\n\napp = FastAPI()\n\n@app.post(\"/predict\")\ndef predict(body: PredictRequest):\n    score = model.predict(body.features)\n    return {\"score\": float(score)}\n",
+          "from typing import List, Optional, Union\n\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel\nfrom sqlalchemy import text\n\nclass Search(BaseModel):\n    tags: Optional[Union[str, List[str]]] = None\n\napp = FastAPI()\n\n@app.post(\"/search\")\ndef search(body: Search, conn=None):\n    tags = [body.tags] if isinstance(body.tags, str) else (body.tags or [])\n    return conn.execute(\n        text(\"select * from items where tag = any(:tags)\"), {\"tags\": tags}\n    ).fetchall()\n",
+          "from fastapi import Body, FastAPI, HTTPException\n\nFLAGS = {\"beta\": True, \"dark\": False}\n\napp = FastAPI()\n\n@app.post(\"/flags\")\ndef set_flag(data: dict = Body(...)):\n    name = data.get(\"name\")\n    if name not in FLAGS:\n        raise HTTPException(status_code=400, detail=\"unknown flag\")\n    return {\"name\": name, \"enabled\": FLAGS[name]}\n",
+          "from typing import List\n\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel\n\nclass Condition(BaseModel):\n    field: str\n    value: str\n\nclass Filter(BaseModel):\n    conditions: List[Condition] = []\n\napp = FastAPI()\n\n@app.post(\"/count\")\ndef count(body: Filter):\n    return {\"count\": len(body.conditions),\n            \"fields\": [c.field for c in body.conditions]}\n"
+        ]
+      },
+      "rule_hint": "body_models.py TEXT_RE must count a composite annotation as text when it can hold text: Union containing str (Optional[Union[str, int, float, bool, list, dict]], Union[str, List[str]], str | int), Dict[str, Any]/dict[str, Any]/Mapping and pydantic Json[...]/JsonValue fields. Its sources must then reach the value through a subscript or get (body.options.get(\"file\"), body.options[\"file\"]), through the element of an iterated list (for c in body.conditions: c.value), and through list-of-union models (List[Union[Condition, Filtering]]), which model_named drops today; a bare dict body parameter (data: dict = Body(...)) has no model at all and needs its own source.",
+      "false_alarm_risks": "These types are everywhere and mostly harmless: unions of numbers or ids (Union[int, str] order numbers, Union[str, UUID], Union[int, float] ranges), Literal/enum unions, and Dict[str, Any] fields used as opaque blobs (webhook payloads stored or forwarded, LLM tool arguments, model feature maps, settings and metadata written to logs or returned). Nested lists of models are usually echoed back, validated by a serializer, or length-checked only. Bare dict bodies are the shape of generic proxies (chat, task invocation) where the value goes to another service. GitHub code search on 2026-12-08 returned 87 files for the exact Optional[Union[str, int, float, bool, list, dict]] annotation, 458 for conditions: List[Union[, 24,384 for a dict = Body( parameter, 3,560 for Union[str, List[str]] = Body( and 33,408 for Dict[str, Any] with Body(, so a rule that fires on the annotation or the dict body alone would be very noisy; it must keep the source-to-sink requirement and treat a converted (int/UUID) or allowlisted value as clean.",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_da8a6a825ffeBHmqs7S5IwIYgE",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 3,
+    "turns": 41,
+    "tool_calls": 50,
+    "tool_errors": 1,
+    "chars_read": 239369,
+    "tokens": {
+      "input": 98601,
+      "cache_read": 3684224,
+      "output": 27485,
+      "reasoning": 0
+    },
+    "usd": 0.042
+  }
+}

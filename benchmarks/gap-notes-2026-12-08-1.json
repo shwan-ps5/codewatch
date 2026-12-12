@@ -1,0 +1,103 @@
+{
+  "batch": "gap-notes-2026-12-08-1",
+  "status": "read 2026-12-12 (PLAN.md step 179)",
+  "method": "Row 1 of ~/codewatch-research/gaps/misses.tsv, the survey LEAD-fastapi-add-api-route (the file held three survey rows and one cluster row only, so this run takes one survey and stops, as AGENTS.md section 9 says for survey/cluster rows). Read all 51 cases of gaps/python-missed.tsv through their newest notes (gap-notes-*.json), then, where a note did not name the registration form, the handler's file at the fix parent and the repository's route-registration file (mlflow/server/__init__.py, pygeoapi/flask_app.py, resolverapi/__init__.py, fugue/rpc/flask.py): 4 of the 51 cases share the shape (1 yes, 3 partly); the other 47 were left out because their source is a decorated Flask/Django/Flask-AppBuilder/CherryPy/webapp2 handler, a Flask-RESTful add_resource class (already read by core/analyzers/flask_resources.py), a FastAPI route registered with @router.get/@router.websocket, or an MCP/agent tool argument with no HTTP route at all. Compared against catalog/codewatch/rules/python-web.yml and core/analyzers/summaries.py (ROUTE_DECORATORS) to confirm only decorators are read. Variants: 2 from the cases, 5 from GitHub code search (search/code, 4 queries 4 s apart, section 7) and the files read.",
+  "notes": [
+    {
+      "id": "LEAD-fastapi-add-api-route",
+      "task": "survey",
+      "cases": [
+        {
+          "id": "GHSA-96p7-33vc-xgf2",
+          "shares": "yes",
+          "where": "api/oss/src/apis/fastapi/tracing/router.py:108-113 self.router.add_api_route(\"/spans/query\", self.query_spans, methods=[\"POST\"], operation_id=\"query_spans_rpc\", ...) and :974-979 the same path on SpansRouter; the handler at :1066 (async def query_spans(self, project_id: str, request: Request, spans_query_request: SpansQueryRequest = Body(...))) carries no decorator, so the Body model is never seen as a route parameter"
+        },
+        {
+          "id": "GHSA-wqmh-qccw-pqwf",
+          "shares": "partly",
+          "where": "mlflow/server/__init__.py:126-127 for http_path, handler, methods in handlers.get_endpoints(): app.add_url_rule(http_path, handler.__name__, handler, methods=methods) - Flask's registration by call over an undecorated handler, mlflow/server/handlers.py:4480 def _start_trace_v3() (the StartTraceV3 protobuf body); not FastAPI, but the same missing form"
+        },
+        {
+          "id": "GHSA-wp72-7hj9-5265",
+          "shares": "partly",
+          "where": "mlflow/server/__init__.py:126-127 app.add_url_rule(http_path, handler.__name__, handler, methods=methods) - the handler mlflow/server/handlers.py:1215 def _create_registered_model() has no decorator; the CreateRegisteredModel name comes from the registered POST /mlflow/registered-models/create"
+        },
+        {
+          "id": "GHSA-xv5p-fjw5-vrj6",
+          "shares": "partly",
+          "where": "fugue/rpc/flask.py:81 app.route(\"/invoke\", methods=[\"POST\"])(self._invoke) - the Flask route decorator applied as a call to an undecorated method that reads request.form.get(\"value\") at :93; no @decorator line exists for codewatch to read"
+        }
+      ],
+      "variants": [
+        {
+          "where": "Agenta-AI/agenta api/oss/src/apis/fastapi/tracing/router.py:108",
+          "code": "self.router.add_api_route(\n    \"/spans/query\",\n    self.query_spans,\n    methods=[\"POST\"],\n    operation_id=\"query_spans_rpc\",\n    ...)",
+          "reaches": "query_spans at :1066 with spans_query_request: SpansQueryRequest = Body(...) - the case's body value is formatted into SQL text() (GHSA-96p7-33vc-xgf2)"
+        },
+        {
+          "where": "mlflow/mlflow mlflow/server/__init__.py:127",
+          "code": "for http_path, handler, methods in handlers.get_endpoints():\n    app.add_url_rule(http_path, handler.__name__, handler, methods=methods)",
+          "reaches": "every handler in mlflow/server/handlers.py, e.g. _start_trace_v3 at :4480 reading the request protobuf - Flask, request body to the trace/registry code"
+        },
+        {
+          "where": "SeldonIO/MLServer mlserver/rest/app.py:76",
+          "code": "APIRoute(\n    \"/v2/models/{model_name}/versions/{model_version}/infer\",\n    endpoints.infer,\n    methods=[\"POST\"],\n)",
+          "reaches": "Endpoints.infer with the model_name/model_version path parameters and the V2 inference body (the table at :62-100 is passed to FastAPI(routes=...))"
+        },
+        {
+          "where": "openinframap/openinframap web-backend/src/views/api.py:219",
+          "code": "routes: list[Route] = [\n    APIRoute(\"/api/substation/{substation_id}\", endpoint=substation),\n    APIRoute(\"/api/circuit/{circuit_id}\", endpoint=circuit),\n    APIRoute(\"/api/line/{line_id}\", endpoint=line),\n]",
+          "reaches": "substation(request) at :44 reads abs(path_param(request, \"substation_id\", int)) and passes it as the :member_id binding of a SQL text() query"
+        },
+        {
+          "where": "mamba-org/quetz quetz/authentication/base.py:73",
+          "code": "self.router.add_api_route(\"/login\", self.login, methods=[\"GET\"])\nself.router.add_api_route(\"/enabled\", self.enabled, methods=[\"GET\"])\nself.router.add_api_route(\"/authorize\", self.authorize, methods=self.authorize_methods, ...)",
+          "reaches": "login(self, request: Request) at :83 and the subclass redirect/OAuth handshakes - request query data to a redirect"
+        },
+        {
+          "where": "datajuicer/data-juicer service.py:88",
+          "code": "api_path = f\"/{module_path}/{cls_name}/{method_name}\"\nclass_call = create_class_call(cls, method_name)\napp.add_api_route(api_path, class_call, methods=[\"POST\"], tags=[\"POST\"])",
+          "reaches": "class_call parses await request.json() into the registered class and invokes the method (:63-80) - body to arbitrary registered ops"
+        },
+        {
+          "where": "Cornerstone-OnDemand/modelkit modelkit/api.py:108",
+          "code": "self.add_api_route(\n    path,\n    self._make_model_endpoint_fn(m, item_type),\n    methods=[\"POST\"],\n    ...)",
+          "reaches": "the generated endpoint async def _aendpoint(item: item_type = fastapi.Body(...)) - a body model to the model's predict"
+        }
+      ],
+      "probes": {
+        "vulnerable": [
+          "from fastapi import APIRouter, Body, FastAPI\nfrom pydantic import BaseModel\nfrom sqlalchemy import text\n\nclass Query(BaseModel):\n    q: str\n\nclass ItemsRouter:\n    def __init__(self, conn):\n        self.conn = conn\n        self.router = APIRouter()\n        self.router.add_api_route(\"/items/query\", self.query_items, methods=[\"POST\"])\n\n    def query_items(self, body: Query = Body(...)):\n        stmt = text(f\"select id from items where name = '{body.q}'\")\n        return self.conn.execute(stmt).fetchall()\n\napp = FastAPI()\napp.include_router(ItemsRouter(conn).router)\n",
+          "from starlette.applications import Starlette\nfrom starlette.responses import FileResponse\nfrom starlette.routing import Route\nfrom pathlib import Path\n\nFILES = Path(\"/srv/files\")\n\nasync def download(request):\n    name = request.path_params[\"name\"]\n    return FileResponse(str(FILES / name))\n\nroutes = [Route(\"/files/{name}\", download)]\napp = Starlette(routes=routes)\n",
+          "import subprocess\nfrom flask import Flask, request\n\napp = Flask(__name__)\n\ndef run_report():\n    target = request.args.get(\"host\")\n    return subprocess.check_output(\"ping -c1 \" + target, shell=True)\n\napp.add_url_rule(\"/report\", \"run_report\", run_report, methods=[\"GET\"])\n",
+          "from flask import Flask, redirect, request\n\napp = Flask(__name__)\n\ndef go_home():\n    return redirect(request.args.get(\"next\"))\n\napp.route(\"/go\")(go_home)\n"
+        ],
+        "safe": [
+          "from fastapi import APIRouter\n\nclass HealthRouter:\n    def __init__(self):\n        self.router = APIRouter()\n        self.router.add_api_route(\"/health\", self.health, methods=[\"GET\"])\n\n    def health(self):\n        return {\"ok\": True}\n",
+          "from fastapi import APIRouter, Body, HTTPException\nfrom pydantic import BaseModel\nfrom sqlalchemy import text\n\nclass Query(BaseModel):\n    q: str\n\nclass ItemsRouter:\n    def __init__(self, conn):\n        self.conn = conn\n        self.router = APIRouter()\n        self.router.add_api_route(\"/items/query\", self.query_items, methods=[\"POST\"])\n\n    def query_items(self, body: Query = Body(...)):\n        stmt = text(\"select id from items where name = :q\")\n        return self.conn.execute(stmt, {\"q\": body.q}).fetchall()\n",
+          "from starlette.responses import FileResponse\nfrom starlette.routing import Route\nfrom pathlib import Path\n\nFILES = Path(\"/srv/files\")\n\nasync def download(request):\n    try:\n        name = int(request.path_params[\"name\"])\n    except ValueError:\n        return FileResponse(str(FILES / \"missing.bin\"), status_code=404)\n    return FileResponse(str(FILES / f\"{name}.bin\"))\n\nroutes = [Route(\"/files/{name}\", download)]\n",
+          "from fastapi import APIRouter, Body\nfrom pydantic import BaseModel\n\nclass PredictRouter(APIRouter):\n    def add_model(self, name: str, model):\n        async def predict(item: dict = Body(...)):\n            return model.predict(item)\n        self.add_api_route(f\"/models/{name}/predict\", predict, methods=[\"POST\"])\n\nclass ModelService:\n    def __init__(self):\n        self.router = PredictRouter()\n"
+        ]
+      },
+      "rule_hint": "Codewatch sees routes only through @app.get/@router.post-style decorators (catalog/codewatch/rules/python-web.yml matches $ROUTE in (route|get|post|...); core/analyzers/summaries.py ROUTE_DECORATORS). It needs the call form too: FastAPI/Starlette router.add_api_route(path, endpoint, methods=...) - endpoint often self.method, a loop variable or a generated closure - APIRoute(path, endpoint) entries in a routes=[...] list or APIRouter(routes=[...]), Flask app.add_url_rule(path, name, handler, methods=...) over an undecorated function, and a decorator applied by call (app.route(...)(handler)). Once the (path, endpoint) pair is known, treat the endpoint's parameters exactly as a decorated view's: str/Query/Path params, Body/Pydantic models, request.args/form/json reads. core/analyzers/flask_resources.py already does this for add_resource(Class, \"/url\"), and is the model to follow.",
+      "false_alarm_risks": "Very common in libraries and frameworks: dozens of repos subclass APIRouter/APIRoute and register routes generically, with no request data of their own (fastapi_amis_admin, fastcrud, fastapi_jsonapi, modelkit, iopaint and the Stable-Diffusion-WebUI plug-ins in the code-search results), and route-table modules that another app mounts. Apps register parameterless /health, /metrics and /version endpoints through the same calls. Also quiet: endpoints whose parameter types coerce the value (int, UUID, bool, Enum) or whose sink parameterises the query, and generated endpoints that never read the request. GitHub code search on 2026-12-08 returned about 44k files for add_api_route, 11k for self.router.add_api_route and 10k for APIRoute(, so a rule that fires on the registration alone would be very noisy; it must keep the source-to-sink requirement.",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_da8dd88c0ffe9bgGcBCMPt6Apk",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 3,
+    "turns": 36,
+    "tool_calls": 37,
+    "tool_errors": 0,
+    "chars_read": 243079,
+    "tokens": {
+      "input": 98953,
+      "cache_read": 3211904,
+      "output": 26610,
+      "reasoning": 0
+    },
+    "usd": 0.04
+  }
+}

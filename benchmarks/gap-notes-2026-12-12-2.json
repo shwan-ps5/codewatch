@@ -1,0 +1,136 @@
+{
+  "batch": "gap-notes-2026-12-12-2",
+  "status": "read 2026-12-12 (PLAN.md step 179)",
+  "method": "The whole of ~/codewatch-research/gaps/misses.tsv at 12:30 on 2026-12-12: 9 rows, taken in file order (Python first, then JavaScript, then PHP). 6 rows are task=recheck (all cve-pairs-python-nonhttp: GHSA-6rmm, GHSA-4p62, CVE-2026-105793, GHSA-vmhf, GHSA-vvr2, CVE-2026-57496), each read through the note named in detail (gap-notes-2026-12-02-3.json and -4.json) and the earlier note it corrects (gap-notes-2026-11-23-3.json / 2026-11-25-6.json), then checked against catalog/codewatch/rules/python-web.yml as it is now: the shared web-sources block (lines 22-375), command-injection sinks (subprocess.$FUNC, os.system, os.popen, os.exec*), code-injection's pattern-sources *web-sources, path-traversal's file sinks, and pattern-sources' lack of an ipcMain/ToolMetadata(json.loads) form; docs/plan-log.md steps 164-179 (only step 172, a raising validator inside a try, changed the rules since 2026-12-02 and touches none of these). 2 rows are task=missed: CVE-2026-146396 (Chaterm, cve-pairs-javascript-nonhttp) and GHSA-rjmr-33xf-g87f (Snipe-IT, cve-pairs-php); for each I read the fix commit and the files at its parent from GitHub's API (the fix's diff was already summarized in plan-log step 176, which accepted both). Nothing was skipped: no survey or cluster row was in the file. For each row the fix's diff and the parent's source and sink are quoted from the code at the parent.",
+  "notes": [
+    {
+      "id": "GHSA-6rmm-3cfr-7939",
+      "suite": "cve-pairs-python-nonhttp",
+      "task": "recheck",
+      "cwe": [
+        95
+      ],
+      "checks": "gap-notes-2026-12-02-3.json",
+      "still_holds": "yes",
+      "explanation": "the code-injection rule still takes pattern-sources: *web-sources, which is HTTP request data (flask.request, request.args/form/get_json, route parameters, DRF validated_data, ...) and the MCP/agent tool argument forms only; there is no source for a value read out of a file the user opens, so the CSV radio image's TXSIG/RXSIG cells (generic_csv.get_datum_by_header) are never tainted and eval() stays an unreached known sink. The rule change since the note (step 172, a raising validator in a try) does not add one.",
+      "category": "source",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-4p62-hqp5-g644",
+      "suite": "cve-pairs-python-nonhttp",
+      "task": "recheck",
+      "cwe": [
+        77
+      ],
+      "checks": "gap-notes-2026-12-02-4.json",
+      "still_holds": "yes",
+      "explanation": "command-injection's sinks are still subprocess.$FUNC($CMD, ...), os.system($CMD), os.popen($CMD, ...) and os.exec*/os.spawn* with the command as the call's own argument; the vulnerable side gives subprocess.Popen a fixed argv list (shell=False) and writes the request-built Stata script to the process's stdin with proc.communicate(input=commands), so no tainted value is a sink argument. The MCP tool that passes log_file_name in also sits outside the file the fix changes.",
+      "category": "sink",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-105793",
+      "suite": "cve-pairs-python-nonhttp",
+      "task": "recheck",
+      "cwe": [
+        78
+      ],
+      "checks": "gap-notes-2026-12-02-4.json",
+      "still_holds": "yes",
+      "explanation": "the command-injection rule's sinks are unchanged (subprocess.$FUNC, os.system, os.popen, os.exec*/os.spawn*); the call is asyncio.create_subprocess_exec(adb_path, \"shell\", \"input\", \"keyevent\", key_code), which is neither the subprocess module nor a single command argument, and adb's own shell re-parses key_code once it gets there. The @mcp.tool source (key_code: Annotated[str, Field(...)]) is already known, so the sink still explains the miss.",
+      "category": "sink",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-vmhf-j68f-c7h8",
+      "suite": "cve-pairs-python-nonhttp",
+      "task": "recheck",
+      "cwe": [
+        20,
+        918
+      ],
+      "checks": "gap-notes-2026-12-02-4.json",
+      "still_holds": "yes",
+      "explanation": "web-sources still has no source for a MISP module's request body: handler(q) does request = json.loads(q) and takes attribute[\"value\"], and a bare `request` assigned from a call is excluded by the sources' pattern-not-inside `request = $MAKE(...)`; json.loads itself is not a source either. The fetch is the url_archiver library's Archive.fetch(url=...), which is not one of ssrf's requests/httpx/urllib sinks. Both parts of the note still hold.",
+      "category": "source",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-vvr2-h2jp-838m",
+      "suite": "cve-pairs-python-nonhttp",
+      "task": "recheck",
+      "cwe": [
+        22
+      ],
+      "checks": "gap-notes-2026-12-02-4.json",
+      "still_holds": "yes",
+      "explanation": "the source is still missing: web-sources covers @mcp.tool / @$MCP.tool parameters and the methods of a class based on a *Tool class, but read_file is registered by ToolMetadata(handler=self.read_file, input_schema=MCPInputSchema(...)), a handler passed as a keyword to a project's own registration call, and no source pattern takes that form (nor `handler=` anywhere in the rules). The ROOT / file_path join and the open()/read_text() are known path-traversal sinks, so the source is what still explains the miss.",
+      "category": "source",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-57496",
+      "suite": "cve-pairs-python-nonhttp",
+      "task": "recheck",
+      "cwe": [
+        22
+      ],
+      "checks": "gap-notes-2026-12-02-4.json",
+      "still_holds": "yes",
+      "explanation": "path-traversal's sinks are still the file calls (open/io.open/os.open/pathlib.Path/pathlib uses, os.remove, os.rename, os.listdir, shutil.*); a tainted value interpolated into a REST path and sent with httpx (client.get(f\"{BASE_URL}/product/{product_number}\")) is not one of them, though httpx's dot-segment removal is what collapses /product/../token onto /token. The @mcp.tool argument source is known, so the sink still explains the miss.",
+      "category": "sink",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-146396",
+      "suite": "cve-pairs-javascript-nonhttp",
+      "cwe": [
+        22
+      ],
+      "category": "source",
+      "source": "src/main/ssh/sftpTransfer.ts:255 ipcMain.handle('ssh:sftp:download-directory', (event, args) => handleDirectoryDownload(event, args.id, args.remoteDir, args.localDir)) — the remote directory and chosen local folder arrive as the renderer's IPC arguments in the Electron main process",
+      "sink": "src/main/ssh/sftpTransfer.ts:1959 await fs.promises.mkdir(finalLocalBase, { recursive: true }) (fs.promises.mkdir of the path built at 1912)",
+      "between": "handleDirectoryDownload(event, id, remoteDir, localDir) receives the IPC values as arguments (1905); toPosix(remoteDir) at 1909, path.resolve(localDir) at 1910, dirName = path.posix.basename(fromDir) at 1911, finalLocalBase = path.join(toParent, dirName) at 1912. A basename of '..' — or a backslash that toPosix turns into a separator before basename — makes the download root the chosen folder's parent; every per-entry write below then goes through safeDirectoryDownloadPath(finalLocalBase, curTo, name) (2045), which trusts that root. Two rule gaps: the js sources have no form for an ipcMain.handle callback's argument object, and fs.promises.mkdir is not in path-traversal's file-function list (readFile/writeFile/readdir/rename/... but no mkdir).",
+      "fix": "takes dirName from the raw remoteDir (no toPosix, so backslashes are not hidden) and runs safeDirectoryDownloadPath(toParent, toParent, dirName) on the top-level directory before mkdir, which rejects '', '.', '..', names with a separator or NUL, and any target outside the root",
+      "probe": "import { ipcMain } from 'electron'\nimport path from 'node:path'\nimport fs from 'node:fs'\n\nasync function downloadDirectory(remoteDir: string, localDir: string) {\n  const parent = path.resolve(localDir)\n  const dirName = path.posix.basename(remoteDir)\n  const target = path.join(parent, dirName)\n  await fs.promises.mkdir(target, { recursive: true })\n  return target\n}\n\nipcMain.handle('sftp:download-directory', (event, args) =>\n  downloadDirectory(args.remoteDir, args.localDir)\n)\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-rjmr-33xf-g87f",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        79
+      ],
+      "category": "front-end",
+      "source": "resources/views/partials/bootstrap-table.blade.php:1215-1219 var initialParams = new URLSearchParams(window.location.search); initialParams.forEach(function (value, key) { var m = key.match(advDeeplinkKeyRegex); if (m) { initialFilters[m[1]] = value; } — the name in ?filter[<name>]=<value> comes from the URL query string",
+      "sink": "resources/views/partials/bootstrap-table.blade.php:295-296 $tagContainer.html(html) (jQuery's .html(), parsing the string built at 278-281)",
+      "between": "the URL keys land in bootstrapTableInstance.filterColumnsPartial (1226, Object.assign({}, initialFilters)), then renderAdvancedSearchTags reads that object (262) and loops Object.keys(filters).forEach(f => ...) at 277; the filter name f is concatenated into the tag's data-field=\"' + f + '\" at 280 and the whole string goes to $tagContainer.html(html) at 296. The text-context encoder escapeAdvancedSearchValue (122-124) is a $('<div/>').text(value).html() serializer, which leaves \" as it is, so a name with a quote closes the attribute and the .html() call parses the injected element.",
+      "fix": "adds escapeAdvancedSearchAttr (encodes &, \", ', <, >) and routes the data-field attribute and the name/placeholder/value attribute insertions through it, keeping the text-context encoder for the label",
+      "probe": "<div id=\"filters\"></div>\n<script>\n  var filters = {};\n  var params = new URLSearchParams(window.location.search);\n  params.forEach(function (value, key) {\n    var m = key.match(/^filter\\[(.+)\\]$/);\n    if (m) { filters[m[1]] = value; }\n  });\n\n  var html = '';\n  Object.keys(filters).forEach(function (f) {\n    html += '<span class=\"tag\" data-field=\"' + f + '\">x</span>';\n  });\n  $('#filters').html(html);\n</script>\n",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_d95c4a5f7ffepi6KuiveHCZ0yx",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 1,
+    "turns": 44,
+    "tool_calls": 58,
+    "tool_errors": 1,
+    "chars_read": 214107,
+    "tokens": {
+      "input": 89364,
+      "cache_read": 3648512,
+      "output": 22736,
+      "reasoning": 0
+    },
+    "usd": 0.038
+  }
+}
