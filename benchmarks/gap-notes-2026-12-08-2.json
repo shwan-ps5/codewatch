@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2026-12-08-2",
-  "status": "research only: not read yet",
+  "status": "read 2026-12-12 (PLAN.md step 179)",
   "method": "Row 1 of ~/codewatch-research/gaps/misses.tsv, the survey LEAD-body-model-union-fields. The file held two survey rows and one cluster row only, so this run takes one survey and stops, as AGENTS.md section 9 says for survey/cluster rows. Read all 51 cases of gaps/python-missed.tsv through their newest notes, then the files at the fix parent for every case whose notes named a request body: Agenta router.py, api/oss/src/apis/fastapi/tracing/models.py, api/oss/src/core/tracing/dtos.py, dbs/postgres/tracing/dao.py and utils.py; yeti core/web/apiv2/tasks.py and core/schemas/task.py; bisheng api/v1/report.py; counterparty apiv1.py; roxy-wi app/routes/config/routes.py; pgadmin web/pgadmin/tools/maintenance/__init__.py; MISP modules/expansion/sourcecache.py. Compared against core/analyzers/body_models.py (TEXT_RE, model_named, model_sources) and catalog/codewatch/rules/python-web.yml. 4 of the 51 cases have the shape (1 yes, 3 partly); the other 47 read their value from a plain query/form/path/header, a protobuf or dataclass, a Flask request.json/json.loads body, a JSON-RPC string field, an MCP tool argument, or a file/archive they were given. Variants: 3 from the cases, 1 from a case's neighbour file and 3 from GitHub code search (6 queries, 5 s apart, section 7; totals 87, 458, 33,408, 24,384, 3,560 and 16,384 files), with the internetarchive, zilliztech and ontorag files read.",
   "notes": [
     {

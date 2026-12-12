@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2026-12-09-2",
-  "status": "research only: not read yet",
+  "status": "read 2026-12-12 (PLAN.md step 179)",
   "method": "The first 15 rows of ~/codewatch-research/gaps/misses.tsv at 07:30 on 2026-12-09: all task=recheck and taken in file order. Nine point at gap-notes-2026-12-02-3.json (cve-pairs-python) and six at gap-notes-2026-12-02-2.json; 22 rows are left afterwards (11 Python rechecks and the JavaScript and PHP missed rows). For each case I read the 2026-12-02 note named in detail and the earlier notes on the same id (gap-notes-2026-11-23-1/2 and 2026-11-25-4/5), then the rule parts in catalog/codewatch/rules/python-web.yml as they are now (web-sources, the shared propagators, validated-guard, prefix-guard, checked-inside, checked-or-replaced with its same_origin form, known-safe, lookup-result, and the command, sql, path-traversal, xss, ldap, nosql, open-redirect and ssrf rules) and docs/plan-log.md steps 171-178. The only python-web.yml change since the notes is step 172 (commit a1a9c71, a raising validator inside a try whose except ends the request); none of the 15 uses that shape. Step 171 already read these 2026-12-02 rechecks and refuted one correction, Horizon GHSA-j72v's same_origin claim, which is corrected again below. The fix commits and vulnerable code do not change, so no diff was re-fetched; the two Horizon commits (2524671 and 35eada8) were read once more to settle the stored/check corrections. 13 notes say the note still explains the miss; 2 (GHSA-f8fh and GHSA-j72v) say it does not.",
   "notes": [
     {

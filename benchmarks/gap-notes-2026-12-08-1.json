@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2026-12-08-1",
-  "status": "research only: not read yet",
+  "status": "read 2026-12-12 (PLAN.md step 179)",
   "method": "Row 1 of ~/codewatch-research/gaps/misses.tsv, the survey LEAD-fastapi-add-api-route (the file held three survey rows and one cluster row only, so this run takes one survey and stops, as AGENTS.md section 9 says for survey/cluster rows). Read all 51 cases of gaps/python-missed.tsv through their newest notes (gap-notes-*.json), then, where a note did not name the registration form, the handler's file at the fix parent and the repository's route-registration file (mlflow/server/__init__.py, pygeoapi/flask_app.py, resolverapi/__init__.py, fugue/rpc/flask.py): 4 of the 51 cases share the shape (1 yes, 3 partly); the other 47 were left out because their source is a decorated Flask/Django/Flask-AppBuilder/CherryPy/webapp2 handler, a Flask-RESTful add_resource class (already read by core/analyzers/flask_resources.py), a FastAPI route registered with @router.get/@router.websocket, or an MCP/agent tool argument with no HTTP route at all. Compared against catalog/codewatch/rules/python-web.yml and core/analyzers/summaries.py (ROUTE_DECORATORS) to confirm only decorators are read. Variants: 2 from the cases, 5 from GitHub code search (search/code, 4 queries 4 s apart, section 7) and the files read.",
   "notes": [
     {

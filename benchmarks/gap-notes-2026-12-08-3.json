@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2026-12-08-3",
-  "status": "research only: not read yet",
+  "status": "read 2026-12-12 (PLAN.md step 179)",
   "method": "Row 1 of ~/codewatch-research/gaps/misses.tsv, the survey for LEAD-protobuf-parse-dict. The file held two rows, this survey and a cluster row; section 9 takes a survey only as the run's first row and stops after it, so only this lead was surveyed. Read all 51 cases of gaps/python-missed.tsv through their gap notes (the original missed note and the later rechecks/check-quotes), then the fix diff and the files at the fix's parent for the four cases whose notes left the shape open: mlflow GHSA-wp72-7hj9-5265 and GHSA-wqmh-qccw-pqwf, lektor GHSA-wv28-7fpw-fj49, and FIX-CounterpartyXCP-counterparty-core-fde3545ddaa0. The other 47 notes settle it: their request value is read with request.args/form/get_json or an upload object and the miss is a sink, an existing check, a template or stored data, not an out-parameter write. GHSA-96p7-33vc-xgf2 is the FastAPI Body-model case that LEAD-body-model-union-fields (surveyed separately today) covers, so it is not counted here. Variants came from those four cases plus 10 code searches (3-20 s apart: ParseDict, json_format.ParseDict, json_format.Parse, form.process(formdata=, ParseDict(request, update(request.args), __dict__.update(request, setattr request.json); llvm-lnt, invenio-app-rdm and apache/superset were read. 4 of the 51 cases share the shape (2 yes, 2 partly).",
   "notes": [
     {

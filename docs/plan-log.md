@@ -3231,3 +3231,20 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    parsed into an argument (protobuf `ParseDict(data, message)`, MLflow GHSA-wp72, step 171). Tests:
    test_open_leads_get_a_survey_and_python_misses_a_weekly_cluster_after_everything_else,
    test_guard_takes_survey_and_cluster_notes_naming_open_cases_only.
+
+179. **First lead surveys and cluster note read** (2026-12-12; gap notes 2026-12-08-1 to -4, 2026-12-09-1 and -2).
+   The cluster note puts the 51 Python misses (40 in cve-pairs-python) in 9 groups: values through project helpers,
+   callables and split/join (14, large; 13 in the suite), sources the apps' own request APIs use (12, medium; 9),
+   validators taken as checks (7), sink forms (6), stored values (4), non-request inputs of the -nonhttp suite (3),
+   templates (2), CherryPy's dispatcher (1), not a flow (1), one unexplained. Its check group is partly wrong: it
+   lists Horizon GHSA-j72v and Vibe-Trading GHSA-3j25, which step 171 refuted (the recheck of j72v says so too).
+   The surveys: add_api_route has 1 case with the shape (Agenta) and 3 with its Flask relatives, a route
+   registered by a call (MLflow's `app.add_url_rule(path, name, handler)` loop, GHSA-wp72 and -wqmh; Fugue's
+   `app.route(path)(self._invoke)`, GHSA-xv5p), with generic route-registering libraries as the false-alarm risk.
+   Union body fields: 1 case (Agenta) and 3 partly (bisheng's `data: dict` body); unions of numbers and ids and
+   opaque Dict[str, Any] blobs are the risk. Parse-into-an-argument: MLflow GHSA-wp72 and -wqmh have it (both also
+   need add_url_rule's handlers as sources; -wqmh's Semgrep run gives up anyway), with cache keys and WTForms
+   populate_obj as the risk. No lead alone wins a case: Agenta needs two of them and a five-call path, MLflow
+   GHSA-wp72 needs route-by-call plus parse_dict. The 30 rechecks: 21 hold; 9 correct their notes, all consistent
+   with the rules now (cloudpickle is a sink, step 156's prefix guard, same_origin taken, the regex-injection
+   sink), most moving the blame to the value crossing a project function.

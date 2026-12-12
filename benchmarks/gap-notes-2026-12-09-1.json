@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2026-12-09-1",
-  "status": "research only: not read yet",
+  "status": "read 2026-12-12 (PLAN.md step 179)",
   "method": "The first 15 rows of ~/codewatch-research/gaps/misses.tsv at 06:35 on 2026-12-09: all task=recheck and all in cve-pairs-python (16 rows left in the file afterwards: the remaining Python rechecks and the JavaScript and PHP rows). Each detail named gap-notes-2026-12-02-1.json; I read that note and, where present, the earlier notes on the same id (gap-notes-2026-11-22-1.json, gap-notes-2026-11-25-3.json, gap-notes-2026-11-25-4.json). I then read the rule for each case's weakness in catalog/codewatch/rules/python-web.yml as it is now (web-sources, the shared propagators, validated-guard, prefix-guard, checked-inside, checked-or-replaced, known-safe, lookup-result, and the code-injection, path-traversal, xss, open-redirect, deserialization, ssrf and regex-injection rules) and docs/plan-log.md's steps since 2026-12-02. The only python-web.yml change since the notes is step 172 (commit a1a9c71, a raising validator inside a try whose except ends the request); none of the 15 cases uses that shape. The vulnerable code and the fix commits do not change, so no diff was re-fetched: a recheck checks the old note against the rules as they are now. Every conclusion below agrees with the reviewed 12-02 recheck (PLAN.md step 171).",
   "notes": [
     {

@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2026-12-08-4",
-  "status": "research only: not read yet",
+  "status": "read 2026-12-12 (PLAN.md step 179)",
   "method": "Row 1 of ~/codewatch-research/gaps/misses.tsv, the cluster row (task=cluster, language=python, id=python-misses; it was the file's only row). Read all 51 cases of gaps/python-missed.tsv through their notes: for each case the original missed note plus every later note, with the newest recheck or check-quotes note deciding (and any check-quotes correction applied). Grouped each case by the one change to codewatch that would find it, from the note's own explanation; the counts are 51 cases in 9 groups, 39 of the grouped cases in cve-pairs-python (40 of all 51 with the unexplained one). GHSA-f8fh-xp28-q59m is unexplained: its latest recheck says the fix guards only the GET value while post() still reaches shortcuts.redirect(), so no rule change is named.",
   "notes": [
     {
