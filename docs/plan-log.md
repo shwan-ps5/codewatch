@@ -3288,3 +3288,9 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    CVE-2026-84453 (an upload's filename into path.join, scope widened to backend/src/routes) to cve-pairs-javascript,
    and 2 blind (javascript-27). Rejected at review: Laravel Forum GHSA-xwh8 (stored post content) and MagnusBilling
    CVE-2026-83804 (CRLF into an Asterisk call file; Asterisk runs it, the code makes no shell call).
+
+181. **README, PLAN.md and rule-trust.md refreshed from the 2026-12-12 nightly** (2026-12-12). The README's tables
+   were still the 2026-11-28 run, a week past the weekly refresh. Tuned CVE pairs: Python 72 of 112 (was 70 of 109),
+   JS/TS 22 of 106, PHP 76 of 351, the pairs without an HTTP request 6 of 56; held-out and blind numbers unchanged,
+   none re-run. The blind inventory is now 60 Python and JS/TS suites with 239 cases and 36 PHP suites with 239.
+   Python verdict detection has stayed at 72 of 112 (64%) since 2026-12-05; 79 is the target. `main` fast-forwarded.
