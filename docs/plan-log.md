@@ -3252,3 +3252,39 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    the same way: 6 rechecks of nonhttp notes, all holding, and two first notes outside Python, kept as leads for
    later: Chaterm CVE-2026-146396 (an Electron ipcMain.handle argument as a source, fs.promises.mkdir as a sink)
    and Snipe-IT GHSA-rjmr (a URL query key concatenated into jQuery .html() in a Blade view's script).
+
+180. **Research batches 2026-12-08 new to 2026-12-09 new-8 reviewed; a source outside the diff is accepted**
+   (2026-12-12; 12 batches, 84 advisories read). Step 101's decision, codified in AGENTS.md, rejected a case whose
+   request is read in a file the fix doesn't touch, but step 170 accepted Agenta and Logto with that shape and
+   earlier reviews widened scopes instead. Decided with the maintainer: accept such a case when the value can be
+   followed from the request read to the sink, and add that file's directory to `scope`; archive values stay
+   rejected (Moodle's real reason). AGENTS.md says so. Accepted 14: 8 blind, unread (Baikal and rConfig to
+   PHP, AutoGPT and screaming-frog-mcp to Python non-HTTP, medusa, d9, MediaChips and electron-mcp-server to
+   JavaScript), and 6 open, each checked on GitHub. pygeoapi GHSA-6x95 (cve-pairs-python, b96765c, ogr.py): a collection query parameter and the
+   item id formatted into an OGR SetAttributeFilter string; scope widened to pygeoapi/api, where itemtypes.py
+   reads the request. flaskBlog CVE-2024-22414 (cve-pairs-python-frontend, 5d63ead): a stored comment rendered
+   with `|safe` in user.html. brilliant-directories-mcp CVE-2026-148510 (cve-pairs-javascript-nonhttp, f5823de,
+   mcp/index.js): an MCP tool's url argument fetched with redirects followed; the fix adds a public-address check
+   per hop. MISP GHSA-h964 (route parameters into a <script> block through h(); the fix requires digits) and
+   GHSA-4c22 (query-string filter keys into a <script> block; scope widened to app/Controller, which passes
+   $filters), and Kimai GHSA-9cxw (a search term's field name into a DQL alias; scope widened to src/API and
+   src/Form/DataTransformer, which build SearchTerm from the request), all cve-pairs-php. Rejected at review:
+   sqlite-mcp-server GHSA-459m (an existing validator made stricter; the tool runs client SQL by design). WWBN
+   AVideo GHSA-fj74, rejected by the agents under the old rule, falls in the blind split: its fix was described
+   in the agents' reason, so it stays out rather than going into a blind suite already read. The other 70
+   rejections hold (library code, fixes too large or over several commits, stored or archive data, missing
+   authorization, weaknesses outside the list).
+   Batch 2026-12-12-new, which came while CI ran (65 read): Holocron GHSA-wwxm (a webhook's repository name joined
+   into the mirror path; the BaseHTTPRequestHandler body read is in src/holocron, the scope) to cve-pairs-python,
+   DAFoam MCP server GHSA-pr97 (MCP tool arguments in an f-string shell command) to cve-pairs-python-nonhttp, and
+   2 blind (python-27, javascript-27). Both open fixes are one check at the sink, 49 and 8 lines.
+   Batch 2026-12-12-new-2 (61 read), the same way: 4 to cve-pairs-php (e107 CVE-2026-97382, a URL id in news SQL;
+   AdminNeo GHSA-r2r4, X-Forwarded-Prefix into REQUEST_URI; Group-Office GHSA-7ggf, a client path written to, fixed by
+   removing the action; NotrinosERP GHSA-cxj7, supplier_id in SQL, its scope widened to purchasing/inquiry where
+   get_post reads it) and 2 blind (python-27, php-36).
+   Batch 2026-12-12-new-3 (25 read): Seahub GHSA-rrv4 to cve-pairs-python (the wiki view's slug and file_path route
+   parameters spliced into HTML returned mark_safe: a request value, not stored, though both must name an existing
+   wiki and file), e107 CVE-2026-63327 (e_QUERY to a Location header, the branch removed) to cve-pairs-php, PicPeak
+   CVE-2026-84453 (an upload's filename into path.join, scope widened to backend/src/routes) to cve-pairs-javascript,
+   and 2 blind (javascript-27). Rejected at review: Laravel Forum GHSA-xwh8 (stored post content) and MagnusBilling
+   CVE-2026-83804 (CRLF into an Asterisk call file; Asterisk runs it, the code makes no shell call).
