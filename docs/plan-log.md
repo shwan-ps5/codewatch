@@ -3274,3 +3274,7 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    in the agents' reason, so it stays out rather than going into a blind suite already read. The other 70
    rejections hold (library code, fixes too large or over several commits, stored or archive data, missing
    authorization, weaknesses outside the list).
+   Batch 2026-12-12-new, which came while CI ran (65 read): Holocron GHSA-wwxm (a webhook's repository name joined
+   into the mirror path; the BaseHTTPRequestHandler body read is in src/holocron, the scope) to cve-pairs-python,
+   DAFoam MCP server GHSA-pr97 (MCP tool arguments in an f-string shell command) to cve-pairs-python-nonhttp, and
+   2 blind (python-27, javascript-27). Both open fixes are one check at the sink, 49 and 8 lines.

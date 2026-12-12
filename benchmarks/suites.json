@@ -1708,6 +1708,20 @@
             "pygeoapi/provider",
             "pygeoapi/api"
           ]
+        },
+        {
+          "id": "GHSA-wwxm-35r5-c6vw",
+          "cve": "CVE-2026-81513",
+          "repo": "https://github.com/Someniak/holocron.git",
+          "fix": "0c6e83567d1bbb1a785878c93b9a39aa06738405",
+          "cwe": [
+            22
+          ],
+          "license": "MIT",
+          "summary": "Holocron: Path traversal / arbitrary file write via a crafted webhook repository name (holocron-sync --webhook)",
+          "scope": [
+            "src/holocron"
+          ]
         }
       ]
     },
@@ -5527,6 +5541,20 @@
           "summary": "JPMorgan Documentation-Search MCP Server before commit cc72482 SSRF via related() Tool",
           "scope": [
             "mcp/mcp-for-api-documentation/jpmc/mcp_for_api_documentation"
+          ]
+        },
+        {
+          "id": "GHSA-pr97-j7x2-gwp5",
+          "cve": "CVE-2026-149046",
+          "repo": "https://github.com/DAFoam/dafoam_mcp_server.git",
+          "fix": "6ea6796a716e15ad57091fecdf7cb797c9db63e5",
+          "cwe": [
+            77
+          ],
+          "license": "Apache-2.0",
+          "summary": "A vulnerability was found in DAFoam dafoam_mcp_server up to 9b807a7e8e00addd3220556befcf0ac2046ec6ae: manipulation of the flow_field/log_file arguments of airfoil_view_flow_field/wing_view_flow_field/view_cfd_convergence leads to OS command injection",
+          "scope": [
+            "."
           ]
         }
       ]
@@ -16882,6 +16910,21 @@
             "api/controllers/tasks",
             "api/utils"
           ]
+        },
+        {
+          "id": "CVE-2026-86010",
+          "cve": "CVE-2026-86010",
+          "repo": "https://github.com/nlyrthiia/move-examples-gallery.git",
+          "fix": "5eb33520f04dc5ceb24f1ee3405ca32ab5478799",
+          "cwe": [
+            22
+          ],
+          "license": "NOASSERTION",
+          "summary": "Move Examples Gallery is a web application for browsing and rendering Move language example projects; prior to 0.1.1, the README and source-file API routes join user-controlled directory and file route parameters into filesystem paths without verifying they remain under the examples root",
+          "scope": [
+            "app/api/examples",
+            "app/lib"
+          ]
         }
       ]
     },
@@ -17157,6 +17200,20 @@
           "scope": [
             "autogpt_platform/backend/backend/api/features",
             "autogpt_platform/frontend/src/app"
+          ]
+        },
+        {
+          "id": "GHSA-6965-rwqg-qwcv",
+          "cve": "CVE-2026-149799",
+          "repo": "https://github.com/XX-net/XX-Net.git",
+          "fix": "599303c23025681efe844d0c98b55342bbbbb200",
+          "cwe": [
+            22
+          ],
+          "license": "NOASSERTION",
+          "summary": "XX-Net through 5.16.7 contains a path traversal vulnerability in the do_GET() handler of web_control.py that allows unauthenticated attackers to read arbitrary files",
+          "scope": [
+            "code/default/launcher"
           ]
         }
       ]
