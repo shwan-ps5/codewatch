@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2026-12-12-1",
-  "status": "research only: not read yet",
+  "status": "read 2026-12-12 (PLAN.md step 179)",
   "method": "The first 15 rows of ~/codewatch-research/gaps/misses.tsv at 11:30 on 2026-12-12: all task=recheck, taken in file order (10 cve-pairs-python and 5 cve-pairs-python-nonhttp). For each row I opened the note named in detail (gap-notes-2026-12-02-2.json, -12-02-3.json or -12-05-2.json), checked its source, sink, check or step against the current python-web.yml sources, sinks, sanitizers and propagators, and read the plan-log steps since the note that name the case or its rule (steps 168-179). No rule change since the notes touches these shapes except step 172's raising validator inside a try, which none of these cases uses; step 171 refutes the 3j25 note. 15 notes written; the 6 remaining rechecks and the 2 missed rows (JS, PHP) are left for the next run.",
   "notes": [
     {

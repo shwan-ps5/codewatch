@@ -3247,4 +3247,5 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    populate_obj as the risk. No lead alone wins a case: Agenta needs two of them and a five-call path, MLflow
    GHSA-wp72 needs route-by-call plus parse_dict. The 30 rechecks: 21 hold; 9 correct their notes, all consistent
    with the rules now (cloudpickle is a sink, step 156's prefix guard, same_origin taken, the regex-injection
-   sink), most moving the blame to the value crossing a project function.
+   sink), most moving the blame to the value crossing a project function. Gap notes 2026-12-12-1, which came while
+   CI ran: 15 more rechecks, 14 holding; Vibe-Trading GHSA-3j25's correction is step 171's.
