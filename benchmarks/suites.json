@@ -1692,6 +1692,22 @@
             "backup",
             "plogical"
           ]
+        },
+        {
+          "id": "GHSA-6x95-wq6m-qwpf",
+          "cve": "CVE-2026-77576",
+          "repo": "https://github.com/geopython/pygeoapi.git",
+          "fix": "b96765c9d49945bf3c265fe37dcae5dd343e2be7",
+          "cwe": [
+            89,
+            943
+          ],
+          "license": "MIT",
+          "summary": "pygeoapi: SQL Injection in OGRProvider via unescaped attribute filter values and item identifiers",
+          "scope": [
+            "pygeoapi/provider",
+            "pygeoapi/api"
+          ]
         }
       ]
     },
@@ -3790,6 +3806,20 @@
           "scope": [
             "src/main/ssh"
           ]
+        },
+        {
+          "id": "CVE-2026-148510",
+          "cve": "CVE-2026-148510",
+          "repo": "https://github.com/brilliantdirectories/brilliant-directories-mcp.git",
+          "fix": "f5823de8e15e823bd355acba502c9da4b5abc46d",
+          "cwe": [
+            918
+          ],
+          "license": "MIT",
+          "summary": "brilliantdirectories brilliant-directories-mcp index.js fetchImageDimensionsForUrl server-side request forgery",
+          "scope": [
+            "mcp"
+          ]
         }
       ]
     },
@@ -4647,6 +4677,20 @@
           "scope": [
             "."
           ]
+        },
+        {
+          "id": "CVE-2026-147531",
+          "cve": "CVE-2026-147531",
+          "repo": "https://github.com/amafjarkasi/electron-mcp-server.git",
+          "fix": "57c02e10ffa3cd3d7b5dc169294a4eea9faece09",
+          "cwe": [
+            22
+          ],
+          "license": "ISC",
+          "summary": "electron-mcp-server before 1.15.1 path traversal / arbitrary file write (CVE-2026-147531)",
+          "scope": [
+            "src"
+          ]
         }
       ]
     },
@@ -5230,6 +5274,20 @@
             "ui/src/app/login",
             "ui/src/components",
             "ui/src/lib"
+          ]
+        },
+        {
+          "id": "CVE-2024-22414",
+          "cve": "CVE-2024-22414",
+          "repo": "https://github.com/DogukanUrker/flaskBlog.git",
+          "fix": "5d63ead5a1b5064e3fe5e8a37d01ccf1116ab584",
+          "cwe": [
+            79
+          ],
+          "license": "MIT",
+          "summary": "flaskBlog: User profile page vulnerable to Cross Site Scripting (XSS)",
+          "scope": [
+            "templates"
           ]
         }
       ]
@@ -12050,6 +12108,53 @@
           "scope": [
             "resources/views/partials"
           ]
+        },
+        {
+          "id": "GHSA-h964-wvm7-mj55",
+          "cve": "CVE-2026-147020",
+          "repo": "https://github.com/MISP/MISP.git",
+          "fix": "8c7da9078b40da2a76ef0cc15fb3e22bc65c7651",
+          "cwe": [
+            79
+          ],
+          "license": "AGPL-3.0",
+          "summary": "MISP contains a reflected cross-site scripting vulnerability in the object row retrieval endpoint: a user-supplied route parameter is embedded into an inline script block using only HTML escaping, which does not neutralize JavaScript-significant characters such as brackets and parentheses.",
+          "scope": [
+            "app/Controller",
+            "app/View/Objects"
+          ]
+        },
+        {
+          "id": "GHSA-4c22-cgf2-p3cg",
+          "cve": "CVE-2026-147016",
+          "repo": "https://github.com/MISP/MISP.git",
+          "fix": "add17dcbb07353d2911dcb5ce012f83864a31466",
+          "cwe": [
+            79
+          ],
+          "license": "AGPL-3.0",
+          "summary": "MISP's event view filter builder copies query-string filter parameters into the page, including their array keys, so a crafted query key can reach a <script> block without being script-safe.",
+          "scope": [
+            "app/View/Elements/Events/View",
+            "app/Controller"
+          ]
+        },
+        {
+          "id": "GHSA-9cxw-hp3c-637x",
+          "cve": "CVE-2026-63008",
+          "repo": "https://github.com/kimai/kimai.git",
+          "fix": "bed9fe3ae3a578c8e63d2eccbbc2722398168c57",
+          "cwe": [
+            89
+          ],
+          "license": "AGPL-3.0",
+          "summary": "Kimai: DQL Injection via unsanitized search term meta-field name in SearchHelper",
+          "scope": [
+            "src/Repository/Search",
+            "src/Utils",
+            "src/API",
+            "src/Form/DataTransformer"
+          ]
         }
       ]
     },
@@ -16667,6 +16772,35 @@
             "src/elements",
             "src/helpers"
           ]
+        },
+        {
+          "id": "GHSA-wc8h-p464-6x3h",
+          "cve": "CVE-2026-147447",
+          "repo": "https://github.com/sabre-io/Baikal.git",
+          "fix": "8200f3c5b16233bacbfc849fcf8e0a0cd77fb7d3",
+          "cwe": [
+            79
+          ],
+          "license": "GPL-3.0",
+          "summary": "Baikal before 0.13.1 (CVE-2026-147447)",
+          "scope": [
+            "Core/Frameworks/BaikalAdmin/Resources/Templates/User"
+          ]
+        },
+        {
+          "id": "CVE-2026-147794",
+          "cve": "CVE-2026-147794",
+          "repo": "https://github.com/rconfig/rconfig.git",
+          "fix": "3a3c045dd1a6d4450a7909014690d21f8a0cd92c",
+          "cwe": [
+            22
+          ],
+          "license": "GPL-3.0",
+          "summary": "rConfig Core path traversal (CVE-2026-147794)",
+          "scope": [
+            "app/Http/Controllers/Api",
+            "app/Services/Templates"
+          ]
         }
       ]
     },
@@ -16705,6 +16839,48 @@
           "scope": [
             "server/src/models",
             "server/src/lib"
+          ]
+        },
+        {
+          "id": "GHSA-pjx3-gxx7-wrgj",
+          "cve": "CVE-2026-146823",
+          "repo": "https://github.com/medusajs/medusa.git",
+          "fix": "782d82d322e49cfe3626ab614511e2ca8ab575e6",
+          "cwe": [
+            79
+          ],
+          "license": "MIT",
+          "summary": "Medusa 2.22.2 before 2.23.2 contains a reflected cross-site scripting vulnerability in the provider path segment of POST /hooks/payment/:provider.",
+          "scope": [
+            "packages/medusa/src/api/hooks/payment"
+          ]
+        },
+        {
+          "id": "GHSA-qmqf-6vxq-c7f4",
+          "repo": "https://github.com/LaWebcapsule/d9.git",
+          "fix": "fbaca91348958934721cb67936c92ac26b97a2dc",
+          "cwe": [
+            601
+          ],
+          "license": "GPL-3.0",
+          "summary": "d9: Unauthenticated open redirect via unvalidated SAML `RelayState` in the ACS endpoint",
+          "scope": [
+            "api/src/auth/drivers"
+          ]
+        },
+        {
+          "id": "CVE-2026-148127",
+          "cve": "CVE-2026-148127",
+          "repo": "https://github.com/fupdec/MediaChips.git",
+          "fix": "def2c100f39ffadd0792ecaffe98b718cace3a6a",
+          "cwe": [
+            22
+          ],
+          "license": "GPL-3.0",
+          "summary": "MediaChips before 2.2.0 external control of file name or path (CVE-2026-148127)",
+          "scope": [
+            "api/controllers/tasks",
+            "api/utils"
           ]
         }
       ]
@@ -17114,6 +17290,35 @@
           "summary": "KiCad MCP Pro: Variant export tools write outside KICAD_MCP_WORKSPACE_ROOT via unvalidated variant and output_name arguments",
           "scope": [
             "src/kicad_mcp/tools"
+          ]
+        },
+        {
+          "id": "CVE-2026-132266",
+          "cve": "CVE-2026-132266",
+          "repo": "https://github.com/Significant-Gravitas/AutoGPT.git",
+          "fix": "43017c38b2d3ed2f736d6307e49e6f386b42d8f6",
+          "cwe": [
+            918
+          ],
+          "license": "NOASSERTION",
+          "summary": "AutoGPT before 0.11.3 (CVE-2026-132266)",
+          "scope": [
+            "autogpt_platform/backend/backend/copilot/bot/adapters/slack"
+          ]
+        },
+        {
+          "id": "CVE-2026-148511",
+          "cve": "CVE-2026-148511",
+          "repo": "https://github.com/bzsasson/screaming-frog-mcp.git",
+          "fix": "dae41bcca238cb8e8f142da244ebd10ff146d025",
+          "cwe": [
+            1333,
+            400
+          ],
+          "license": "MIT",
+          "summary": "screaming-frog-mcp vulnerable to regular expression denial of service (CVE-2026-148511)",
+          "scope": [
+            "src/screaming_frog_mcp"
           ]
         }
       ]

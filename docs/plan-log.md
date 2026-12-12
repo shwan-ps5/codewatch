@@ -3231,3 +3231,25 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    parsed into an argument (protobuf `ParseDict(data, message)`, MLflow GHSA-wp72, step 171). Tests:
    test_open_leads_get_a_survey_and_python_misses_a_weekly_cluster_after_everything_else,
    test_guard_takes_survey_and_cluster_notes_naming_open_cases_only.
+
+180. **Research batches 2026-12-08 new to 2026-12-09 new-8 reviewed; a source outside the diff is accepted**
+   (2026-12-12; 12 batches, 84 advisories read). Step 101's decision, codified in AGENTS.md, rejected a case whose
+   request is read in a file the fix doesn't touch, but step 170 accepted Agenta and Logto with that shape and
+   earlier reviews widened scopes instead. Decided with the maintainer: accept such a case when the value can be
+   followed from the request read to the sink, and add that file's directory to `scope`; archive values stay
+   rejected (Moodle's real reason). AGENTS.md says so. Accepted 14: 8 blind, unread (Baikal and rConfig to
+   PHP, AutoGPT and screaming-frog-mcp to Python non-HTTP, medusa, d9, MediaChips and electron-mcp-server to
+   JavaScript), and 6 open, each checked on GitHub. pygeoapi GHSA-6x95 (cve-pairs-python, b96765c, ogr.py): a collection query parameter and the
+   item id formatted into an OGR SetAttributeFilter string; scope widened to pygeoapi/api, where itemtypes.py
+   reads the request. flaskBlog CVE-2024-22414 (cve-pairs-python-frontend, 5d63ead): a stored comment rendered
+   with `|safe` in user.html. brilliant-directories-mcp CVE-2026-148510 (cve-pairs-javascript-nonhttp, f5823de,
+   mcp/index.js): an MCP tool's url argument fetched with redirects followed; the fix adds a public-address check
+   per hop. MISP GHSA-h964 (route parameters into a <script> block through h(); the fix requires digits) and
+   GHSA-4c22 (query-string filter keys into a <script> block; scope widened to app/Controller, which passes
+   $filters), and Kimai GHSA-9cxw (a search term's field name into a DQL alias; scope widened to src/API and
+   src/Form/DataTransformer, which build SearchTerm from the request), all cve-pairs-php. Rejected at review:
+   sqlite-mcp-server GHSA-459m (an existing validator made stricter; the tool runs client SQL by design). WWBN
+   AVideo GHSA-fj74, rejected by the agents under the old rule, falls in the blind split: its fix was described
+   in the agents' reason, so it stays out rather than going into a blind suite already read. The other 70
+   rejections hold (library code, fixes too large or over several commits, stored or archive data, missing
+   authorization, weaknesses outside the list).

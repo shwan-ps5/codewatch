@@ -481,7 +481,10 @@ Reject, and say which reason applies:
 
 Decisions the reviews have made, applied the same way every time (each rejected cases you might otherwise accept):
 - **The source isn't in the diff**: the vulnerable function gets the value as an argument and the request is read
-  in a file the fix doesn't touch. Reject (Moodle CVE-2026-133060, step 101).
+  in a file the fix doesn't touch. Accept it when you can follow the value from that request read to the sink
+  (name the file in `flow`), and put that file's directory in `scope` too, so the scan sees the source (step 180;
+  it replaces step 101's rejection, which was about archive values, the next rule). Reject it when you can't
+  find where the request is read.
 - **Values from inside an uploaded archive** (member names, files or fields parsed out of an import or package):
   reject (Dolibarr GHSA-7pjv step 88, blueking-paas step 110).
 - **A redirect to the Referer or `document.referrer`**: only the linking site chose it, so it isn't an open
