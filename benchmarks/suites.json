@@ -1722,6 +1722,20 @@
           "scope": [
             "src/holocron"
           ]
+        },
+        {
+          "id": "GHSA-rrv4-f9q9-mr67",
+          "cve": "CVE-2026-150130",
+          "repo": "https://github.com/haiwen/seahub.git",
+          "fix": "fcca2e9358db727230b50b8f71ce6a449d37b9cd",
+          "cwe": [
+            79
+          ],
+          "license": "AGPL-3.0",
+          "summary": "Seafile Seahub: stored XSS in format_markdown_file_content() through wiki directory and slug names",
+          "scope": [
+            "seahub/wiki"
+          ]
         }
       ]
     },
@@ -3238,6 +3252,21 @@
           "summary": "NocoBase basic-auth.ts BasicAuth.lostPassword redirect",
           "scope": [
             "packages/plugins/@nocobase/plugin-auth/src/server"
+          ]
+        },
+        {
+          "id": "CVE-2026-84453",
+          "cve": "CVE-2026-84453",
+          "repo": "https://github.com/PicPeak/picpeak.git",
+          "fix": "31bc01cb4bbf65b48b3a5c3c94ad35e487df9fcc",
+          "cwe": [
+            22
+          ],
+          "license": "MIT",
+          "summary": "PicPeak: path traversal in the chunked-upload filename",
+          "scope": [
+            "backend/src/services",
+            "backend/src/routes"
           ]
         }
       ]
@@ -12243,6 +12272,20 @@
             "purchasing/includes/db",
             "purchasing/inquiry"
           ]
+        },
+        {
+          "id": "CVE-2026-63327",
+          "cve": "CVE-2026-63327",
+          "repo": "https://github.com/e107inc/e107.git",
+          "fix": "138e6a216d521f2ce7d613c717027bca9ad72746",
+          "cwe": [
+            601
+          ],
+          "license": "GPL-3.0",
+          "summary": "e107: unauthenticated open redirect in the Download plugin's request.php",
+          "scope": [
+            "e107_plugins/download"
+          ]
         }
       ]
     },
@@ -16998,6 +17041,38 @@
           "scope": [
             "app/api/examples",
             "app/lib"
+          ]
+        },
+        {
+          "id": "CVE-2026-122256",
+          "cve": "CVE-2026-122256",
+          "repo": "https://github.com/PicPeak/picpeak.git",
+          "fix": "abc960170b1eac0fa1f3110015e8fce671d428ab",
+          "cwe": [
+            79,
+            434,
+            915
+          ],
+          "license": "MIT",
+          "summary": "PicPeak: stored XSS through business-profile logo uploads",
+          "scope": [
+            "backend/src/routes"
+          ]
+        },
+        {
+          "id": "CVE-2026-122252",
+          "cve": "CVE-2026-122252",
+          "repo": "https://github.com/PicPeak/picpeak.git",
+          "fix": "38b0e1d5842217030e7dd48247e523ded4b19c58",
+          "cwe": [
+            22,
+            23
+          ],
+          "license": "MIT",
+          "summary": "PicPeak: path traversal in the event-logo upload filename",
+          "scope": [
+            "backend/src/routes",
+            "backend/src/routes/adminEvents"
           ]
         }
       ]

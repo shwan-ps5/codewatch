@@ -3282,3 +3282,9 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    AdminNeo GHSA-r2r4, X-Forwarded-Prefix into REQUEST_URI; Group-Office GHSA-7ggf, a client path written to, fixed by
    removing the action; NotrinosERP GHSA-cxj7, supplier_id in SQL, its scope widened to purchasing/inquiry where
    get_post reads it) and 2 blind (python-27, php-36).
+   Batch 2026-12-12-new-3 (25 read): Seahub GHSA-rrv4 to cve-pairs-python (the wiki view's slug and file_path route
+   parameters spliced into HTML returned mark_safe: a request value, not stored, though both must name an existing
+   wiki and file), e107 CVE-2026-63327 (e_QUERY to a Location header, the branch removed) to cve-pairs-php, PicPeak
+   CVE-2026-84453 (an upload's filename into path.join, scope widened to backend/src/routes) to cve-pairs-javascript,
+   and 2 blind (javascript-27). Rejected at review: Laravel Forum GHSA-xwh8 (stored post content) and MagnusBilling
+   CVE-2026-83804 (CRLF into an Asterisk call file; Asterisk runs it, the code makes no shell call).
