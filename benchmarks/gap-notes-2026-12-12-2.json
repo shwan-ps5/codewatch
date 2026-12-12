@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2026-12-12-2",
-  "status": "research only: not read yet",
+  "status": "read 2026-12-12 (PLAN.md step 179)",
   "method": "The whole of ~/codewatch-research/gaps/misses.tsv at 12:30 on 2026-12-12: 9 rows, taken in file order (Python first, then JavaScript, then PHP). 6 rows are task=recheck (all cve-pairs-python-nonhttp: GHSA-6rmm, GHSA-4p62, CVE-2026-105793, GHSA-vmhf, GHSA-vvr2, CVE-2026-57496), each read through the note named in detail (gap-notes-2026-12-02-3.json and -4.json) and the earlier note it corrects (gap-notes-2026-11-23-3.json / 2026-11-25-6.json), then checked against catalog/codewatch/rules/python-web.yml as it is now: the shared web-sources block (lines 22-375), command-injection sinks (subprocess.$FUNC, os.system, os.popen, os.exec*), code-injection's pattern-sources *web-sources, path-traversal's file sinks, and pattern-sources' lack of an ipcMain/ToolMetadata(json.loads) form; docs/plan-log.md steps 164-179 (only step 172, a raising validator inside a try, changed the rules since 2026-12-02 and touches none of these). 2 rows are task=missed: CVE-2026-146396 (Chaterm, cve-pairs-javascript-nonhttp) and GHSA-rjmr-33xf-g87f (Snipe-IT, cve-pairs-php); for each I read the fix commit and the files at its parent from GitHub's API (the fix's diff was already summarized in plan-log step 176, which accepted both). Nothing was skipped: no survey or cluster row was in the file. For each row the fix's diff and the parent's source and sink are quoted from the code at the parent.",
   "notes": [
     {

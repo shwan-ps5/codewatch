@@ -3248,4 +3248,7 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    GHSA-wp72 needs route-by-call plus parse_dict. The 30 rechecks: 21 hold; 9 correct their notes, all consistent
    with the rules now (cloudpickle is a sink, step 156's prefix guard, same_origin taken, the regex-injection
    sink), most moving the blame to the value crossing a project function. Gap notes 2026-12-12-1, which came while
-   CI ran: 15 more rechecks, 14 holding; Vibe-Trading GHSA-3j25's correction is step 171's.
+   CI ran: 15 more rechecks, 14 holding; Vibe-Trading GHSA-3j25's correction is step 171's. Gap notes 2026-12-12-2,
+   the same way: 6 rechecks of nonhttp notes, all holding, and two first notes outside Python, kept as leads for
+   later: Chaterm CVE-2026-146396 (an Electron ipcMain.handle argument as a source, fs.promises.mkdir as a sink)
+   and Snipe-IT GHSA-rjmr (a URL query key concatenated into jQuery .html() in a Blade view's script).
