@@ -1,0 +1,103 @@
+{
+  "batch": "gap-notes-2026-12-08-3",
+  "status": "read 2026-12-12 (PLAN.md step 179)",
+  "method": "Row 1 of ~/codewatch-research/gaps/misses.tsv, the survey for LEAD-protobuf-parse-dict. The file held two rows, this survey and a cluster row; section 9 takes a survey only as the run's first row and stops after it, so only this lead was surveyed. Read all 51 cases of gaps/python-missed.tsv through their gap notes (the original missed note and the later rechecks/check-quotes), then the fix diff and the files at the fix's parent for the four cases whose notes left the shape open: mlflow GHSA-wp72-7hj9-5265 and GHSA-wqmh-qccw-pqwf, lektor GHSA-wv28-7fpw-fj49, and FIX-CounterpartyXCP-counterparty-core-fde3545ddaa0. The other 47 notes settle it: their request value is read with request.args/form/get_json or an upload object and the miss is a sink, an existing check, a template or stored data, not an out-parameter write. GHSA-96p7-33vc-xgf2 is the FastAPI Body-model case that LEAD-body-model-union-fields (surveyed separately today) covers, so it is not counted here. Variants came from those four cases plus 10 code searches (3-20 s apart: ParseDict, json_format.ParseDict, json_format.Parse, form.process(formdata=, ParseDict(request, update(request.args), __dict__.update(request, setattr request.json); llvm-lnt, invenio-app-rdm and apache/superset were read. 4 of the 51 cases share the shape (2 yes, 2 partly).",
+  "notes": [
+    {
+      "id": "LEAD-protobuf-parse-dict",
+      "task": "survey",
+      "cases": [
+        {
+          "id": "GHSA-wp72-7hj9-5265",
+          "shares": "yes",
+          "where": "mlflow/server/handlers.py:426 parse_dict(request_json, request_message) in _get_request_message fills the protobuf the caller passed; _create_registered_model (handlers.py:1215) then reads name=request_message.name (:1225), and mlflow/store/model_registry/file_store.py:173 joins it with os.path.join(root, MODELS_FOLDER_NAME, name)"
+        },
+        {
+          "id": "GHSA-wqmh-qccw-pqwf",
+          "shares": "yes",
+          "where": "the same helper: handlers.py:1214 parse_dict(request_json, request_message), then _start_trace_v3 (handlers.py:4480) at :4488 TraceInfo.from_proto(request_message.trace.trace_info) copies the client's trace_id out of the filled message; mlflow/store/tracking/file_store.py:1773 os.path.join(traces_dir, trace_info.trace_id)"
+        },
+        {
+          "id": "GHSA-wv28-7fpw-fj49",
+          "shares": "partly",
+          "where": "lektor/admin/modules/api.py:114 kwargs[\"validated\"] = schema.load(data) in the _with_validated decorator, :121 return f(*args, **kwargs) hands the parsed body to the view as an argument; add_new_record (:361) reads validated.path and posixpath.join's it at :367. schema.load returns the value, so what the shape shares is the decorator-injected argument, not an in-place fill"
+        },
+        {
+          "id": "FIX-CounterpartyXCP-counterparty-core-fde3545ddaa0",
+          "shares": "partly",
+          "where": "counterparty-core/counterpartycore/lib/api/apiv1.py:541 def get_method(**kwargs): return get_rows(table=table, **kwargs) - the JSON-RPC dispatcher passes the params dict as the method's arguments, so filters is a plain parameter at :175 and its field name is formatted into the SQL at :281; no request.* read appears anywhere near the sink"
+        }
+      ],
+      "variants": [
+        {
+          "where": "mlflow/mlflow mlflow/server/handlers.py:426",
+          "code": "parse_dict(request_json, request_message)\n...\nreturn request_message",
+          "reaches": "request_message.name -> os.path.join -> model directory create and file write (the case)"
+        },
+        {
+          "where": "mlflow/mlflow mlflow/server/handlers.py:4488",
+          "code": "request_message = _get_request_message(StartTraceV3(), ...)\ntrace_info = TraceInfo.from_proto(request_message.trace.trace_info)",
+          "reaches": "trace_id -> os.path.join(traces_dir, trace_info.trace_id) in the file store"
+        },
+        {
+          "where": "lektor/lektor lektor/admin/modules/api.py:114",
+          "code": "kwargs[\"validated\"] = schema.load(data)\n...\nreturn f(*args, **kwargs)",
+          "reaches": "validated.path -> posixpath.join(validated.path, validated.id) -> ctx.tree.edit()"
+        },
+        {
+          "where": "CounterpartyXCP/counterparty-core counterparty-core/counterpartycore/lib/api/apiv1.py:541",
+          "code": "def get_method(**kwargs):\n    return get_rows(table=table, **kwargs)",
+          "reaches": "filters argument -> filter_[\"field\"] formatted into the SQL statement at :281"
+        },
+        {
+          "where": "llvm/llvm-lnt lnt/server/ui/views.py:764",
+          "code": "kwargs.update(request.args)\ngraph_url = v4_url_for('.v4_graph', **kwargs)\nreturn v4_redirect(graph_url)",
+          "reaches": "a redirect Location built from the merged dict"
+        },
+        {
+          "where": "inveniosoftware/invenio-app-rdm invenio_app_rdm/theme/views.py:124",
+          "code": "form.process(formdata=request.form)\nif form.validate_on_submit():\n    handle_notifications_form(form)",
+          "reaches": "none visible: handle_notifications_form does form.populate_obj(current_user) and commits (stored)"
+        },
+        {
+          "where": "apache/superset superset/utils/cache.py:284",
+          "code": "key_kwargs = kwargs.copy()\nkey_kwargs.update(request.args)\ncache_key = wrapper.make_cache_key(f, *key_args, **key_kwargs)",
+          "reaches": "none: the merged dict only becomes a cache key"
+        }
+      ],
+      "probes": {
+        "vulnerable": [
+          "import os\nfrom flask import Flask, request\nfrom google.protobuf.json_format import ParseDict\nfrom myapp.protos import CreateWidget\n\napp = Flask(__name__)\n\n@app.post(\"/widgets\")\ndef create_widget():\n    message = CreateWidget()\n    ParseDict(request.get_json(), message)   # request JSON fills the argument\n    path = os.path.join(\"/srv/widgets\", message.name)\n    with open(path, \"w\") as fh:              # message.name reaches open()\n        fh.write(\"ok\")\n    return \"created\"\n",
+          "from flask import Flask, request\nfrom wtforms import Form, StringField\n\nclass PathForm(Form):\n    path = StringField()\n\napp = Flask(__name__)\n\n@app.route(\"/download\")\ndef download():\n    form = PathForm()\n    form.process(formdata=request.form)      # the form object is filled in place\n    with open(\"/srv/files/\" + form.path.data) as fh:\n        return fh.read()\n",
+          "from flask import Flask, request\n\napp = Flask(__name__)\n\ndef get_rows(table, filters=None, **kw):\n    where = \" AND \".join(\"%s = %%s\" % f[\"field\"] for f in filters or [])\n    return db.execute(\"SELECT * FROM \" + table + \" WHERE \" + where)\n\n@app.post(\"/rpc\")\ndef rpc():\n    params = request.get_json()[\"params\"]\n    return str(get_rows(**params))            # params become the function arguments\n",
+          "from flask import Flask, request, redirect, url_for\n\napp = Flask(__name__)\n\n@app.get(\"/plot\")\ndef plot():\n    options = {\"plot.0\": \"sample\"}\n    options.update(request.args)              # request args merged in place\n    return redirect(url_for(\"graph\", **options))\n"
+        ],
+        "safe": [
+          "from functools import wraps\nfrom flask import request\n\ndef cached(f):\n    @wraps(f)\n    def wrapper(*args, **kwargs):\n        key_kwargs = kwargs.copy()\n        key_kwargs.update(request.args)       # only builds a cache key\n        key = repr(sorted(key_kwargs.items()))\n        return cache.get_or_set(key, lambda: f(*args, **kwargs))\n    return wrapper\n",
+          "import json\nfrom google.protobuf.json_format import ParseDict\n\ndef load_saved_widget(row):\n    message = CreateWidget()\n    ParseDict(json.loads(row.payload), message)   # data from the database\n    return message\n",
+          "from flask import request\n\nALLOWED = {\"timeout\", \"retries\", \"workers\"}\n\ndef apply_settings(target):\n    for key, value in request.form.items():\n        if key in ALLOWED:\n            setattr(target, key, int(value))   # allowlisted and converted\n",
+          "from flask import request\nfrom wtforms import Form, StringField\n\nclass ProfileForm(Form):\n    display_name = StringField()\n\ndef update_profile(user):\n    form = ProfileForm()\n    form.process(formdata=request.form)\n    if form.validate():\n        form.populate_obj(user)               # stored on the model, no sink\n        db.session.commit()\n"
+        ]
+      },
+      "rule_hint": "Treat a call that writes the request value into an object the caller already holds as a propagation step from the request source to that object's attribute: ParseDict/parse_dict(json, message), X.from_proto(parsed), form.process(formdata=request.form), obj.__dict__.update(request.*), d.update(request.args) and a setattr loop over request data. Reading obj.field, form.field.data or param[\"field\"] afterwards is then tainted. Also propagate through a decorator or dispatcher that parses the body and injects it into the view's parameters (f(..., validated=...)), and through a JSON-RPC dispatcher passing its params dict as **kwargs.",
+      "false_alarm_risks": "Merging request.args into a cache key or a template/URL context is very common and harmless (superset's cache decorator, pagination and graph options: 2 of the 7 variants seen). form.process(formdata=request.form) followed by populate_obj into a model is the normal WTForms flow and stores the values (invenio-app-rdm, emfcamp; 2 of 7). __dict__.update copying a framework object such as requests.Request rather than request data (onyx; 1). ParseDict on a stored protobuf blob or a message built for a response is not request data (1 probe). A setattr loop over an allowlist with an int/uuid conversion is the checked form.",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_da86fb366ffe5M1Odts0ILVyEp",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 5,
+    "turns": 37,
+    "tool_calls": 39,
+    "tool_errors": 0,
+    "chars_read": 222512,
+    "tokens": {
+      "input": 67025,
+      "cache_read": 3202560,
+      "output": 27927,
+      "reasoning": 0
+    },
+    "usd": 0.036
+  }
+}

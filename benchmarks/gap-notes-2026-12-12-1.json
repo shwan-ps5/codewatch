@@ -1,0 +1,235 @@
+{
+  "batch": "gap-notes-2026-12-12-1",
+  "status": "read 2026-12-12 (PLAN.md step 179)",
+  "method": "The first 15 rows of ~/codewatch-research/gaps/misses.tsv at 11:30 on 2026-12-12: all task=recheck, taken in file order (10 cve-pairs-python and 5 cve-pairs-python-nonhttp). For each row I opened the note named in detail (gap-notes-2026-12-02-2.json, -12-02-3.json or -12-05-2.json), checked its source, sink, check or step against the current python-web.yml sources, sinks, sanitizers and propagators, and read the plan-log steps since the note that name the case or its rule (steps 168-179). No rule change since the notes touches these shapes except step 172's raising validator inside a try, which none of these cases uses; step 171 refutes the 3j25 note. 15 notes written; the 6 remaining rechecks and the 2 missed rows (JS, PHP) are left for the next run.",
+  "notes": [
+    {
+      "id": "CVE-2026-22265",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        78
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-02-2.json",
+      "still_holds": "yes",
+      "category": "sink",
+      "explanation": "Still the sink: the command is handed to the project wrapper server_mod.subprocess_execute() at logs.py:139, and the command-injection sinks (python-web.yml:1093-1103) are only subprocess.*, os.system, os.popen and os.exec*/os.spawn*, so the wrapper call never reaches them; step 171's note on the widened denylist does not change that.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-63502",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        22
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-02-2.json",
+      "still_holds": "yes",
+      "category": "stored",
+      "explanation": "Still stored: the export name saved on the ExportTask row by POST /tasks/export/new is read back by the task runner and only then joined in LocalStorage (local_storage.py:17-18) and written; no request value reaches joinpath/write_bytes in the same flow, and no rule follows a value through the database.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2019-19775",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        601
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-02-2.json",
+      "still_holds": "yes",
+      "category": "functions",
+      "explanation": "Still functions: the request url reaches redirect() only through generate_thumbnail_url (zerver/lib/thumbnail.py:33-37) in another file, and the returner/summary pass does not summarise a helper whose parameter is not itself a source, so the prefix guards are never the deciding step.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-52835",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        22,
+        434
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-02-2.json",
+      "still_holds": "yes",
+      "category": "framework",
+      "explanation": "Still framework: the upload arrives as a CherryPy exposed method's database_file/config_file argument; web-sources (python-web.yml:22-364) names Flask/Django/FastAPI/Starlette request APIs, self.request and route parameters, not CherryPy's dispatcher or handler arguments.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-130156",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        22
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-02-2.json",
+      "still_holds": "yes",
+      "category": "check",
+      "explanation": "Still the check: `if not path.casefold().endswith(SUBTITLE_EXTENSIONS): return` (subtitles_contents.py:86) is cleared by validated-guard's endswith-in-an-if-that-returns branch (python-web.yml:503-513), so any .srt/.ass/.vtt path anywhere is taken as checked although the fix's DB lookup is what makes it safe.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "FIX-dataelement-bisheng-f4905b6dcb7b",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        918
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-02-2.json",
+      "still_holds": "yes",
+      "category": "source",
+      "explanation": "Still the source: the callback body is an untyped `data: dict = Body(...)`; the route-parameter source takes text-typed parameters and the body-model source (core/analyzers/body_models.py) follows only Pydantic model classes, so data.get('url') never starts a flow.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "FIX-CounterpartyXCP-counterparty-core-fde3545ddaa0",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        89
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-02-2.json",
+      "still_holds": "yes",
+      "category": "source",
+      "explanation": "Still the source: filters is a JSON-RPC method argument (get_method(**kwargs) -> get_rows), not a request object, route parameter or Pydantic model, so no web-source (python-web.yml:22-364) starts it; cursor.execute (python-web.yml:1206-1237) would be a sink.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "FIX-vivekchand-clawmetry-da1d1d8fd021",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        22
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-02-2.json",
+      "still_holds": "yes",
+      "category": "functions",
+      "explanation": "Still functions: request.args['session'] is read in api_reasoning (routes/reasoning.py:387) and passed to _parse_session_reasoning, whose os.path.join/isfile/open (same file, :139-147) are never reached because taint stays within a function and only source-returning helpers are summarised.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "FIX-snarfed-bridgy-fed-1f977a7d5c0d",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        601
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-02-2.json",
+      "still_holds": "yes",
+      "category": "sink",
+      "explanation": "Still the sink: webapp2's self.redirect(to, permanent=True) (redirect.py:48) is a method on the handler; the redirect sinks (python-web.yml:2199-2225) list flask.redirect/redirect, django's redirect/HttpResponseRedirect/HttpResponsePermanentRedirect, starlette's RedirectResponse and Location header writes, so the 301 is never seen.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-96p7-33vc-xgf2",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        89
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-05-2.json",
+      "still_holds": "yes",
+      "category": "functions",
+      "explanation": "Still functions, with the source a second gap: the value travels from the route registered by self.router.add_api_route(...) through service.py's query_spans/query_spans_or_traces/query_span_dtos/query into the DAO and utils.filter -> _handle_fts_field (five calls), which no taint follows; Condition.value is also Optional[Union[str, int, float, bool, list, dict]], which body_models.py's TEXT_RE does not take as text, and the route is not a decorator (PLAN.md steps 175 and 179).",
+      "probe": "from typing import Optional, Union, List\nfrom fastapi import APIRouter, Body\nfrom pydantic import BaseModel\nfrom sqlalchemy import text\n\nclass Condition(BaseModel):\n    field: str\n    value: Optional[Union[str, int, float, bool, list, dict]]\n\nclass Filtering(BaseModel):\n    conditions: List[Condition]\n\nclass Query(BaseModel):\n    filtering: Optional[Filtering]\n\nclass Service:\n    def query(self, query):\n        return [self._fts(c) for c in query.filtering.conditions]\n\n    def _fts(self, condition):\n        stmt = text(f\"select id from spans where content @@ websearch_to_tsquery('{condition.value}')\")\n        return self.conn.execute(stmt)\n\nclass Api:\n    def __init__(self, service):\n        self.service = service\n        self.router = APIRouter()\n        self.router.add_api_route(\"/spans/query\", self.query, methods=[\"POST\"])\n\n    def query(self, query: Query = Body(...)):\n        return self.service.query(query)\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-xq87-v97r-jw5g",
+      "suite": "cve-pairs-python-nonhttp",
+      "cwe": [
+        22
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-02-3.json",
+      "still_holds": "yes",
+      "category": "source",
+      "explanation": "Still the source: the agent-tool sources (python-web.yml:178-233) cover @mcp.tool parameters and *Tool class methods; skill_view is a plain module function registered through registry.register(handler=...), so its tool-call name is never request input, though the Path join and read_text are sinks.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-2xj7-6vvg-p9hp",
+      "suite": "cve-pairs-python-nonhttp",
+      "cwe": [
+        918
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-02-3.json",
+      "still_holds": "yes",
+      "category": "functions",
+      "explanation": "Still functions: the *Tool class anchor makes execute()'s args a source, but the value crosses _build_image_content() and then the static _download_to_data_url(), where requests.get() is called; no rule follows two project helper hops.",
+      "probe": "import requests\nfrom typing import Any\n\nclass BaseTool:\n    description = \"\"\n    def execute(self, args: dict) -> str: ...\n\nclass Vision(BaseTool):\n    description = \"Describe an image URL\"\n    params = {\"type\": \"object\", \"properties\": {\"image\": {\"type\": \"string\"}}}\n\n    def execute(self, args: dict) -> str:\n        image = args.get(\"image\", \"\")\n        return self._build_image_content(image)\n\n    def _build_image_content(self, image: str) -> bytes:\n        if image.startswith((\"http://\", \"https://\")):\n            return self._download_to_data_url(image)\n        with open(image, \"rb\") as f:\n            return f.read()\n\n    @staticmethod\n    def _download_to_data_url(url: str) -> bytes:\n        return requests.get(url, timeout=30).content\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-3j25-mjx3-pwg4",
+      "suite": "cve-pairs-python-nonhttp",
+      "cwe": [
+        22
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-02-3.json",
+      "still_holds": "no",
+      "category": "functions",
+      "explanation": "The note's fixed-side explanation is wrong (PLAN.md step 171): the case is missed outright, the tool argument crossing _save()/execute() into PersistentMemory.add() in another file before path.write_text(), not because a compiled pattern escapes the literal re.sub sanitizer.",
+      "probe": "from pathlib import Path\n\nBASE = Path(\"/srv/memory\")\n\nclass BaseTool:\n    description = \"\"\n    def execute(self, **kwargs): ...\n\nclass PersistentMemory:\n    def add(self, name, content, memory_type):\n        path = BASE / f\"{memory_type}_{name.strip().lower()}.md\"\n        path.write_text(content, encoding=\"utf-8\")\n        return str(path)\n\nclass RememberTool(BaseTool):\n    description = \"Persistent cross-session memory\"\n    parameters = {\"type\": \"object\", \"properties\": {\"memory_type\": {\"type\": \"string\"}}}\n\n    def __init__(self, memory):\n        self.memory = memory\n\n    def execute(self, **kwargs):\n        return self.memory.add(kwargs[\"title\"], kwargs[\"content\"],\n                               kwargs.get(\"memory_type\", \"project\"))\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-m54h-vhf9-3w3m",
+      "suite": "cve-pairs-python-nonhttp",
+      "cwe": [
+        22,
+        73
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-02-3.json",
+      "still_holds": "yes",
+      "category": "source",
+      "explanation": "Still the source: the workspace name is read from the Postman API's JSON reply, and lookup-result (python-web.yml:1016-1084) makes an outbound HTTP call's result the remote server's data, not request data; the module has no HTTP-request source.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-3mp7-vp6j-2mxx",
+      "suite": "cve-pairs-python-nonhttp",
+      "cwe": [
+        918
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-02-3.json",
+      "still_holds": "yes",
+      "category": "source",
+      "explanation": "Still the source: the realm comes from the registry's 401 www-authenticate response header (remote data, cleared by lookup-result, python-web.yml:1016-1084); no request value reaches self.helpers.request(auth_url).",
+      "probe": "ok",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_d95fb9a95ffeG97faqpT5G0xLG",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 2,
+    "turns": 37,
+    "tool_calls": 41,
+    "tool_errors": 0,
+    "chars_read": 237481,
+    "tokens": {
+      "input": 222057,
+      "cache_read": 2879696,
+      "output": 27110,
+      "reasoning": 0
+    },
+    "usd": 0.058
+  }
+}

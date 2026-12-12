@@ -171,6 +171,10 @@ again by the sealed half at the end of the Python push.
    (which misses share it, real variants, vulnerable and safe probes) and weekly writes a cluster note ranking the
    Python misses by the change that would find them. Start a rule session from a lead's survey; add a lead there
    (and close it there) as leads come and go.
+   Step 179 (first surveys and cluster): the next rule session is routes registered by a call (Flask
+   `add_url_rule`, `app.route(path)(fn)`, FastAPI `add_api_route`) with protobuf `parse_dict` as a propagator,
+   aimed at MLflow GHSA-wp72; the largest groups (values through project helpers, 13 in the suite; the apps' own
+   request APIs, 9) are the bigger work after it.
 2. Step 42 I: browser JS writing fetched or form data as HTML (the largest front-end group; step 131 started it).
 3. Step 42 H, templates: stored fields into `|safe` / autoescape-off templates, SQLAlchemy models included.
 4. Each morning: read the nightly, review topic 16's batches and read the gap notes (a still-flagged note's probe

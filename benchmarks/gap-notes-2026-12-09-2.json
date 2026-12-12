@@ -1,0 +1,234 @@
+{
+  "batch": "gap-notes-2026-12-09-2",
+  "status": "read 2026-12-12 (PLAN.md step 179)",
+  "method": "The first 15 rows of ~/codewatch-research/gaps/misses.tsv at 07:30 on 2026-12-09: all task=recheck and taken in file order. Nine point at gap-notes-2026-12-02-3.json (cve-pairs-python) and six at gap-notes-2026-12-02-2.json; 22 rows are left afterwards (11 Python rechecks and the JavaScript and PHP missed rows). For each case I read the 2026-12-02 note named in detail and the earlier notes on the same id (gap-notes-2026-11-23-1/2 and 2026-11-25-4/5), then the rule parts in catalog/codewatch/rules/python-web.yml as they are now (web-sources, the shared propagators, validated-guard, prefix-guard, checked-inside, checked-or-replaced with its same_origin form, known-safe, lookup-result, and the command, sql, path-traversal, xss, ldap, nosql, open-redirect and ssrf rules) and docs/plan-log.md steps 171-178. The only python-web.yml change since the notes is step 172 (commit a1a9c71, a raising validator inside a try whose except ends the request); none of the 15 uses that shape. Step 171 already read these 2026-12-02 rechecks and refuted one correction, Horizon GHSA-j72v's same_origin claim, which is corrected again below. The fix commits and vulnerable code do not change, so no diff was re-fetched; the two Horizon commits (2524671 and 35eada8) were read once more to settle the stored/check corrections. 13 notes say the note still explains the miss; 2 (GHSA-f8fh and GHSA-j72v) say it does not.",
+  "notes": [
+    {
+      "id": "GHSA-wp72-7hj9-5265",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        36
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-02-3.json",
+      "still_holds": "yes",
+      "category": "source",
+      "explanation": "Still the source, as step 171's lead says: the handler reads the value off request_message.name, a protobuf that _get_request_message fills from flask_request with parse_dict() and returns; web-sources names flask.request and the request getters (python-web.yml:22-364), but no propagator or returner carries the request into the object the parse fills (python-web.yml:365-372). Step 172 does not touch this shape.",
+      "probe": "import os\nfrom flask import Flask, request\n\napp = Flask(__name__)\nMODELS = \"/tmp/models\"\n\nclass Msg:\n    def __init__(self):\n        self.name = \"\"\n\ndef build_message(payload):\n    msg = Msg()\n    msg.name = payload[\"name\"]\n    return msg\n\ndef validate_model_name(name):\n    if not name:\n        raise ValueError(\"invalid name\")\n\n@app.post(\"/registered-models/create\")\ndef create():\n    request_message = build_message(request.get_json())\n    validate_model_name(request_message.name)\n    path = os.path.join(MODELS, request_message.name)\n    os.makedirs(path)\n    return {\"ok\": True}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-h3h4-3r2q-9m76",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        79
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-02-3.json",
+      "still_holds": "yes",
+      "category": "sink",
+      "explanation": "Still the sink: the XSS rule's sinks are response bodies (make_response/Response/HttpResponse/HTMLResponse/render_template_string/Markup/format_html, python-web.yml:1683-1826); Flask-RESTful's abort(400, message=...) serialises the message to JSON and is still not one (PLAN.md step 128).",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-3mmf-29wp-jc9p",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        601
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-02-3.json",
+      "still_holds": "yes",
+      "category": "check",
+      "explanation": "Still the check: `if is_safe_url(location): return location` matches checked-inside, whose check name regex takes is_safe_url (python-web.yml:934-950), so the value is cleared before flask.redirect; the helper only urljoin()s the raw location and compares the netloc, so backslashes and encoded separators pass.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-j657-m4c4-24jq",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        918
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-02-3.json",
+      "still_holds": "yes",
+      "category": "source",
+      "explanation": "Still the source: the route-parameter source's $ROUTE regex is route|get|post|put|patch|delete|api_route (python-web.yml:70-73), with no websocket, so session_id from @router.websocket('/{server_id}/api/terminals/{session_id}') is never tainted; the SSRF sink list has no ws_connect either (python-web.yml:2600-2684).",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-8prr-286p-4w7j",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        89
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-02-3.json",
+      "still_holds": "yes",
+      "category": "functions",
+      "explanation": "Still the function and scope boundary: the view reading request.args['q'] is outside the case's scope (alerta/database/backends/postgres), and inside it the WHERE text comes back from QueryParser().parse() as a list entry joined into the query, then reaches cursor.execute(query, vars) through utils.py, queryparser.py and base.py; the shared propagators carry only list/dict writes (python-web.yml:365-372), so no returner connects the request value to the SQL sink (python-web.yml:1209).",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-7h8w-hj9j-8rjw",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        78
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-02-3.json",
+      "still_holds": "yes",
+      "category": "functions",
+      "explanation": "Still the callable boundary: the /git/diff route's path goes to runtime.get_git_diff(path, cwd), then GitHandler.get_git_diff formats it into the command and calls self.execute(cmd, self.cwd), a callable the runtime hands over; git_diff.py's run() builds the subprocess.run(cmd, shell=True) only inside that callable, which is not a subprocess/os sink and whose body the summaries cannot follow (python-web.yml:1096-1098).",
+      "probe": "import subprocess\nfrom fastapi import FastAPI\n\nclass Runtime:\n    def execute(self, cmd: str) -> str:\n        return subprocess.run(cmd, shell=True, capture_output=True, text=True).stdout\n\nclass Handler:\n    def __init__(self):\n        self.runtime = Runtime()\n\n    def diff(self, path: str) -> str:\n        cmd = f'git show \"HEAD:{path}\"'\n        return self.runtime.execute(cmd)\n\napp = FastAPI()\nhandler = Handler()\n\n@app.get(\"/diff\")\ndef git_diff(path: str):\n    return {\"diff\": handler.diff(path)}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-f8fh-xp28-q59m",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        601
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-02-3.json",
+      "still_holds": "no",
+      "category": "functions",
+      "explanation": "The stored round trip is not the miss (step 171's review kept this correction): the fix (2524671) guards only the GET value in get_context_data with is_safe_url(url=..., allowed_hosts=...), which checked-or-replaced takes (python-web.yml:952-970), while post() at the fix still reads self.request.POST.get(workflow.redirect_param_name) and returns shortcuts.redirect(next_url or workflow.get_success_url()) (horizon/workflows/views.py:224-225). The POST side therefore survives the fix and the note's stored flow is not needed; next to the shortcuts.redirect sink (python-web.yml:2202-2206) and the or-flow the row's miss looks stale, so this one needs a re-scan rather than another rule.",
+      "probe": "ok",
+      "confidence": "unsure"
+    },
+    {
+      "id": "GHSA-rhjj-f6gq-6gx2",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        79
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-02-3.json",
+      "still_holds": "yes",
+      "category": "template",
+      "explanation": "Still the template boundary: the template XSS rule makes the argument of a render_template/render/render_to_string/TemplateResponse call that names the template a sink (python-web.yml:1584-1674); `{{ field.help_text|safe }}` is in horizon/templates/horizon/common/_form_field.html and the value is set on a form field in stacks/forms.py and rendered by Horizon's generic form rendering, so no named render call connects the heat template's Description to the |safe variable.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-j72v-mpwp-rg79",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        601
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-02-3.json",
+      "still_holds": "no",
+      "category": "source",
+      "explanation": "Step 171 refuted the note's correction: the fix's `if redirect_to and not same_origin(request.build_absolute_uri(redirect_to), request.build_absolute_uri()): redirect_to = None` is taken by checked-or-replaced's same_origin form (python-web.yml:799-808), so the fixed shape is quiet either way same_origin is imported; the claim that the direct import escapes the replacement pattern no longer explains anything. The sink (shortcuts.redirect, python-web.yml:2202-2206) is covered and the source is Django's legacy request.REQUEST getter, which web-sources does not spell out (python-web.yml:22-364); whether that is still missed needs a re-scan, so the note's reason is not trustworthy as it stands.",
+      "probe": "from django import shortcuts\nfrom django.utils.http import same_origin\nfrom django.views import View\n\nclass LoginView(View):\n    def post(self, request):\n        redirect_to = request.REQUEST.get(\"next\", None)\n        if redirect_to and not same_origin(\n                request.build_absolute_uri(redirect_to),\n                request.build_absolute_uri()):\n            redirect_to = None\n        return shortcuts.redirect(redirect_to or \"/\")\n",
+      "confidence": "unsure"
+    },
+    {
+      "id": "GHSA-9fpx-fr6j-2vh6",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        78
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-02-2.json",
+      "still_holds": "yes",
+      "category": "functions",
+      "explanation": "Still the split/join boundary: double-quoted f-string values are not command-rule sanitizers (only shlex.quote, secure_filename and URL-prefixed constants are), so the check the first note blamed clears nothing; what stops the finding is that create_ogr2ogr_command returns the options as one string and the caller does options.split(' ') then ' '.join(commands) before subprocess.Popen (geonode/upload/handlers/common/vector.py:1594-1595), and the shared propagators do not follow a value through split()/join() (python-web.yml:365-372); the command sinks are subprocess and os.system (python-web.yml:1096-1098).",
+      "probe": "import subprocess\nfrom django.http import JsonResponse\n\ndef build_options(files, original_name, alternate):\n    return f'\"{files[\"temp_vrt_file\"]}\" -lco FID=ogc_fid -nln {alternate} \"{original_name}\"'\n\ndef import_layer(request):\n    options = build_options(request.FILES, request.POST[\"name\"], request.POST[\"alternate\"])\n    commands = [\"ogr2ogr\"] + options.split(\" \")\n    process = subprocess.Popen(\" \".join(commands), stdout=subprocess.PIPE,\n                               stderr=subprocess.PIPE, shell=True)\n    return JsonResponse({\"ok\": process.wait()})\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-7r34-79r5-rcc9",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        918
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-02-2.json",
+      "still_holds": "yes",
+      "category": "source",
+      "explanation": "Still the source: the header URL is decoded from the ASGI scope by hand in _process_authentication_headers (scope['headers'], src/mcp_atlassian/servers/main.py:449-473), and web-sources names flask.request, a bare request, starlette.requests.Request, req.form/args/values/files/get_json, self.request and route parameters, but no scope['headers'] access (python-web.yml:22-364); the outbound call is made later by the project's JiraFetcher/ConfluenceFetcher session, so no source starts the flow (ssrf sinks python-web.yml:2600-2684).",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-3jqf-v4mv-747g",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        90
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-02-2.json",
+      "still_holds": "yes",
+      "category": "source",
+      "explanation": "Still the source: the login name and password come from Moonraker's own WebRequest.get_str('username')/get_str('password') (a JSON-RPC body helper, moonraker/components/authorization.py:507), which none of web-sources names (python-web.yml:22-364); the value then crosses into components/ldap.py:78-84 where the filter is built and passed to conn.search, and the ldap3 sink is covered (python-web.yml:1946-1947), so the source is the missing part.",
+      "probe": "import ldap3\n\nclass WebRequest:\n    def __init__(self, params):\n        self.params = params\n    def get_str(self, name):\n        return self.params.get(name, \"\")\n\ndef authenticate(username, password):\n    server = ldap3.Server(\"ldap.internal\", 389)\n    with ldap3.Connection(server, user=\"cn=svc,dc=x\", password=\"pw\", auto_bind=True) as conn:\n        ldfilt = f\"(&(objectClass=Person)(uid={username}))\"\n        conn.search(\"dc=example,dc=com\", ldfilt, attributes=[\"memberOf\"])\n\ndef login(web_request):\n    return authenticate(web_request.get_str(\"username\"), web_request.get_str(\"password\"))\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-3fmp-59v6-4qw2",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        20,
+        943
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-02-2.json",
+      "still_holds": "yes",
+      "category": "source",
+      "explanation": "Still the source and sink shape: the DataTables parameters arrive as nested request.values keys (columns[i][data], order[i][column]) and only become Mongo sort and projection field names; the NoSQL sink is gated on a JSON-labelled body and matches a filter/pipeline passed to a collection method (python-web.yml:2065-2083), so neither the bracketed source shape nor a sort list is covered.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-33078",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        89
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-02-2.json",
+      "still_holds": "yes",
+      "category": "functions",
+      "explanation": "Still the module boundary: request.json/form.get('serv') and the <server_ip> route parameter are sources, but the value is formatted into a path by app/modules/config/common.py:46 (generate_config_path) and used in config.py/mod_ssh by paramiko's ssh_connect and ssh.get_sftp, so it crosses two project modules and its use is a client-object method, not one of the path sinks (open/os.path/flask.send_file/FileResponse, python-web.yml:1486-1565).",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-34977",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        78
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-02-2.json",
+      "still_holds": "yes",
+      "category": "stored",
+      "explanation": "Still the stored flow: the form password is saved on the Submission row by the upload view (app.py:227) and read back by the analyzer worker (workers.py:87) before JpseekAnalyzer.build_cmd builds the bash -c command, so source and sink sit in different requests; no propagator follows a value through the database (python-web.yml:365-372), and the command sinks only see what the worker builds (python-web.yml:1096-1098).",
+      "probe": "ok",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_da64a63d7ffemSxgNaEWFJysqa",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 3,
+    "turns": 38,
+    "tool_calls": 51,
+    "tool_errors": 0,
+    "chars_read": 150696,
+    "tokens": {
+      "input": 197722,
+      "cache_read": 2500356,
+      "output": 40671,
+      "reasoning": 0
+    },
+    "usd": 0.062
+  }
+}
