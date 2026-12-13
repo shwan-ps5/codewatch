@@ -3294,3 +3294,9 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    JS/TS 22 of 106, PHP 76 of 351, the pairs without an HTTP request 6 of 56; held-out and blind numbers unchanged,
    none re-run. The blind inventory is now 60 Python and JS/TS suites with 239 cases and 36 PHP suites with 239.
    Python verdict detection has stayed at 72 of 112 (64%) since 2026-12-05; 79 is the target. `main` fast-forwarded.
+
+182. **cross-spawn 7.0.6 to 7.1.2 in tools/** (2026-12-13). Dependabot alerts #3 and #4 (Windows-only command and
+   argument injection; ESLint, c8 and jscpd pull it in). 7.1.2 was published 2026-11-29, two weeks old today; the
+   lockfile change is Dependabot PR #38's, made here because the PR's branch was ten days stale and its rebase
+   request went unanswered. Same dependencies, integrity checked against the registry. minimatch 11.0.10 (alert #5,
+   low) follows once it is two weeks old, 2026-12-14.
