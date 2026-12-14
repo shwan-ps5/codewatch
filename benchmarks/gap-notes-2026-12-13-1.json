@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2026-12-13-1",
-  "status": "research only: not read yet",
+  "status": "read 2026-12-14 (PLAN.md step 183)",
   "method": "The whole of ~/codewatch-research/gaps/misses.tsv at 06:40 on 2026-12-13: 14 rows, all task=missed, taken in file order (Python rows 1-3, JavaScript rows 4-5, PHP rows 6-13, the cve-pairs-python-frontend row 14 last). For each row I fetched the fix commit from GitHub's API and the files at its parent that hold the source and the sink (pygeoapi/api/itemtypes.py + provider/ogr.py, holocron webhook.py + __main__.py + mirror.py, the MCP server files, picpeak routes + chunkedUploadService.js, MISP ObjectsController.php + get_row.ctp + eventFilteringQueryBuilder.ctp, kimai SearchTerm.php + SearchHelper.php, e107 news.php + download/request.php, adminneo bootstrap.inc.php + functions.inc.php, groupoffice MessageController.php, NotrinosERP po_search_completed.php + po_db.inc, flaskBlog user.html), and quoted the code at the parent. Nothing was skipped and no survey or cluster row was in the file. All 14 are missed-case notes; no still-flagged, recheck, check-quotes, survey or cluster work was requested today.",
   "notes": [
     {

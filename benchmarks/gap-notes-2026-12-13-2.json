@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2026-12-13-2",
-  "status": "research only: not read yet",
+  "status": "read 2026-12-14 (PLAN.md step 183)",
   "method": "The whole of ~/codewatch-research/gaps/misses.tsv at 07:30 on 2026-12-13: 3 rows, all task=check-quotes, taken in file order (two cve-pairs-python rows, then the cve-pairs-python-nonhttp row). For each I fetched the fix commit's diff (pygeoapi b96765c, holocron 0c6e835, dafoam_mcp_server 6ea6796) and the files at its parent that hold the source and the sink (pygeoapi/api/itemtypes.py + provider/ogr.py; src/holocron/webhook.py, mirror.py, __main__.py, utils.py and providers/github.py; dafoam_mcp_server.py), plus the providers at the parent to confirm that get_remote_url wraps repo.clone_url. All three notes were checked; nothing was skipped.",
   "notes": [
     {
