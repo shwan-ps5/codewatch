@@ -3295,7 +3295,13 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    none re-run. The blind inventory is now 60 Python and JS/TS suites with 239 cases and 36 PHP suites with 239.
    Python verdict detection has stayed at 72 of 112 (64%) since 2026-12-05; 79 is the target. `main` fast-forwarded.
 
-183. **Gap notes 2026-12-13-1 and -2 read** (2026-12-14; 14 first notes on the cases added in steps 180 and their
+182. **cross-spawn 7.0.6 to 7.1.2 in tools/** (2026-12-13). Dependabot alerts #3 and #4 (Windows-only command and
+   argument injection; ESLint, c8 and jscpd pull it in). 7.1.2 was published 2026-11-29, two weeks old today; the
+   lockfile change is Dependabot PR #38's, made here because the PR's branch was ten days stale and its rebase
+   request went unanswered. Same dependencies, integrity checked against the registry. minimatch 11.0.10 (alert #5,
+   low) follows once it is two weeks old, 2026-12-14.
+
+183. **Gap notes 2026-12-13-1 and -2 read** (2026-12-14; 14 first notes on the cases added in step 180 and their
    quotes checked for three of them). They agree with the diffs; the quote check only moved line numbers by one or
    two. Python leads for the next rule sessions: DAFoam GHSA-pr97 runs its f-string through
    `subprocess.run(["bash", "-c", cmd])`, an argv list whose shell element command-injection's sinks don't take;
