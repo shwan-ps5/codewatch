@@ -1736,6 +1736,48 @@
           "scope": [
             "seahub/wiki"
           ]
+        },
+        {
+          "id": "CVE-2026-54524",
+          "cve": "CVE-2026-54524",
+          "repo": "https://github.com/frappe/hrms.git",
+          "fix": "b16148531954531a448dafdff20dc61882430ee9",
+          "cwe": [
+            89
+          ],
+          "license": "GPL-3.0",
+          "summary": "Frappe HR: SQL injection through report filters in the Salary Payments Based on Payment Mode report (CVE-2026-54524)",
+          "scope": [
+            "hrms/payroll/report"
+          ]
+        },
+        {
+          "id": "CVE-2026-54343",
+          "cve": "CVE-2026-54343",
+          "repo": "https://github.com/frappe/lms.git",
+          "fix": "e1b425ed5bf0fc9c373efc1ba235c7c70e23d465",
+          "cwe": [
+            22
+          ],
+          "license": "AGPL-3.0",
+          "summary": "Frappe LMS: path traversal in SCORMRenderer.render lets a request path read files outside the scorm directory (CVE-2026-54343)",
+          "scope": [
+            "lms"
+          ]
+        },
+        {
+          "id": "CVE-2026-55421",
+          "cve": "CVE-2026-55421",
+          "repo": "https://github.com/openedx/openedx-platform.git",
+          "fix": "00b7c3ce418b487c5696b064fc5033594b045e75",
+          "cwe": [
+            918
+          ],
+          "license": "AGPL-3.0",
+          "summary": "Open edX Studio: SSRF in the video download endpoint via user-supplied files[].url (CVE-2026-55421)",
+          "scope": [
+            "cms/djangoapps/contentstore"
+          ]
         }
       ]
     },
@@ -12286,6 +12328,151 @@
           "scope": [
             "e107_plugins/download"
           ]
+        },
+        {
+          "id": "CVE-2026-54612",
+          "cve": "CVE-2026-54612",
+          "repo": "https://github.com/givanz/Vvveb.git",
+          "fix": "c8fef41ad8651d348050c513451755ab8882b97e",
+          "cwe": [
+            22
+          ],
+          "license": "AGPL-3.0",
+          "summary": "Vvveb: path traversal in saveGlobalElements() via the data-v-save-global file name (arbitrary file write outside the theme folder)",
+          "scope": [
+            "admin/controller/editor"
+          ]
+        },
+        {
+          "id": "CVE-2026-54613",
+          "cve": "CVE-2026-54613",
+          "repo": "https://github.com/givanz/Vvveb.git",
+          "fix": "1d76ad52402beeed623a7e386c6796126689a746",
+          "cwe": [
+            22
+          ],
+          "license": "AGPL-3.0",
+          "summary": "Vvveb: path traversal via the revisions controller's theme GET parameter (getThemeFolder/backupFolder)",
+          "scope": [
+            "admin/controller/editor"
+          ]
+        },
+        {
+          "id": "GHSA-pq94-h2h7-x49p",
+          "cve": "CVE-2026-74999",
+          "repo": "https://github.com/roundcube/roundcubemail.git",
+          "fix": "2d2a9604a820ee279c9ffcfe856b9b93a93995a8",
+          "cwe": [
+            79
+          ],
+          "license": "GPL-3.0",
+          "summary": "In Roundcube Webmail before 1.6.18 and 1.7.x before 1.7.3, the \"Add to address book\" action was subject to stored XSS.",
+          "scope": [
+            "program/actions/mail"
+          ]
+        },
+        {
+          "id": "GHSA-v84x-qvhg-f36r",
+          "cve": "CVE-2026-49273",
+          "repo": "https://github.com/mantisbt/mantisbt.git",
+          "fix": "78c0af63d1fe0118004744cab21ca3bf2cea0f5c",
+          "cwe": [
+            95
+          ],
+          "license": "GPL-2.0",
+          "summary": "MantisBT: Remote Code Execution via eval() Class Hoisting in adm_config_set.php",
+          "scope": [
+            "core/classes",
+            "."
+          ]
+        },
+        {
+          "id": "GHSA-hgjh-6wj8-gcgf",
+          "cve": "CVE-2026-50182",
+          "repo": "https://github.com/WWBN/AVideo.git",
+          "fix": "f50fc033b7adb36f1ffd6640e7826468bdafdec3",
+          "cwe": [
+            79
+          ],
+          "license": "AGPL-3.0",
+          "summary": "WWBN AVideo: Unauthenticated Reflected XSS via $_GET['search'] in AVideo YouTubeAPI Gallery Pagination",
+          "scope": [
+            "plugin/YouTubeAPI"
+          ]
+        },
+        {
+          "id": "GHSA-mm5f-8q57-4fc4",
+          "cve": "CVE-2026-43878",
+          "repo": "https://github.com/WWBN/AVideo.git",
+          "fix": "3298ced2bcf92e4f3acff6ce9bde14edf42ecb5b",
+          "cwe": [
+            79
+          ],
+          "license": "AGPL-3.0",
+          "summary": "Video: Reflected XSS in plugin/Meet/iframe.php via Unescaped user and pass Parameters in JavaScript String Literal",
+          "scope": [
+            "objects",
+            "plugin/Meet"
+          ]
+        },
+        {
+          "id": "GHSA-vw42-752g-5mrp",
+          "repo": "https://github.com/YesWiki/yeswiki.git",
+          "fix": "87e627f33e79879827a3669fee2aa1244612c487",
+          "cwe": [
+            918
+          ],
+          "license": "AGPL-3.0",
+          "summary": "YesWiki has Unauthenticated Server-Side Request Forgery via ActivityPub `Signature.keyId`",
+          "scope": [
+            "tools/bazar/services"
+          ],
+          "cve": "CVE-2026-52769"
+        },
+        {
+          "id": "GHSA-r5xw-gcgw-hwp5",
+          "repo": "https://github.com/YesWiki/yeswiki.git",
+          "fix": "1aa2710c7505630b858f2142a65f9441bfaba2b2",
+          "cwe": [
+            79
+          ],
+          "license": "AGPL-3.0",
+          "summary": "YesWiki Vulnerable to Reflected XSS via Unescaped `id` Parameter in Bazar Widget HTML Attributes",
+          "scope": [
+            "tools/bazar/handlers",
+            "tools/bazar/presentation/templates"
+          ],
+          "cve": "CVE-2026-52774"
+        },
+        {
+          "id": "CVE-2026-39948",
+          "repo": "https://github.com/Cacti/cacti.git",
+          "fix": "136ae6ef0715e77bca69c0eb60781f5e17df0795",
+          "cwe": [
+            89
+          ],
+          "license": "GPL-2.0",
+          "summary": "Cacti is an open source performance and fault management framework. In versions 1.2.30 and prior, the rfilter request parameter is retrieved via the raw accessor grv() (rather than gfrv() with FILTER_VALIDATE_IS_REGEX validation) and concatenated directly into RLIKE SQL clauses in lib/html_graph.php",
+          "scope": [
+            "."
+          ],
+          "cve": "CVE-2026-39948"
+        },
+        {
+          "id": "GHSA-gc38-mm4v-43v4",
+          "repo": "https://github.com/beikeshop/beikeshop.git",
+          "fix": "2fa9805411088069fcc3b0c15b2f1f33d6e09958",
+          "cwe": [
+            89
+          ],
+          "license": "NOASSERTION",
+          "summary": "A vulnerability was found in Chengdu Everbrite Network Technology BeikeShop up to 1.6.0.22. Impacted is an unknown function of the file beike/Admin/Routes/admin.php of the component Admin Design Builder Endpoint. Performing a manipulation of the argument settings.value results in sql injection. It i",
+          "scope": [
+            "beike/Services",
+            "beike/Repositories",
+            "beike/Admin/Http/Controllers"
+          ],
+          "cve": "CVE-2026-11480"
         }
       ]
     },
@@ -16946,6 +17133,133 @@
           "scope": [
             "src/PBXCoreREST/Lib/SoundFiles"
           ]
+        },
+        {
+          "id": "CVE-2026-150455",
+          "cve": "CVE-2026-150455",
+          "repo": "https://github.com/fusionpbx/fusionpbx.git",
+          "fix": "215a38f5cfbc5f42d80ea8181a201764d55191b7",
+          "cwe": [
+            79
+          ],
+          "license": "NOASSERTION",
+          "summary": "FusionPBX stored XSS via unsanitized contact name in the contacts vCard hidden input (core/contacts/contact_view.php)",
+          "scope": [
+            "core/contacts"
+          ]
+        },
+        {
+          "id": "CVE-2026-18526",
+          "cve": "CVE-2026-18526",
+          "repo": "https://github.com/humhub/humhub.git",
+          "fix": "0bef05290b8df2f5a4f6b695b7c9e0ad74308846",
+          "cwe": [
+            79
+          ],
+          "license": "AGPL-3.0",
+          "summary": "HumHub Community Edition 1.18.4: stored cross-site scripting in the oEmbed confirmation workflow",
+          "scope": [
+            "protected/humhub/models"
+          ]
+        },
+        {
+          "id": "GHSA-xvx8-jh27-qcjm",
+          "cve": "CVE-2026-150471",
+          "repo": "https://github.com/modified-shop/modified-shop.git",
+          "fix": "0337f941e3db3d035f8d947d8bea86de80a75de3",
+          "cwe": [
+            89
+          ],
+          "license": "GPL-2.0",
+          "summary": "modified eCommerce Shopsoftware: sql injection through the admin module configuration argument",
+          "scope": [
+            "admin"
+          ]
+        },
+        {
+          "id": "GHSA-2c9p-fq48-6545",
+          "cve": "CVE-2026-75007",
+          "repo": "https://github.com/roundcube/roundcubemail.git",
+          "fix": "0893e192adf803c7a5a89fafc80278257e1bcf65",
+          "cwe": [
+            77
+          ],
+          "license": "GPL-3.0",
+          "summary": "In Roundcube Webmail before 1.6.18 and 1.7.x before 1.7.3, the LDAP search filter was subject to injection via unescaped %u/%fu/%d substitution.",
+          "scope": [
+            "program/lib/Roundcube"
+          ]
+        },
+        {
+          "id": "GHSA-rfxf-9pcf-q3rq",
+          "cve": "CVE-2026-66415",
+          "repo": "https://github.com/Leantime/leantime.git",
+          "fix": "73c0fe2c2c711db94f06fa43b92829f3ee2de0e6",
+          "cwe": [
+            918
+          ],
+          "license": "AGPL-3.0",
+          "summary": "Leantime 3.6.2 contains a server-side request forgery and local file inclusion vulnerability",
+          "scope": [
+            "app/Domain/Blueprints"
+          ]
+        },
+        {
+          "id": "GHSA-6rc6-p838-686f",
+          "cve": "CVE-2026-40909",
+          "repo": "https://github.com/WWBN/AVideo.git",
+          "fix": "57f89ffbc27d37c9d9dd727212334846e78ac21a",
+          "cwe": [
+            22
+          ],
+          "license": "AGPL-3.0",
+          "summary": "WWBN AVideo has a Path Traversal in Locale Save Endpoint Enables Arbitrary PHP File Write to Any Web-Accessible Directory (RCE)",
+          "scope": [
+            "locale"
+          ]
+        },
+        {
+          "id": "GHSA-35f3-pg38-486f",
+          "repo": "https://github.com/YesWiki/yeswiki.git",
+          "fix": "35ad9c2bb6cd338198b37c1f745e24bc302a3560",
+          "cwe": [
+            79
+          ],
+          "license": "AGPL-3.0",
+          "summary": "YesWiki Vulnerable to Reflected XSS via Unescaped Archived-Revision `time` Parameter in `handlers/page/show.php`",
+          "scope": [
+            "handlers/page"
+          ],
+          "cve": "CVE-2026-52773"
+        },
+        {
+          "id": "CVE-2026-34058",
+          "repo": "https://github.com/coollabsio/coolify.git",
+          "fix": "ae31111813b0",
+          "cwe": [
+            78
+          ],
+          "license": "Apache-2.0",
+          "summary": "Coolify is an open-source and self-hostable tool for managing servers, applications, and databases. Prior to 4.0.0-beta.471, the Livewire component Server\\Resources exposes public methods (startUnmanaged, stopUnmanaged, restartUnmanaged) that accept a container ID parameter directly from the browser",
+          "scope": [
+            "app/Livewire/Server",
+            "app/Models"
+          ],
+          "cve": "CVE-2026-34058"
+        },
+        {
+          "id": "GHSA-cr4f-6g54-5c3c",
+          "repo": "https://github.com/MISP/MISP.git",
+          "fix": "aa094a335ba2855f8a42a1dc44398f43560fe247",
+          "cwe": [
+            89
+          ],
+          "license": "AGPL-3.0",
+          "summary": "A security issue was fixed in the correlations over-correlation endpoint where the order query parameter was accepted from user-controlled named request parameters. This allowed an authenticated user to override the server-defined ordering of over-correlating values. Depending on how the value was p",
+          "scope": [
+            "app/Controller"
+          ],
+          "cve": "CVE-2026-10863"
         }
       ]
     },
@@ -17377,6 +17691,105 @@
           "summary": "Horilla is an HR and CRM software. From 1.3.1 until 1.6.0, the media-serving view in base/views.py joins an attacker-controlled media path to MEDIA_ROOT with os.path.join without containment validation.",
           "scope": [
             "base"
+          ]
+        },
+        {
+          "id": "CVE-2026-150650",
+          "cve": "CVE-2026-150650",
+          "repo": "https://github.com/openimis/openimis-be-report_py.git",
+          "fix": "ce2634b23ea3f576a402d9772038c5d18311bd39",
+          "cwe": [
+            22
+          ],
+          "license": "AGPL-3.0",
+          "summary": "openIMIS reportbro preview: a request key holding an absolute path or .. reads any file the backend process can read (CVE-2026-150650)",
+          "scope": [
+            "report"
+          ]
+        },
+        {
+          "id": "GHSA-j62x-q9gf-62p4",
+          "cve": "CVE-2026-100863",
+          "repo": "https://github.com/heymrun/heym.git",
+          "fix": "d947a9e7bf2d703c25fc8b92d9db7e2901d2862f",
+          "cwe": [
+            918
+          ],
+          "license": "MIT with Commons Clause",
+          "summary": "Heym before 0.0.91: server-side request forgery (CVE-2026-100863)",
+          "scope": [
+            "backend/app/services"
+          ]
+        },
+        {
+          "id": "GHSA-62cr-6wp5-q43h",
+          "cve": "CVE-2026-27948",
+          "repo": "https://github.com/9001/copyparty.git",
+          "fix": "31b2801fd041f803f4a3d5c12c7d7cb5419048bc",
+          "cwe": [
+            79
+          ],
+          "license": "MIT",
+          "summary": "Copyparty vulnerable to reflected XSS via setck parameter",
+          "scope": [
+            "copyparty"
+          ]
+        },
+        {
+          "id": "CVE-2026-25956",
+          "cve": "CVE-2026-25956",
+          "repo": "https://github.com/frappe/frappe.git",
+          "fix": "22cac9dd240dc1fa00d4bab7e3887b70faf22bd1",
+          "cwe": [
+            79,
+            601
+          ],
+          "license": "MIT",
+          "summary": "Frappe: a crafted signup URL leads to an open redirect or reflected XSS",
+          "scope": [
+            "frappe/core/doctype/user"
+          ]
+        },
+        {
+          "id": "CVE-2025-68953",
+          "cve": "CVE-2025-68953",
+          "repo": "https://github.com/frappe/frappe.git",
+          "fix": "959efd6a498cfaeaf7d4e0ab6cca78c36192d34d",
+          "cwe": [
+            22
+          ],
+          "license": "MIT",
+          "summary": "Frappe: path traversal could retrieve arbitrary files from the server",
+          "scope": [
+            "frappe"
+          ]
+        },
+        {
+          "id": "CVE-2026-65822",
+          "cve": "CVE-2026-65822",
+          "repo": "https://github.com/frappe/erpnext.git",
+          "fix": "29dd6e6681d20bbacb69517d2d2c875aa929eb9e",
+          "cwe": [
+            89
+          ],
+          "license": "GPL-3.0",
+          "summary": "ERPNext: SQL injection through the doctype report filter in the Inactive Customers report (CVE-2026-65822)",
+          "scope": [
+            "erpnext/selling/report/inactive_customers"
+          ]
+        },
+        {
+          "id": "CVE-2026-72908",
+          "cve": "CVE-2026-72908",
+          "repo": "https://github.com/frappe/erpnext.git",
+          "fix": "f98975f51a62d611f536368671c3dbaf81d61eb9",
+          "cwe": [
+            89
+          ],
+          "license": "GPL-3.0",
+          "summary": "ERPNext: SQL injection through request args in get_tax_template (CVE-2026-72908)",
+          "scope": [
+            "erpnext/accounts/doctype/tax_rule"
           ]
         }
       ]
