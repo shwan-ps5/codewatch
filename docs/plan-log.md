@@ -3318,3 +3318,5 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
      content type) and Coolify CVE-2026-42200 (a remote shell through the project's SSH helper);
    - outside the list: GeoDirectory GHSA-7gmf (missing authorization), super-forms GHSA-f5f5 (CWE-434) and OpenClaw
      GHSA-57gh (CWE-552).
+   Batch 2026-12-15-new, which came while CI ran (70 read): gemini-bridge GHSA-c5px (an MCP tool's file paths read
+   without containment) to cve-pairs-python-nonhttp and 1 blind; django-files GHSA-5vfc rejected (stored webhook URL).

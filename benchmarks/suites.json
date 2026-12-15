@@ -5627,6 +5627,20 @@
           "scope": [
             "."
           ]
+        },
+        {
+          "id": "GHSA-c5px-58j2-7fqp",
+          "repo": "https://github.com/eLyiN/gemini-bridge.git",
+          "fix": "8f3b85afd02b692c4bc974b5176e12fb277ea801",
+          "cwe": [
+            22
+          ],
+          "license": "MIT",
+          "summary": "gemini-bridge vulnerable to arbitrary local file read via consult_gemini_with_files inline mode",
+          "scope": [
+            "src"
+          ],
+          "cve": "CVE-2026-54785"
         }
       ]
     },
@@ -17953,6 +17967,21 @@
           "scope": [
             "src/screaming_frog_mcp"
           ]
+        },
+        {
+          "id": "GHSA-4j28-22qp-rjcf",
+          "repo": "https://github.com/dubydu/sqlite-mcp.git",
+          "fix": "a5580cb992f4f6c308c9ffe6442b2e76709db548",
+          "cwe": [
+            89,
+            22
+          ],
+          "license": "NOASSERTION",
+          "summary": "sqlite-mcp has an Injection issue",
+          "scope": [
+            "src"
+          ],
+          "cve": "CVE-2026-7206"
         }
       ]
     }
