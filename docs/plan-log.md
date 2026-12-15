@@ -3309,3 +3309,23 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    Holocron GHSA-wwxm's repository crosses a ThreadPoolExecutor submit before the path join. Seahub GHSA-rrv4 was
    found the first night (python.web.xss on the mark_safe return). The PHP notes (MISP's h() inside a script block,
    Kimai's DQL identifier, AdminNeo's header stored into REQUEST_URI) wait for the PHP work.
+
+184. **Research batches 2026-12-12 new-4 to 2026-12-13 new-8 reviewed** (2026-12-14; 12 batches, 41 accepted by the
+   agents, 16 of them blind and added unread). 13 open cases accepted, 3 of them Python: Frappe LMS CVE-2026-54343
+   (the SCORM renderer's request path joined under public/ and opened), Frappe HRMS CVE-2026-54524 (report filters
+   %-formatted into SQL; the fix moves three reports to the query builder, 177 lines) and openedx CVE-2026-55421
+   (JSON body URLs fetched with requests.get, SSRF). PHP: Vvveb CVE-2026-54612 and -54613, Roundcube GHSA-pq94,
+   MantisBT GHSA-v84x (eval of the posted config value), AVideo GHSA-hgjh and GHSA-mm5f, YesWiki GHSA-vw42 and
+   GHSA-r5xw, Cacti CVE-2026-39948, and BeikeShop GHSA-gc38. BeikeShop's ids reach orderByRaw("FIELD(id, ...)") from the
+   admin design preview's request body, so its scope adds beike/Admin/Http/Controllers. Rejected at review, 12:
+   - stored data: changedetection.io GHSA-5j55, openedx CVE-2026-85271 (notification content) and flowintel
+     GHSA-pw4w (an API response's title);
+   - an existing escape corrected: RosarioSIS GHSA-4g9f (identifier already escaped; the allowlist limits which
+     table), AVideo GHSA-xr6f (plugin config and a remote server's response, already escaped) and Roundcube
+     GHSA-vc2v (preg_replace backreferences);
+   - no listed sink: Roundcube GHSA-m462 (CRLF into IMAP), Ghost GHSA-944x (an upload served with the client's
+     content type) and Coolify CVE-2026-42200 (a remote shell through the project's SSH helper);
+   - outside the list: GeoDirectory GHSA-7gmf (missing authorization), super-forms GHSA-f5f5 (CWE-434) and OpenClaw
+     GHSA-57gh (CWE-552).
+   Batch 2026-12-15-new, which came while CI ran (70 read): gemini-bridge GHSA-c5px (an MCP tool's file paths read
+   without containment) to cve-pairs-python-nonhttp and 1 blind; django-files GHSA-5vfc rejected (stored webhook URL).
