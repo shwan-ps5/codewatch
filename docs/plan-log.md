@@ -3329,3 +3329,8 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
      GHSA-57gh (CWE-552).
    Batch 2026-12-15-new, which came while CI ran (70 read): gemini-bridge GHSA-c5px (an MCP tool's file paths read
    without containment) to cve-pairs-python-nonhttp and 1 blind; django-files GHSA-5vfc rejected (stored webhook URL).
+
+185. **minimatch 11.0.9 to 11.0.10 in tools/** (2026-12-15). Dependabot alert #5 (low: a proto key bypassing the
+   shared matcher cache's weighting). The three overrides in tools/package.json move to 11.0.10, published
+   2026-11-30, two weeks old since yesterday evening; 11.0.11 and 11.0.12 are still too new. Same dependencies,
+   integrity checked against the registry; `npm audit` in tools/ is now clean.
