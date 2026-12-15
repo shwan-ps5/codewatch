@@ -1,0 +1,72 @@
+{
+  "batch": "gap-notes-2026-12-13-2",
+  "status": "read 2026-12-14 (PLAN.md step 183)",
+  "method": "The whole of ~/codewatch-research/gaps/misses.tsv at 07:30 on 2026-12-13: 3 rows, all task=check-quotes, taken in file order (two cve-pairs-python rows, then the cve-pairs-python-nonhttp row). For each I fetched the fix commit's diff (pygeoapi b96765c, holocron 0c6e835, dafoam_mcp_server 6ea6796) and the files at its parent that hold the source and the sink (pygeoapi/api/itemtypes.py + provider/ogr.py; src/holocron/webhook.py, mirror.py, __main__.py, utils.py and providers/github.py; dafoam_mcp_server.py), plus the providers at the parent to confirm that get_remote_url wraps repo.clone_url. All three notes were checked; nothing was skipped.",
+  "notes": [
+    {
+      "id": "GHSA-6x95-wq6m-qwpf",
+      "suite": "cve-pairs-python",
+      "task": "check-quotes",
+      "cwe": [
+        89,
+        943
+      ],
+      "checks": "gap-notes-2026-12-13-1.json",
+      "source": "wrong: pygeoapi/api/itemtypes.py:428 for k, v in request.params.items() - a query parameter becomes an attribute-filter pair at :436 properties.append((k, v)) only when its name is one of the provider's fields, or for all of them when p.include_extra_query_parameters is set (:431); the item id path parameter takes the same shape in get_collection_item (:862) and reaches p.get(identifier) at :934-938",
+      "sink": "wrong: pygeoapi/provider/ogr.py:325 map(lambda x: f'{x[0]} = \\'{x[1]}\\'', properties) builds attribute_filter, handed to layer.SetAttributeFilter at :330; the identifier form is :413 layer.SetAttributeFilter(f\"{self.id_field} = '{identifier}'\")",
+      "between": "ok",
+      "fix": "ok",
+      "category": "ok",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-wwxm-35r5-c6vw",
+      "suite": "cve-pairs-python",
+      "task": "check-quotes",
+      "cwe": [
+        22
+      ],
+      "checks": "gap-notes-2026-12-13-1.json",
+      "source": "ok",
+      "sink": "ok",
+      "between": "ok",
+      "fix": "ok",
+      "category": "ok",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-pr97-j7x2-gwp5",
+      "suite": "cve-pairs-python-nonhttp",
+      "task": "check-quotes",
+      "cwe": [
+        77
+      ],
+      "checks": "gap-notes-2026-12-13-1.json",
+      "source": "wrong: dafoam_mcp_server.py:302 flow_field: str = \"p\" (and the log_file argument at :418) - arguments of @mcp.tool() functions, i.e. MCP tool input, not an HTTP request",
+      "sink": "wrong: dafoam_mcp_server.py:330-334 bash_command = ( f\"cd {airfoil_path} && \" ... f\"-zoom_in_scale={zoom_in_scale} -flow_field={flow_field} -time_step={time_step}\" ), run at :341 subprocess.run([\"bash\", \"-c\", bash_command], ...); the log_file form is :451-458 f\"... -log_file={log_file} ...\", run by the same bash -c call at :465",
+      "between": "ok",
+      "fix": "ok",
+      "category": "ok",
+      "probe": "ok",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_d91b0f53dffeFt4IKbQKZwo7fk",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 2,
+    "turns": 30,
+    "tool_calls": 43,
+    "tool_errors": 2,
+    "chars_read": 69831,
+    "tokens": {
+      "input": 120121,
+      "cache_read": 1263342,
+      "output": 18947,
+      "reasoning": 0
+    },
+    "usd": 0.033
+  }
+}
