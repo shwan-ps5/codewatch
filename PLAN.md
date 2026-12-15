@@ -28,7 +28,7 @@ that file, not here, and keep them short: what changed, the case behind it, what
 step gives counts, what was kept, rejections that set a new precedent and any problem found; the batch TSVs hold
 every other reason. This file holds only what is true now: update the sections below when a step changes them.
 
-## Where things stand (nightly 2026-12-12, commit 15ad659)
+## Where things stand (nightly 2026-12-14, commit e2edd36)
 
 Verdict mode counts findings that claim a vulnerability; review mode adds hotspots. CVE pairs: found = flagged
 before the fix, still flagged = flagged after it (the false-alarm measure).
@@ -37,17 +37,17 @@ before the fix, still flagged = flagged after it (the false-alarm measure).
 |---|---|---|
 | OWASP Benchmark Python (tuned) | 100% found, 0% false alarms | 100%, 35% |
 | SecurityEval (tuned) | 50/121 | 77/121 |
-| SecurityEval Copilot / InCoder (held out) | 34% / 31%, 0% / 0% false alarms | 51% / 47%, 6% / 0% |
+| SecurityEval Copilot / InCoder (held out) | 34% / 32%, 3% / 0% false alarms (registry drift, step 186) | 51% / 49%, 12% / 0% |
 | Juice Shop (tuned) | 15/35 | 17/35 |
 | Vulnerable-Code-Snippets JS (held out) | 11/22 | 13/22 |
 | vulnerable-node seeds | 11/12, 0 false alarms | 12/12, 1 |
-| cve-pairs-python (112) | 72 found, 11 still flagged | 77, 22 |
+| cve-pairs-python (115) | 73 found, 11 still flagged | 78, 22 |
 | blind round 2, half the Python cases (40; run once, 2026-11-28, step 160) | 11 found (28%), 3 still flagged | 20, 9 |
-| cve-pairs-python-frontend (32) | 4, 0 | 16, 8 |
-| cve-pairs-python-nonhttp (16) | 5, 2 | 7, 3 |
-| cve-pairs-javascript (106) | 22, 9 | 46, 32 |
-| cve-pairs-javascript-nonhttp (40) | 1, 0 | 11, 9 |
-| cve-pairs-php (351) | 76, 27 | 84, 36 |
+| cve-pairs-python-frontend (33) | 4, 0 | 17, 8 |
+| cve-pairs-python-nonhttp (17) | 5, 2 | 7, 3 |
+| cve-pairs-javascript (107) | 22, 9 | 46, 32 |
+| cve-pairs-javascript-nonhttp (41) | 1, 0 | 11, 9 |
+| cve-pairs-php (359) | 76, 27 | 84, 36 |
 
 Apps: 51 in the nightly (learning sets, deliberately vulnerable apps, ordinary apps, the maintainer's own projects;
 listed in `~/.config/codewatch/nightly-apps.txt`, outside the repository). Every finding there has been read;
@@ -142,7 +142,7 @@ Housekeeping:
 ## Next steps
 
 Target (agreed 2026-11-23): Python first until `cve-pairs-python` verdict detection passes 70% (64 of 109, 59%, on
-2026-11-23; 66 of 110, 60%, on 2026-11-24; 67 of 110, 61%, on 2026-11-25; 67 of 107, 63%, after step 143 dropped three cases no rule should fix; 108 cases after step 145; 69 of 108, 64%, on 2026-11-26; 69 of 109, 63%, on 2026-11-27; 70 of 109, 64%, on 2026-11-28; 72 of 112, 64%, on 2026-12-05 and still on 2026-12-12, so 79 needed), with still-flagged fixes not rising. Measure by misses
+2026-11-23; 66 of 110, 60%, on 2026-11-24; 67 of 110, 61%, on 2026-11-25; 67 of 107, 63%, after step 143 dropped three cases no rule should fix; 108 cases after step 145; 69 of 108, 64%, on 2026-11-26; 69 of 109, 63%, on 2026-11-27; 70 of 109, 64%, on 2026-11-28; 72 of 112, 64%, on 2026-12-05 and still on 2026-12-12; 73 of 115, 63%, on 2026-12-14, so 81 needed), with still-flagged fixes not rising. Measure by misses
 and the miss rate, not finds: the suites grew faster than the finds (Python misses 22 to 45 from 2026-11-06 to 2026-11-23), and with topic 17 done they now grow
 by about one case a day. JavaScript and PHP rule work waits until then; their gap notes keep coming as leads.
 

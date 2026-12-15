@@ -3334,3 +3334,11 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    shared matcher cache's weighting). The three overrides in tools/package.json move to 11.0.10, published
    2026-11-30, two weeks old since yesterday evening; 11.0.11 and 11.0.12 are still too new. Same dependencies,
    integrity checked against the registry; `npm audit` in tools/ is now clean.
+
+186. **README, PLAN.md and rule-trust.md refreshed from the 2026-12-14 nightly** (2026-12-15). Python 73 of 115
+   (63%): Seahub GHSA-rrv4 found on its first night; 81 is now the 70% target. The held-out SecurityEval numbers
+   moved on 2026-12-13 (Copilot one verdict false alarm, 0% to 3%; InCoder 27 to 28 found) with no change to
+   codewatch between 15ad659 and 3ce85a7: Semgrep's registry rules insufficient-dsa-key-size and
+   insufficient-rsa-key-size (`p/default`, fetched at run time) began firing on the CWE-326 files. That is the drift
+   step 97's caveat describes; held-out suites aren't tuned on, so it is recorded and the README says so.
+   GHSA-9f2v's still-flagged fix flapped on and off over three nights with no rule change (Semgrep under load).
