@@ -1,0 +1,223 @@
+{
+  "batch": "gap-notes-2026-12-13-1",
+  "status": "read 2026-12-14 (PLAN.md step 183)",
+  "method": "The whole of ~/codewatch-research/gaps/misses.tsv at 06:40 on 2026-12-13: 14 rows, all task=missed, taken in file order (Python rows 1-3, JavaScript rows 4-5, PHP rows 6-13, the cve-pairs-python-frontend row 14 last). For each row I fetched the fix commit from GitHub's API and the files at its parent that hold the source and the sink (pygeoapi/api/itemtypes.py + provider/ogr.py, holocron webhook.py + __main__.py + mirror.py, the MCP server files, picpeak routes + chunkedUploadService.js, MISP ObjectsController.php + get_row.ctp + eventFilteringQueryBuilder.ctp, kimai SearchTerm.php + SearchHelper.php, e107 news.php + download/request.php, adminneo bootstrap.inc.php + functions.inc.php, groupoffice MessageController.php, NotrinosERP po_search_completed.php + po_db.inc, flaskBlog user.html), and quoted the code at the parent. Nothing was skipped and no survey or cluster row was in the file. All 14 are missed-case notes; no still-flagged, recheck, check-quotes, survey or cluster work was requested today.",
+  "notes": [
+    {
+      "id": "GHSA-6x95-wq6m-qwpf",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        89,
+        943
+      ],
+      "category": "sink",
+      "source": "pygeoapi/api/itemtypes.py:436 properties.append((k, v)) - every query parameter except the reserved names (request.params.items() at :427) becomes an attribute-filter pair; the item id path parameter is the same shape at :862 (get_collection_item)",
+      "sink": "pygeoapi/provider/ogr.py:325 map(lambda x: f'{x[0]} = \\'{x[1]}\\'', properties) builds attribute_filter, handed to layer.SetAttributeFilter at :330; the identifier form is :412 layer.SetAttributeFilter(f\"{self.id_field} = '{identifier}'\")",
+      "between": "the pairs are passed from itemtypes.py:557 p.query(... properties=properties) to the provider; OGR evaluates the string as a SQL-like attribute expression, so a value holding a quote injects a condition - the sink is a GDAL C call, not cursor.execute",
+      "fix": "adds sanitize_attribute_value() (NULL/bool/number handling, single quotes doubled) and uses it for both the property pairs and the identifier",
+      "probe": "from flask import Flask, request\n\napp = Flask(__name__)\n\n@app.route('/collections/items')\ndef items():\n    props = []\n    for k, v in request.args.items():\n        if k not in ('limit', 'offset'):\n            props.append((k, v))\n    expression = ' and '.join(f\"{k} = '{v}'\" for k, v in props)\n    layer.SetAttributeFilter(expression)  # GDAL parses this as a SQL filter\n    return {'type': 'FeatureCollection', 'features': []}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-wwxm-35r5-c6vw",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        22
+      ],
+      "category": "functions",
+      "source": "src/holocron/webhook.py:55-57 name = repo.get(\"name\"); clone_url = repo.get(\"clone_url\") from payload = json.loads(body) at :132, the body of a GitHub push webhook POST (repository object)",
+      "sink": "src/holocron/mirror.py:41 os.path.join(storage_path, f\"{repo.name}.git\") (path traversal) and :83 subprocess.run([\"git\", \"clone\", \"--mirror\", \"--quiet\", source_url, repo_dir]) where source_url comes from source_provider.get_remote_url(repo) and wraps clone_url (git ext:: transport)",
+      "between": "build_repo_from_payload() returns a Repository (webhook.py:74-77); on_push(repo) at :144 hands it to the ThreadPoolExecutor in __main__.py:101, which runs sync_one_repo() in mirror.py; the fix validates both fields at the single sync_one_repo chokepoint (mirror.py:40)",
+      "fix": "adds is_safe_repo_name (slug-only, rejects . and ..) and is_safe_clone_url (http/https only) in utils.py and refuses the sync before the path join or git call",
+      "probe": "import json, os, subprocess\nfrom http.server import BaseHTTPRequestHandler\n\nclass Handler(BaseHTTPRequestHandler):\n    def do_POST(self):\n        body = self.rfile.read(int(self.headers['Content-Length']))\n        repo = json.loads(body)['repository']\n        name, clone_url = repo['name'], repo['clone_url']\n        repo_dir = os.path.join('/srv/mirror', name + '.git')\n        subprocess.run(['git', 'clone', '--mirror', clone_url, repo_dir], check=True)\n        self.send_response(202)\n        self.end_headers()\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-pr97-j7x2-gwp5",
+      "suite": "cve-pairs-python-nonhttp",
+      "cwe": [
+        77
+      ],
+      "category": "source",
+      "source": "dafoam_mcp_server.py:303 flow_field: str = \"p\" (and the log_file argument at :418) - arguments of @mcp.tool() functions, i.e. MCP tool input, not an HTTP request",
+      "sink": "dafoam_mcp_server.py:334-338 bash_command = f\"... -flow_field={flow_field} ...\" then :341 subprocess.run([\"bash\", \"-c\", bash_command], ...); the log_file form is :452-462 f\"... -log_file={log_file} ...\" into the same bash -c call",
+      "between": "the tool argument is interpolated straight into a shell command string; no allowlist or quoting on the way, and the fix adds the first check in front of the subprocess call",
+      "fix": "allowlists flow_field to {U, T, p, nut} and rejects log_file characters outside [A-Za-z0-9._-]",
+      "probe": "import subprocess\nfrom mcp.server.fastmcp import FastMCP\n\nmcp = FastMCP('plots')\n\n@mcp.tool()\ndef view_flow_field(airfoil_path: str, flow_field: str = 'p') -> str:\n    cmd = f\"cd {airfoil_path} && pvpython script_plot_flow_field.py -flow_field={flow_field}\"\n    subprocess.run(['bash', '-c', cmd], check=True)\n    return 'ok'\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-84453",
+      "suite": "cve-pairs-javascript",
+      "cwe": [
+        22
+      ],
+      "category": "functions",
+      "source": "backend/src/routes/adminPhotos.js:1244 const { filename, fileSize, mimeType, totalChunks } = req.body; in the POST /:eventId/chunked-upload/init handler (Express JSON body), passed to initializeUpload at :1263",
+      "sink": "backend/src/services/chunkedUploadService.js:149 const mergedFilePath = path.join(tempDir, uploadMeta.filename); then :150 fs.createWriteStream(mergedFilePath) writes the merged upload, so '../..' in the name escapes tempDir and overwrites files",
+      "between": "initializeUpload stores filename unchanged in the activeUploads metadata (:46, :62); completeUpload reads it back (:149) in the same service, so the request value crosses the route file and a stored map before the filesystem call",
+      "fix": "path.basename(String(filename || '')) in initializeUpload, rejecting empty/. /.. names, so the metadata and the later join only ever hold a leaf name",
+      "probe": "const express = require('express');\nconst path = require('path');\nconst fs = require('fs');\nconst router = express.Router();\nconst active = new Map();\n\nrouter.post('/:eventId/chunked-upload/init', (req, res) => {\n  const { filename } = req.body;\n  const uploadId = String(Date.now());\n  active.set(uploadId, { filename, dir: path.join('/srv/tmp', uploadId) });\n  res.json({ uploadId });\n});\n\nrouter.post('/:eventId/chunked-upload/:uploadId/complete', (req, res) => {\n  const meta = active.get(req.params.uploadId);\n  const merged = path.join('/srv/tmp', meta.filename);\n  fs.createWriteStream(merged).end('data');\n  res.json({ ok: true });\n});\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-148510",
+      "suite": "cve-pairs-javascript-nonhttp",
+      "cwe": [
+        918
+      ],
+      "category": "source",
+      "source": "mcp/index.js:8946 fetchImageDimensionsForUrl(args && args.url) - the url argument of the getImageDimensions MCP tool; the video check reads URLs out of the other tool arguments at :2408 (args[f]) and :2413 (mp4/webm links found in them)",
+      "sink": "mcp/index.js:221 fetch(url, { redirect: 'follow', ... }) in fetchImageDimensionsForUrl and :2419 fetch(j.url, ...) in vidSourceDead, both following redirects to any host",
+      "between": "the tool dispatcher at :8939-8946 passes the argument straight to the fetch helper; no host or address check before the request, and the argument is not an HTTP request value",
+      "fix": "adds netFetchPublic/netPublicUrl: http(s) only, rejects localhost/.local/.internal and private, loopback, link-local and multicast addresses on every DNS answer and on every redirect hop",
+      "probe": "const { McpServer } = require('@modelcontextprotocol/sdk/server/mcp.js');\n\nconst server = new McpServer({ name: 'media', version: '1.0.0' });\n\nserver.tool('getImageDimensions', { url: { type: 'string' } }, async (args) => {\n  const response = await fetch(args.url, { redirect: 'follow' });\n  return { content: [{ type: 'text', text: String(response.status) }] };\n});\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-h964-wvm7-mj55",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        79
+      ],
+      "category": "template",
+      "source": "app/Controller/ObjectsController.php:676 public function get_row($template_id, $object_relation, $k) - $k is the third CakePHP route argument of /objects/get_row/:template_id/:object_relation/:k",
+      "sink": "app/View/Objects/get_row.ctp:12 enableDisableObjectRows([<?php echo h($k); ?>]); inside a <script> block - h() escapes HTML entities but leaves brackets and parentheses, so `1]);alert(1);([1` breaks out of the array literal",
+      "between": "the controller sets the raw route value with $this->set('k', $k) (ObjectsController.php:701 in the parent), and the view echoes it in JavaScript context; no numeric check on the way",
+      "fix": "ctyped_digit checks on the template id and row index, (int)$k in the view, and a 400/404 before rendering",
+      "probe": "public function get_row($template_id, $object_relation, $k)\n{\n    $this->set('k', $k);\n}\n\n// app/View/Objects/get_row.ctp\n<script>\n  enableDisableObjectRows([<?php echo h($k); ?>]);\n</script>\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-4c22-cgf2-p3cg",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        79
+      ],
+      "category": "template",
+      "source": "app/View/Elements/Events/View/eventFilteringQueryBuilder.ctp:24 $rules['searchFor'] = isset($filters['searchFor']) ? h($filters['searchFor']) : '' - $filters is the events/view query string, and the query parameter names become array keys (also :70 for taggedAttributes/galaxyAttachedAttributes)",
+      "sink": "eventFilteringQueryBuilder.ctp:90 $jsonRules = JsonTool::encode($jsonRules); printed as `rules: ...` inside a <script> block at :103, and :342/:360 JsonTool::encode(array_map('h', $attributeTags)) printed into QueryBuilder options - a key holding </script> or markup ends the block or lands raw in the DOM",
+      "between": "h() escapes the values but keeps array keys, and JsonTool::encode is plain JSON without script-context escaping, so a request key survives to the page; the tag and cluster option lists print the same keys as HTML",
+      "fix": "flattens every filter to a scalar or a list of scalars (the $scalarList helper) and encodes every JSON in the element with JsonTool::encodeForScript()",
+      "probe": "<?php\n$rules['searchFor'] = isset($filters['searchFor']) ? h($filters['searchFor']) : '';\n$rules['taggedAttributes'] = is_array($filters['taggedAttributes'])\n    ? array_map('h', $filters['taggedAttributes'])\n    : h($filters['taggedAttributes']);\n$jsonRules = JsonTool::encode($rules);\n?>\n<script>\nvar rules = <?= $jsonRules ?>;\n</script>\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-9cxw-hp3c-637x",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        89
+      ],
+      "category": "sink",
+      "source": "src/Utils/SearchTerm.php:24 $terms = explode(' ', $searchTerm) - the search string from the request (the list view's search term), split into field:term parts",
+      "sink": "src/Repository/Search/SearchHelper.php:64 $subqueryName = 'metaNotExists' . $metaName; the attacker-chosen meta field name is concatenated into the DQL identifier, then sprintf'ed into the NOT EXISTS subquery at :74 and :83",
+      "between": "SearchTerm parses each part's field, SearchHelper takes $metaName = $part->getField() and splices it into the query as an alias/table name; parameters are bound for the term but not for the identifier, so a tab/comment payload changes the DQL",
+      "fix": "numbers the subquery with a counter ($subqueryName = 'metaNotExists' . $k++) instead of using the request-supplied field name, and splits the term on any whitespace",
+      "probe": "public function addSearchTerm(QueryBuilder $qb, string $searchTerm): void\n{\n    foreach (explode(' ', $searchTerm) as $part) {\n        [$field, $term] = array_pad(explode(':', $part, 2), 2, null);\n        if ($field === null) {\n            continue;\n        }\n        $subquery = 'metaNotExists' . $field;\n        $qb->andWhere(sprintf(\n            'NOT EXISTS(SELECT %s FROM Meta %s WHERE %s.name = :name)',\n            $subquery, $subquery, $subquery\n        ));\n    }\n}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-97382",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        20,
+        89
+      ],
+      "category": "source",
+      "source": "e107_plugins/news/news.php:326 $this->subAction = e107::getParser()->filter($sub_action) - the URL route segments set $sub_action at :303/:310 and the object property is read later; filter() only HTML-entity-encodes, so it leaves SQL syntax alone",
+      "sink": "e107_plugins/news/news.php:1518 WHERE n.news_id=\".$this->subAction.\" - an unquoted numeric SQL context, so a value such as `0 UNION SELECT ...` injects; the sibling branch at :1530 uses the already-computed $sub_action",
+      "between": "the route value is stored on the plugin object ($this->subAction) and concatenated into the query in renderDefaultTemplate(); no cast on the way, although intval($this->subAction) is computed into $sub_action one line earlier",
+      "fix": "uses the intval'ed $sub_action in the WHERE clause instead of the raw $this->subAction property",
+      "probe": "class News\n{\n    private $subAction;\n\n    public function run(array $route)\n    {\n        $this->subAction = $route[1];\n        $query = \"SELECT * FROM news WHERE news_id=\" . $this->subAction;\n        $result = db_query($query);\n    }\n}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-r2r4-v3vq-qv2g",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        20,
+        441,
+        601
+      ],
+      "category": "source",
+      "source": "admin/include/bootstrap.inc.php:51 $_SERVER[\"REQUEST_URI\"] = $_SERVER[\"HTTP_X_FORWARDED_PREFIX\"] . $_SERVER[\"REQUEST_URI\"] - a client-supplied X-Forwarded-Prefix header is prepended on every request",
+      "sink": "admin/edit.inc.php:18 $location = $_SERVER['REQUEST_URI'] then query_redirect() -> redirect() -> admin/include/functions.inc.php:563 header(\"Location: $location\"); the poisoned URI also reaches the session cookie path and self-links",
+      "between": "bootstrap.inc.php:51 stores the header into the REQUEST_URI superglobal; the value crosses files (edit.inc.php reads the superglobal, functions.inc.php sends the header) and is never checked, so `//evil.example` becomes a protocol-relative Location",
+      "fix": "accepts the prefix only when it matches ^/[^/] (a single leading slash, no scheme or host)",
+      "probe": "if ($_SERVER['HTTP_X_FORWARDED_PREFIX']) {\n    $_SERVER['REQUEST_URI'] = $_SERVER['HTTP_X_FORWARDED_PREFIX'] . $_SERVER['REQUEST_URI'];\n}\n\nfunction redirect(?string $location): void\n{\n    header(\"Location: $location\");\n    exit;\n}\n\n$location = $_SERVER['REQUEST_URI'];\nredirect($location);\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-7ggf-3m83-6c6q",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        73
+      ],
+      "category": "sink",
+      "source": "www/modules/email/controller/MessageController.php:509 protected function actionSaveToFile(array $params) - $params['save_to_path'] is the request parameter of the email/message/saveToFile action",
+      "sink": "MessageController.php:516 new \\GO\\Base\\Fs\\File(GO::config()->file_storage_path.$params['save_to_path']) then :518 $file->putContents($message->toStream()) - a path concatenated from request input writes anywhere under the storage root and with ../ outside it",
+      "between": "the action method receives the request params from the module dispatcher; the value is joined to file_storage_path with no basename or containment check, and GO\\Base\\Fs\\File::putContents is the write",
+      "fix": "removes the unused action (and its JS caller), so the request param never reaches the file class",
+      "probe": "protected function actionSaveToFile(array $params)\n{\n    $file = new \\GO\\Base\\Fs\\File(\n        \\GO::config()->file_storage_path . $params['save_to_path']\n    );\n    $file->putContents($this->message->toStream());\n    return ['success' => $file->exists()];\n}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-cxj7-7r7w-cp98",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        89
+      ],
+      "category": "functions",
+      "source": "purchasing/inquiry/po_search_completed.php:110-112 get_sql_for_po_search_completed(get_post('OrdersAfterDate'), ..., get_post('supplier_id'), ...) - the supplier_id form field (POST)",
+      "sink": "purchasing/includes/db/po_db.inc:723 $sql .= \"AND supplier.supplier_id=\".$supplier_id.\" \" - concatenated into an unquoted numeric WHERE, so a value with SQL syntax injects",
+      "between": "the request value is read in the inquiry page and passed as the $supplier_id argument to the helper in another file (po_db.inc), which concatenates it; the fix is in the helper, the source is in the caller",
+      "fix": "wraps the value in db_escape() in the helper (and drops the duplicate unescaped branch)",
+      "probe": "function get_sql_for_po_search_completed($from, $to, $supplier_id)\n{\n    $sql = \"SELECT porder.* FROM purch_orders porder, suppliers supplier\n            WHERE porder.supplier_id = supplier.supplier_id \";\n    if ($supplier_id != 'All')\n        $sql .= \"AND supplier.supplier_id=\" . $supplier_id . \" \";\n    return $sql;\n}\n\n$sql = get_sql_for_po_search_completed(\n    get_post('OrdersAfterDate'), get_post('OrdersToDate'), get_post('supplier_id'));\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-63327",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        601
+      ],
+      "category": "sink",
+      "source": "e107_plugins/download/request.php:22 e_QUERY (e107's raw query string constant), also used at :30 strpos(e_QUERY, \"http://\") === 0",
+      "sink": "e107_plugins/download/request.php:32 header(\"location: \" . e_QUERY) - the raw query string becomes the Location header, so request.php?https://evil.example redirects off-site",
+      "between": "the handler checks only that e_QUERY starts with http://, https:// or ftp:// and then sends it as the redirect; the redirect is a plain PHP header() call, not a framework redirect() helper",
+      "fix": "removes the protocol-prefix redirect branch; external downloads still go through the admin-configured download_url by numeric id",
+      "probe": "if (!is_numeric(e_QUERY) && empty($_GET['id'])) {\n    if (strpos(e_QUERY, 'http://') === 0 || strpos(e_QUERY, 'https://') === 0) {\n        header(\"location: \" . e_QUERY);\n        exit();\n    }\n}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2024-22414",
+      "suite": "cve-pairs-python-frontend",
+      "cwe": [
+        79
+      ],
+      "category": "template",
+      "source": "templates/user.html:54 {{comment[2]}} - the comment body, submitted from the comment form and stored in the database; the same page also renders post[3]|safe at :47",
+      "sink": "templates/user.html:54 <div class=\"content\" tag=\"content\">{{comment[2]|safe}}</div> - the Jinja |safe filter disables autoescaping, so the stored comment is written into the page as markup",
+      "between": "the comment is saved by the comment route in one request and read back for the user page in another (stored/secondary flow); the template is the only place the value is decoded and output",
+      "fix": "drops |safe so Jinja escapes the comment",
+      "probe": "{% for comment in comments %}\n<div class=\"post\">\n  <div class=\"content\">{{ comment[2]|safe }}</div>\n  <p class=\"date\">{{ comment[4] }}</p>\n</div>\n{% endfor %}\n",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_d91e7e50cffe7xY1Hkaj4lYAyU",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 4,
+    "turns": 46,
+    "tool_calls": 62,
+    "tool_errors": 0,
+    "chars_read": 245401,
+    "tokens": {
+      "input": 96346,
+      "cache_read": 4014592,
+      "output": 31583,
+      "reasoning": 0
+    },
+    "usd": 0.045
+  }
+}

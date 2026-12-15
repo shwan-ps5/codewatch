@@ -3300,3 +3300,12 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    lockfile change is Dependabot PR #38's, made here because the PR's branch was ten days stale and its rebase
    request went unanswered. Same dependencies, integrity checked against the registry. minimatch 11.0.10 (alert #5,
    low) follows once it is two weeks old, 2026-12-14.
+
+183. **Gap notes 2026-12-13-1 and -2 read** (2026-12-14; 14 first notes on the cases added in step 180 and their
+   quotes checked for three of them). They agree with the diffs; the quote check only moved line numbers by one or
+   two. Python leads for the next rule sessions: DAFoam GHSA-pr97 runs its f-string through
+   `subprocess.run(["bash", "-c", cmd])`, an argv list whose shell element command-injection's sinks don't take;
+   pygeoapi GHSA-6x95's sink is GDAL's `layer.SetAttributeFilter(f"... = '{value}'")`, an OGR SQL expression; and
+   Holocron GHSA-wwxm's repository crosses a ThreadPoolExecutor submit before the path join. Seahub GHSA-rrv4 was
+   found the first night (python.web.xss on the mark_safe return). The PHP notes (MISP's h() inside a script block,
+   Kimai's DQL identifier, AdminNeo's header stored into REQUEST_URI) wait for the PHP work.
