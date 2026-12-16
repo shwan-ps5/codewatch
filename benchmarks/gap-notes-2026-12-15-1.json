@@ -1,0 +1,191 @@
+{
+  "batch": "gap-notes-2026-12-15-1",
+  "status": "read 2026-12-16 (PLAN.md step 188)",
+  "method": "The whole of ~/codewatch-research/gaps/misses.tsv at 06:35 on 2026-12-15: 13 rows, 12 task=missed taken in file order (three Python rows first, then the nine PHP rows), plus a task=cluster row at the end. The cluster row is a whole run's work and can only be taken as a run's first row, so it was left for another run. For each of the 12 I fetched the fix commit's diff and the files at its parent that hold the source and the sink: frappe/lms lms/page_renderers.py + lms/hooks.py, and frappe/frappe's website/page_renderers/base_renderer.py to confirm where self.path is set; openedx views/videos.py + video_storage_handlers.py + serializers/videos.py; gemini-bridge src/mcp_server.py; Vvveb admin/controller/editor/editor.php + global-trait.php, and revisions.php; roundcube addcontact.php + rcube_addressbook.php + program/include/rcmail.php; mantisbt adm_config_set.php + core/classes/Tokenizer.class.php + ConfigParser.class.php + gpc_api.php; AVideo objects/user.php + plugin/Meet/iframe.php + validateMeet.php; yeswiki tools/bazar/services/HttpSignatureService.php, and tools/bazar/handlers/__WidgetHandler.php + presentation/templates/widget.tpl.html; cacti aggregate_graphs.php + lib/html_tree.php + lib/html_utility.php + lib/html_filter.php; beikeshop DesignController.php + DesignService.php + ProductRepo.php + BrandRepo.php. Nothing was skipped and no blind suite was read.",
+  "notes": [
+    {
+      "id": "CVE-2026-54343",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        22
+      ],
+      "category": "framework",
+      "source": "lms/page_renderers.py:20 self.path - the request URL path, set by Frappe's website dispatcher, not by the app: frappe/website/page_renderers/base_renderer.py:10-11 path = frappe.local.request.path; self.path = path.strip('/ '), with the renderer chosen by lms/hooks.py:261-263 page_renderer = ['lms.page_renderers.SCORMRenderer']",
+      "sink": "lms/page_renderers.py:28 f = open(path, 'rb') (and :37 open(index_path...), :53 open(correct_file_path...)) - any file on the server whose path the URL names is served in the response",
+      "between": "render() joins frappe.local.site_path, 'public' and self.path.lstrip('/') at :20; can_render() (:17) only tests 'scorm/' in self.path, so ../ segments pass; the fallback branch (:42-49) walks a folder built from the first three path segments. No containment check exists before any open, and the request is read by the framework, so nothing in the class shows where the value came from.",
+      "fix": "adds _is_safe_path() (os.path.realpath of public/scorm and of the candidate, startswith check) and raises frappe.PermissionError before serving any of the three paths, including the walked chapter folder",
+      "probe": "import os\nimport frappe\n\nclass AssetRenderer:\n    def can_render(self):\n        return \"assets/\" in self.path\n\n    def render(self):\n        path = os.path.join(frappe.local.site_path, \"public\", self.path.lstrip(\"/\"))\n        if os.path.isfile(path):\n            with open(path, \"rb\") as f:\n                return f.read()\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-55421",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        918
+      ],
+      "category": "functions",
+      "source": "cms/djangoapps/contentstore/rest_api/v1/views/videos.py:219 files = request.data['files'] - the JSON body of PUT /api/contentstore/v1/videos/{course_id}/download in a DRF APIView",
+      "sink": "cms/djangoapps/contentstore/video_storage_handlers.py:256 response = requests.get(url, allow_redirects=True) with url = file['url'] (:254); the response body is written into the zip the endpoint returns",
+      "between": "the request list is passed to create_video_zip(course_id, files) at views/videos.py:220, a function in another module; the loop at :253 unpacks each dict's 'url' and fetches it with no host or scheme test. The value therefore leaves the view file, crosses a module boundary and a list-of-dicts iteration before the sink.",
+      "fix": "get_course_video_download_urls() builds the set of the course's VAL encoded_videos URLs and create_video_zip raises ValidationError for any requested URL outside it, before the loop makes a request",
+      "probe": "import requests\nfrom rest_framework.views import APIView\nfrom rest_framework.response import Response\n\ndef fetch_into_zip(course_id, files):\n    out = []\n    for f in files:\n        r = requests.get(f[\"url\"], allow_redirects=True)\n        out.append(r.content)\n    return out\n\nclass DownloadView(APIView):\n    def put(self, request, course_id):\n        files = request.data[\"files\"]\n        return Response(fetch_into_zip(course_id, files))\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-c5px-58j2-7fqp",
+      "suite": "cve-pairs-python-nonhttp",
+      "cwe": [
+        22
+      ],
+      "category": "source",
+      "source": "src/mcp_server.py:434 files: list[str] | None = None - the files argument of the @mcp.tool() consult_gemini_with_files (:430-438), i.e. MCP tool input, not an HTTP request; the 'list[str] | None' annotation is a form the MCP source regex in catalog/codewatch/rules/python-web.yml:177-179 does not take (it lists list[str], List[str], Optional[List[str]] and str | None, but not list[str] | None)",
+      "sink": "src/mcp_server.py:156 with abs_path_obj.open(encoding='utf-8', errors='ignore') as handle in _read_file_for_inline - any path handed to it is read and its first and last blocks are sent to the Gemini CLI",
+      "between": "files reaches execute_gemini_with_files (:455) then _prepare_inline_payload (:364); there abs_path, rel_path = _resolve_path(directory, original_path) (:194) and abs_path alone goes to _read_file_for_inline (:208). The pre-fix _resolve_path only sets rel_path to None when os.path.relpath starts with '..' (:141-142), a lexical check on the display name, while the open still uses abs_path, so absolute paths, .. and symlinks outside directory are all read; the value also crosses a two-element tuple return.",
+      "fix": "resolves the root and the candidate (Path.resolve) and confines with relative_to; _prepare_inline_payload skips and warns on an entry whose rel_path is None",
+      "probe": "from pathlib import Path\nfrom mcp.server.fastmcp import FastMCP\n\nmcp = FastMCP(\"bridge\")\n\ndef resolve(root, candidate):\n    p = Path(candidate)\n    abs_path = p if p.is_absolute() else Path(root) / candidate\n    return str(abs_path)\n\ndef read(path):\n    with Path(path).open(encoding=\"utf-8\", errors=\"ignore\") as f:\n        return f.read()\n\n@mcp.tool()\ndef consult(files: list[str] | None = None) -> str:\n    return \"\\n\".join(read(resolve(\".\", name)) for name in (files or []))\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-54612",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        22
+      ],
+      "category": "functions",
+      "source": "admin/controller/editor/editor.php:815 $html = $this->request->post['html'] - the page HTML posted by the editor; it is passed to saveGlobalElements($html) at :929",
+      "sink": "admin/controller/editor/global-trait.php:92 $toDocument->loadHTMLFile($file) with $file = $themeFolder . DS . $file at :90 - the DOM parses a file outside the theme, whose content is then imported into the saved page",
+      "between": "the posted HTML is parsed by loadHTML (:39) and each element's data-v-save-global attribute is read at :83; the 'file,selector' value is html_entity_decode'd at :88 and joined to the theme folder at :90. The request value is re-read out of the DOM as an attribute and used in a second method of another class, so no source and sink sit in one function.",
+      "fix": "wraps the decoded file name in sanitizeFileName() before the join; also drops editor/* from the editor role's permissions",
+      "probe": "$theme = \"/var/www/theme\";\n$html = $_POST[\"html\"];\n$doc = new DOMDocument();\n@$doc->loadHTML($html);\n$xpath = new DOMXPath($doc);\nforeach ($xpath->query(\"//*[@data-save-global]\") as $el) {\n    $attr = $el->getAttribute(\"data-save-global\");\n    if (strpos($attr, \",\") === false) {\n        continue;\n    }\n    list($file, $selector) = explode(\",\", $attr);\n    $file = html_entity_decode($file);\n    $target = new DOMDocument();\n    $target->loadHTMLFile($theme . \"/\" . $file);\n}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-54613",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        22
+      ],
+      "category": "functions",
+      "source": "admin/controller/editor/revisions.php:33 $theme = $this->request->get['theme'] ?? Sites::getTheme($this->global['site_id']) ?? 'default' - the theme query parameter of the editor's revision actions",
+      "sink": "admin/controller/editor/revisions.php:81 $html = file_get_contents($file) (also :58 unlink($file), :107 glob(\"$backupFolder/...\")) with $file = $this->backupFolder() . $this->sanitizeBackupFileName($file) . '.html' (:77), and backupFolder() is DIR_THEMES . $theme . DS . 'backup' . DS (:45), so ../ in theme reads or deletes outside the theme",
+      "between": "getThemeFolder() returns the request value unchanged (:32-36) and is called inside backupFolder() (:43), which load(), delete() and revisions() call; sanitizeBackupFileName() (:38-40) strips . and / from the file argument only, never from theme; the value crosses three object methods before the filesystem call.",
+      "fix": "sanitizeFileName($theme) in getThemeFolder()",
+      "probe": "class Revisions {\n    private function themeFolder() {\n        $theme = $_GET[\"theme\"] ?? \"default\";\n        return \"/var/www/themes/\" . $theme . \"/backup/\";\n    }\n    public function load() {\n        $file = $_POST[\"file\"] ?? false;\n        if ($file) {\n            $file = $this->themeFolder() . str_replace([\".\", \"/\", \"\\\\\"], \"\", $file) . \".html\";\n            if (file_exists($file)) {\n                echo file_get_contents($file);\n            }\n        }\n    }\n}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-pq94-h2h7-x49p",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        79
+      ],
+      "category": "sink",
+      "source": "program/actions/mail/addcontact.php:34 $address = rcube_utils::get_input_string('_address', rcube_utils::INPUT_POST, true) - the sender address posted to the Add to address book AJAX action",
+      "sink": "program/actions/mail/addcontact.php:93 $rcmail->output->show_message($error ?: 'errorsavingcontact', 'error', null, false) - the false fourth argument renders the message as HTML with no escaping in the AJAX response",
+      "between": "the posted address is decoded into $contact['email'] (:60-70) and contact_create() (program/include/rcmail.php:1378-1382) copies $error from the address book's validate(); rcube_addressbook::validate() builds that message with gettext('emailformaterror', ['email' => $email]) at program/lib/Roundcube/rcube_addressbook.php:346, so the posted address is inside the string :93 prints unescaped. The sink is an output helper on rcmail's output object rather than echo/print.",
+      "fix": "escapes the message with rcmail::Q($error) before show_message (same one-line change in the 1.6.x backport, 32f20c6)",
+      "probe": "class Controller {\n    public function run() {\n        $email = $_POST[\"address\"];\n        $error = sprintf(\"Invalid email address: %s\", $email);\n        $this->output->show_message($error, \"error\", null, false);\n    }\n}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-v84x-qvhg-f36r",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        95
+      ],
+      "category": "source",
+      "source": "adm_config_set.php:49 $f_value = gpc_get_string('value') - the value field of the admin Manage Configuration form; gpc_get_string() (core/gpc_api.php) is MantisBT's wrapper over $_POST/$_GET, a request read the PHP rules do not know (their sources are $_GET/$_POST, filter_input and framework request objects)",
+      "sink": "core/classes/Tokenizer.class.php:55 eval( $t_code ) with $t_code = 'return; ' . $p_code . ';' (:53) - PHP hoists class and function declarations past return, so declaring a class in the value runs code at compile time",
+      "between": "when the type is not string (:48, :78) adm_config_set.php builds new ConfigParser($f_value) (:81); ConfigParser's constructor (core/classes/ConfigParser.class.php:53) hands the same code to the Tokenizer constructor, so the eval is two constructor calls away from the request read, and the admin-only permission is the only gate.",
+      "fix": "checks syntax with token_get_all('<?php ' . $p_code . ';', TOKEN_PARSE) instead of eval, so a ParseError is still thrown but nothing executes",
+      "probe": "function gpc_get_string($name) {\n    return $_POST[$name] ?? $_GET[$name] ?? \"\";\n}\n\nclass Tokenizer {\n    public function __construct($code) {\n        $wrapped = \"return; \" . $code . \";\";\n        eval($wrapped);\n    }\n}\n\n$value = gpc_get_string(\"value\");\nif ($_POST[\"type\"] !== \"string\") {\n    new Tokenizer($value);\n}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-mm5f-8q57-4fc4",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        79
+      ],
+      "category": "functions",
+      "source": "objects/user.php:3366 $return = \"user={$_REQUEST['user']}&pass={$_REQUEST['pass']}\" in User::loginFromRequestToGet(), called from plugin/Meet/validateMeet.php:19 as $userCredentials = User::loginFromRequestToGet() with the join form's credentials",
+      "sink": "plugin/Meet/iframe.php:116 document.location = \"<?php echo $readyToClose; ?>\"; - $readyToClose is built from $userCredentials at :20/:22, so a double quote in user= closes the JS string and injects script into the page",
+      "between": "the two request values are concatenated into a query string inside a static method of another class, returned through validateMeet.php into iframe.php, appended to a URL and echoed into an inline script without any encoding; the same concatenation also feeds the login GET URL built from it.",
+      "fix": "rawurlencode() around user and pass in loginFromRequestToGet, and json_encode($readyToClose, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) at the echo",
+      "probe": "function login_from_request_to_get() {\n    if (!empty($_REQUEST[\"user\"]) && !empty($_REQUEST[\"pass\"])) {\n        $user = $_REQUEST[\"user\"];\n        $pass = $_REQUEST[\"pass\"];\n        return \"user=\" . $user . \"&pass=\" . $pass;\n    }\n    return \"\";\n}\n\n$creds = login_from_request_to_get();\n$readyToClose = \"/meet/?\" . $creds;\necho \"<script>document.location = \\\"{$readyToClose}\\\";</script>\";\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-vw42-752g-5mrp",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        918
+      ],
+      "category": "functions",
+      "source": "tools/bazar/services/HttpSignatureService.php:89 strtr($request->headers->get('Signature'), [',' => \"\\n\"]) - the Signature header of an ActivityPub POST",
+      "sink": "tools/bazar/services/HttpSignatureService.php:96 $this->httpClient->request('GET', $sigConf['keyId'], [...]) - the server fetches whatever URL keyId names, including internal hosts",
+      "between": "the header string is run through parse_ini_string (:88-90) and the keyId element of the resulting array is the URL fetched; the value comes back out of a parser as an array element two steps after the request read, and before the fix there was no scheme or host check at all.",
+      "fix": "adds validateKeyIdUrl(): https only, resolves the host's A and AAAA records and rejects private, reserved and link-local addresses before the GET",
+      "probe": "function verify($request) {\n    $sig = parse_ini_string(strtr($request->headers->get(\"Signature\"), [\",\" => \"\\n\"]));\n    $client = HttpClient::create();\n    $response = $client->request(\"GET\", $sig[\"keyId\"], [\n        \"headers\" => [\"Accept\" => \"application/ld+json\"],\n    ]);\n    return $response->getContent();\n}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-r5xw-gcgw-hwp5",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        79
+      ],
+      "category": "check",
+      "source": "tools/bazar/handlers/__WidgetHandler.php:51 $_GET['id'] (and $_GET['query']) - the widget's query parameters, echoed again by the template",
+      "sink": "tools/bazar/presentation/templates/widget.tpl.html:5 data-formid=\"<?php echo strip_tags($_GET['id']); ?>\" and :8 data-iframeUrl=\"<?php echo $GLOBALS['wiki']->href('bazariframe', '', $urlparams, false); ?>\" - a quote in id breaks out of the HTML attribute and a new attribute or event handler is injected",
+      "between": "the handler builds $urlParams from strip_tags($_GET['id']) and strip_tags($_GET['query']) (:51) and renders the template with it; strip_tags removes tags but keeps quotes, ampersands and the rest, so the pre-fix code had a check that the XSS rule's &escaped list takes as a sanitizer (strip_tags is listed in catalog/codewatch/rules/php-web.yml:105) while the value still reaches an HTML attribute.",
+      "fix": "urlencode() for the query values in the handler and htmlspecialchars(..., ENT_QUOTES, 'UTF-8') at both template echoes",
+      "probe": "function href($action, $id, $params) {\n    return \"/?\" . $action . \"&\" . $params;\n}\n\n$urlparams = \"id=\" . strip_tags($_GET[\"id\"]);\n$formid = strip_tags($_GET[\"id\"]);\n?>\n<div data-formid=\"<?php echo $formid; ?>\" data-iframeUrl=\"<?php echo href(\"frame\", \"\", $urlparams); ?>\">\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-39948",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        89
+      ],
+      "category": "source",
+      "source": "aggregate_graphs.php:1125 get_request_var('rfilter') (and the four sites in lib/html_tree.php:1288, 1339, 1455, 1525) - Cacti's get_request_var() (lib/html_utility.php:370-388) returns $_CACTI_REQUEST or $_REQUEST[$name]; the helper is not a source the PHP rules know",
+      "sink": "aggregate_graphs.php:1125 $sql_where = \"WHERE gtg.title_cache RLIKE '\" . get_request_var('rfilter') . \"'\" (same interpolation in lib/html_tree.php:1288 etc.) - a quote inside the pattern ends the string and adds SQL",
+      "between": "validate_is_regex(get_request_var('rfilter')) at :1124 is the existing check, and it only asks whether the value is a valid regular expression, which a value with a single quote can be; the resulting $sql_where is concatenated into the graph query. The fix also hardens CactiTableFilter's sort_column/sort_direction in lib/html_filter.php:316-331.",
+      "fix": "db_qstr_rlike() quotes the value with db_qstr() for RLIKE at every site; sort_column is checked against a strict identifier regex and sort_direction against ASC/DESC; the rfilter input is printed with html_escape_request_var()",
+      "probe": "function get_request_var($name) {\n    return $_REQUEST[$name] ?? \"\";\n}\n\nfunction validate_is_regex($s) {\n    return @preg_match(\"/\" . $s . \"/\", \"\") !== false;\n}\n\n$rfilter = get_request_var(\"rfilter\");\nif (validate_is_regex($rfilter)) {\n    $sql_where = \"WHERE title_cache RLIKE '\" . $rfilter . \"'\";\n}\n$rows = db_fetch_assoc(\"SELECT * FROM graph_templates_graph \" . $sql_where);\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-gc38-mm4v-43v4",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        89
+      ],
+      "category": "stored",
+      "source": "beike/Admin/Http/Controllers/DesignController.php:75 $content = json_decode($request->getContent(), true) - the admin design builder's JSON body (modules whose content.brands / content.products are id lists), passed to DesignService::handleRequestModules($content) at :76 and saved by SettingRepo::storeValue('design_setting', $moduleData) at :77",
+      "sink": "beike/Repositories/ProductRepo.php:136 $builder->orderByRaw(\"FIELD(products.id, {$productIds})\") with $productIds = implode(',', $productIds) (:135), and beike/Repositories/BrandRepo.php:185 $builder->orderByRaw(\"FIELD(id, {$ids})\") after implode at :184 - ids that are not numbers are raw SQL (the non-MySQL CASE branches at ProductRepo.php:139-143 and BrandRepo.php:187-191 interpolate each id too)",
+      "between": "the posting request only stores the design; the injection happens in a later request that renders the page: the saved module content is read back and its product_ids / brand ids reach getBuilder() / getListByIds(), where whereIn is parameterized but the orderByRaw string is not. The value therefore crosses a request boundary and its stored form is what reaches the sink.",
+      "fix": "intvals and filters every id, in DesignService::sanitizeModuleData()/sanitizeIds() when the design is saved and again in ProductRepo::getBuilder() and BrandRepo::getListByIds() when it is read",
+      "probe": "$content = json_decode($request->getContent(), true);\nSetting::store(\"design\", DesignService::handle($content));\n\n// another request reads the saved design and builds a query\n$ids = Setting::get(\"design\")[\"products\"];\n$query = Product::query()->whereIn(\"id\", $ids);\n$query->orderByRaw(\"FIELD(id, \" . implode(\",\", $ids) . \")\");\n$products = $query->get();\n",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_d879b3209ffeAXKQCN0LHkUuLM",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 6,
+    "turns": 78,
+    "tool_calls": 78,
+    "tool_errors": 0,
+    "chars_read": 206945,
+    "tokens": {
+      "input": 124256,
+      "cache_read": 5514752,
+      "output": 38037,
+      "reasoning": 0
+    },
+    "usd": 0.058
+  }
+}

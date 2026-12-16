@@ -1,0 +1,71 @@
+{
+  "batch": "gap-notes-2026-12-15-2",
+  "status": "read 2026-12-16 (PLAN.md step 188)",
+  "method": "The whole of ~/codewatch-research/gaps/misses.tsv at 07:30 on 2026-12-15: 4 rows, three task=check-quotes taken in file order (two cve-pairs-python rows, then the cve-pairs-python-nonhttp row), plus a task=cluster row at the end. The cluster row is a whole run's work and can only be taken as a run's first row, so it was left for another run. For each of the three I read the fix commit's diff (frappe/lms e1b425e, openedx/openedx-platform 00b7c3c, eLyiN/gemini-bridge 8f3b85a) and the files at its parent that hold the source and the sink: lms/page_renderers.py + lms/hooks.py, with frappe/frappe's website/page_renderers/base_renderer.py at main to confirm where self.path is set; cms/djangoapps/contentstore/rest_api/v1/views/videos.py + video_storage_handlers.py + serializers/videos.py; src/mcp_server.py. Also read catalog/codewatch/rules/python-web.yml to check the line of the MCP parameter regex the third note cites. Nothing was skipped and no blind suite was read.",
+  "notes": [
+    {
+      "id": "CVE-2026-54343",
+      "suite": "cve-pairs-python",
+      "task": "check-quotes",
+      "cwe": [
+        22
+      ],
+      "checks": "gap-notes-2026-12-15-1.json",
+      "source": "ok",
+      "sink": "ok",
+      "between": "ok",
+      "fix": "ok",
+      "category": "ok",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-55421",
+      "suite": "cve-pairs-python",
+      "task": "check-quotes",
+      "cwe": [
+        918
+      ],
+      "checks": "gap-notes-2026-12-15-1.json",
+      "source": "ok",
+      "sink": "ok",
+      "between": "ok",
+      "fix": "ok",
+      "category": "ok",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-c5px-58j2-7fqp",
+      "suite": "cve-pairs-python-nonhttp",
+      "task": "check-quotes",
+      "cwe": [
+        22
+      ],
+      "checks": "gap-notes-2026-12-15-1.json",
+      "source": "wrong: src/mcp_server.py:434 files: list[str] | None = None - the files argument of the @mcp.tool() consult_gemini_with_files (:430-438), i.e. MCP tool input, not an HTTP request. The 'list[str] | None' annotation is a form the MCP source regex in catalog/codewatch/rules/python-web.yml:176 does not take (the metavariable-regex is at :176: the block runs :174-176 and :177 is focus-metavariable). The regex lists list[str], List[str], Optional[List[str]] and str | None, but not list[str] | None. Everything else in the quote is right.",
+      "sink": "ok",
+      "between": "ok",
+      "fix": "ok",
+      "category": "ok",
+      "probe": "ok",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_d87642f5affei7XW0HXs2dzUHK",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 2,
+    "turns": 28,
+    "tool_calls": 34,
+    "tool_errors": 0,
+    "chars_read": 148912,
+    "tokens": {
+      "input": 71846,
+      "cache_read": 1881344,
+      "output": 19243,
+      "reasoning": 0
+    },
+    "usd": 0.028
+  }
+}
