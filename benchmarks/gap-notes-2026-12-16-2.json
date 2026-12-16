@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2026-12-16-2",
-  "status": "research only: not read yet",
+  "status": "read 2026-12-16 (PLAN.md step 190)",
   "method": "Rows 1-15 of misses.tsv, all of the Python block (1 check-quotes, 14 rechecks); the 22 JavaScript and PHP rows below them were left for later runs. Read: the fix diff of each of the 15 fix commits (`gh api repos/O/R/commits/SHA`, test and release-note files skipped in the judgement) and, for the quote check, bbs/login.py at eb52096^ and at the fix plus lib/dependency/dependencies.py at the fix; python-web.yml as it is now (web-sources 22-364, propagators 365-373, validated-guard 376-915, prefix-guard 919-932, checked-inside 934-950, checked-or-replaced 952-968, known-safe 972-1079, command sinks 1093-1102, SQL sinks 1206-1236, path-traversal sanitizers 1257-1482 and sinks 1483-1582, XSS sinks 1683-1843, LDAP sinks 1943-1975, redirect sinks 2199-2224, SSRF sinks 2618-2684, regex-injection 2711-2748) and python-django.yml's template rules 86-162; plan-log steps 171 and 179-188. python-web.yml was last changed on 2026-12-04 (a1a9c71), before every note checked here, and no step since 2026-12-09 changes a rule these notes rely on (171 and 179 restate that the same_origin check is taken and that the regex-injection sink is covered), so the rechecks turned on whether each note still names a part the rules lack, not on new rule text. No blind case, and no suite or result for one, was read.",
   "notes": [
     {

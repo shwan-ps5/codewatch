@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2026-12-16-4",
-  "status": "research only: not read yet",
+  "status": "read 2026-12-16 (PLAN.md step 190)",
   "method": "Rows 1-15 of ~/codewatch-research/gaps/misses.tsv at 09:30 on 2026-12-16, in file order: the first fifteen of the twenty PHP missed rows (CVE-2026-53756 through GHSA-5m4q-5cvx-36mw); the five below them (CVE-2026-33914 and the last four AVideo cases) are left for a later run. Read for every case: the fix commit's diff (gh api repos/O/R/commits/SHA, test/changelog/manifest files skipped in the judgement) and the parent-side lines around each hunk; where the source or the sink lay outside the hunk, the parent file named in the note (include/lib/loginauth.php, include/model/user_model.php, classes/Controller.php, application/dashboard.class.inc.php, application/user.preferences.class.inc.php, application/utils.inc.php, pages/run_query.php, synchro/synchro_import.php, plugin/Live/remindMe.json.php, plugin/Live/standAloneFiles/restreamer.json.php, modules/login/jsx/loginIndex.js, public/main/inc/lib/social.lib.php) at ?ref=PARENT. The CVE descriptions were taken from the local cvelistV5 clone and the two GHSA descriptions (GHSA-pvw4, GHSA-5m4q, GHSA-hhvc) from ~/advisory-database, to name the reported flow where the diff alone did not show it. One note is unsure: the chamilo endpoint that reads the POST URL was not in the tree at this ref, and the iTop revert_dashboard response already json_encodes the id, so the exact reflection its new filter closes is not visible in the hunk.",
   "notes": [
     {

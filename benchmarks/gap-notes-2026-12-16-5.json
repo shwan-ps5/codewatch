@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2026-12-16-5",
-  "status": "research only: not read yet",
+  "status": "read 2026-12-16 (PLAN.md step 190)",
   "method": "All five rows of ~/codewatch-research/gaps/misses.tsv at 10:30 on 2026-12-16 (the file holds exactly these five, all task missed, all cve-pairs-php); none was left for a later run. Read for every case: the fix commit's diff (gh api repos/O/R/commits/SHA; the two whole-file diffs caused by line endings were re-diffed against the files fetched at ?ref=PARENT and ?ref=fix) and the parent-side lines around each hunk: objects/subscribe.php, objects/subscribe.json.php and objects/subscribe.php's toggle(), pnadmin.php's postcalendar_admin_categoriesUpdate() and pnVarCleanFromInput() argument list, plugin/Live/on_publish.php, plugin/Live/Objects/LiveTransmitionHistory.php and LiveTransmition.php, plugin/BulkEmbed/save.json.php, plugin/Live/standAloneFiles/saveDVR.json.php. The GHSA descriptions came from ~/advisory-database and the CVE-2026-33914 description from the local ~/cvelistV5 clone; both gave the entry points where the diff alone did not. Current PHP rules (catalog/codewatch/rules/php-web.yml) were read to name what is missing: the SQL sink list has no DAL-wrapper call, and the SSRF sink list has no file_get_contents() or project URL-fetch helper. Every note is sure.",
   "notes": [
     {

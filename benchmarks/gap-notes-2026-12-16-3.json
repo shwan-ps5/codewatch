@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2026-12-16-3",
-  "status": "research only: not read yet",
+  "status": "read 2026-12-16 (PLAN.md step 190)",
   "method": "Rows 1-15 of ~/codewatch-research/gaps/misses.tsv at 08:30 on 2026-12-16, in file order: the three Python rechecks (rows 1-3), the three JavaScript missed rows (rows 4-6) and the first nine PHP missed rows (rows 7-15); the twenty PHP rows below them are left for later runs. Read for every case: the fix commit's diff (gh api repos/O/R/commits/SHA, test and changelog files skipped in the judgement) and the source/sink files at the fix's parent (gh api contents?ref=parent), one script for the fifteen. For the rechecks: the 2026-12-09-2 note named in detail and the earlier notes on the same id, then the parts of catalog/codewatch/rules/python-web.yml they rely on as they stand now (web-sources, the shared propagators, the nosql-injection rule's JSON-gated collection sinks, the path-traversal sinks, the command sinks), plus docs/plan-log.md steps 179-188; no commit touched catalog/codewatch/rules after 2026-12-04 (a1a9c71), before the 2026-12-09 note, so nothing in the three recheck explanations has been overtaken by a rule change. Python first, then JavaScript, then PHP, as the file orders them. No scans or benchmarks were run. 15 notes: 3 rechecks, 12 missed cases.",
   "notes": [
     {
