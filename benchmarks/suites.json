@@ -1778,6 +1778,91 @@
           "scope": [
             "cms/djangoapps/contentstore"
           ]
+        },
+        {
+          "id": "GHSA-p27p-9h7f-gjj8",
+          "cve": "CVE-2025-52039",
+          "repo": "https://github.com/frappe/erpnext.git",
+          "fix": "de919568b4f7a86c8d418c0c3fd88e1f3101696c",
+          "cwe": [
+            89
+          ],
+          "license": "GPL-3.0",
+          "summary": "ERPNext: SQL injection through the txt parameter in get_material_requests_based_on_supplier (CVE-2025-52039)",
+          "scope": [
+            "erpnext/stock/doctype/material_request"
+          ]
+        },
+        {
+          "id": "CVE-2025-52040",
+          "cve": "CVE-2025-52040",
+          "repo": "https://github.com/frappe/erpnext.git",
+          "fix": "1db135262d9474411ef54e3367d24bb169d2503e",
+          "cwe": [
+            89
+          ],
+          "license": "GPL-3.0",
+          "summary": "ERPNext: SQL injection through the blanket_order_type filter in get_blanket_orders (CVE-2025-52040)",
+          "scope": [
+            "erpnext/controllers"
+          ]
+        },
+        {
+          "id": "GHSA-hgxj-8mw3-fx8w",
+          "cve": "CVE-2025-52047",
+          "repo": "https://github.com/frappe/erpnext.git",
+          "fix": "6320f7290f93a5278ffdfaa790af70427c20a1c8",
+          "cwe": [
+            89
+          ],
+          "license": "GPL-3.0",
+          "summary": "ERPNext: SQL injection through the disabled filter in get_income_account (CVE-2025-52047)",
+          "scope": [
+            "erpnext/controllers"
+          ]
+        },
+        {
+          "id": "GHSA-7rv5-77pc-jr2p",
+          "cve": "CVE-2025-52049",
+          "repo": "https://github.com/frappe/erpnext.git",
+          "fix": "e563ed0c75fd20135a6ad288e957e75eac7d3b8d",
+          "cwe": [
+            89
+          ],
+          "license": "GPL-3.0",
+          "summary": "ERPNext: SQL injection through the timelog parameter in get_timesheet_detail_rate (CVE-2025-52049)",
+          "scope": [
+            "erpnext/projects/doctype/timesheet"
+          ]
+        },
+        {
+          "id": "GHSA-2v7w-xrvr-23w3",
+          "cve": "CVE-2025-52043",
+          "repo": "https://github.com/frappe/erpnext.git",
+          "fix": "7fa4ed6139dfb737995fe297e40f4f5440c748c3",
+          "cwe": [
+            89
+          ],
+          "license": "GPL-3.0",
+          "summary": "ERPNext: SQL injection through the company parameter in import_coa (CVE-2025-52043)",
+          "scope": [
+            "erpnext/accounts/doctype/chart_of_accounts_importer"
+          ]
+        },
+        {
+          "id": "GHSA-896v-mq35-7wx7",
+          "cve": "CVE-2024-39097",
+          "repo": "https://github.com/gnuboard/g6.git",
+          "fix": "eb52096f8328a891879066400f4599d1153d8bf2",
+          "cwe": [
+            601
+          ],
+          "license": "MIT",
+          "summary": "Open Redirect vulnerability in Gnuboard v6.0.4 and below via the `url` parameter in login path",
+          "scope": [
+            "bbs",
+            "lib/dependency"
+          ]
         }
       ]
     },
@@ -3310,6 +3395,63 @@
             "backend/src/services",
             "backend/src/routes"
           ]
+        },
+        {
+          "id": "GHSA-pcgr-7p2p-x7w8",
+          "cve": "CVE-2026-19041",
+          "repo": "https://github.com/MissionSquad/mcp-api.git",
+          "fix": "a40f54d4533ba6618e1749383a245900eeb024c1",
+          "cwe": [
+            78
+          ],
+          "license": "NOASSERTION",
+          "summary": "MissionSquad mcp-api command injection via the user-controlled package version in POST /packages/install",
+          "scope": [
+            "src/services",
+            "src/controllers"
+          ]
+        },
+        {
+          "id": "CVE-2026-55592",
+          "cve": "CVE-2026-55592",
+          "repo": "https://github.com/lissy93/dashy.git",
+          "fix": "4bc620e21cc8e3466f32b8bc40614b0d0eb5648b",
+          "cwe": [
+            79
+          ],
+          "license": "MIT",
+          "summary": "Dashy: workspace view trusts the url query parameter and assigns it to the iframe source without scheme validation (XSS)",
+          "scope": [
+            "src/views"
+          ]
+        },
+        {
+          "id": "CVE-2025-61782",
+          "cve": "CVE-2025-61782",
+          "repo": "https://github.com/OpenCTI-Platform/opencti.git",
+          "fix": "f755165a26888925c4a58018f7238ff92a0bd378",
+          "cwe": [
+            601
+          ],
+          "license": "NOASSERTION",
+          "summary": "Open Redirect in OpenCTI's SAML Authentication Flow",
+          "scope": [
+            "opencti-platform/opencti-graphql/src/http"
+          ]
+        },
+        {
+          "id": "GHSA-8jr4-6r33-phwm",
+          "cve": "CVE-2026-45242",
+          "repo": "https://github.com/steipete/summarize.git",
+          "fix": "ec8efd63295656fbfe8743620179c489bc5a242f",
+          "cwe": [
+            22
+          ],
+          "license": "MIT",
+          "summary": "Summarize contains a path traversal vulnerability",
+          "scope": [
+            "src/daemon"
+          ]
         }
       ]
     },
@@ -4775,6 +4917,20 @@
           "summary": "electron-mcp-server before 1.15.1 path traversal / arbitrary file write (CVE-2026-147531)",
           "scope": [
             "src"
+          ]
+        },
+        {
+          "id": "GHSA-95hg-3c55-xf9x",
+          "cve": "CVE-2026-5833",
+          "repo": "https://github.com/awwaiid/mcp-server-taskwarrior.git",
+          "fix": "1ee3d282debfa0a99afeb41d22c4b2fd5a3148f2",
+          "cwe": [
+            74
+          ],
+          "license": "MIT",
+          "summary": "awwaiid mcp-server-taskwarrior vulnerable to command injection",
+          "scope": [
+            "."
           ]
         }
       ]
@@ -12487,6 +12643,559 @@
             "beike/Admin/Http/Controllers"
           ],
           "cve": "CVE-2026-11480"
+        },
+        {
+          "id": "CVE-2026-25928",
+          "cve": "CVE-2026-25928",
+          "repo": "https://github.com/openemr/openemr.git",
+          "fix": "ddcf04ea769a33cdc1932355224575478df70585",
+          "cwe": [
+            22
+          ],
+          "license": "NOASSERTION",
+          "summary": "OpenEMR: path traversal in the DICOM folder zip export",
+          "scope": [
+            "controllers"
+          ]
+        },
+        {
+          "id": "CVE-2025-50195",
+          "cve": "CVE-2025-50195",
+          "repo": "https://github.com/chamilo/chamilo-lms.git",
+          "fix": "afdbd4bb9a9ea17b7740559dd4e05aa13b16480d",
+          "cwe": [
+            78
+          ],
+          "license": "NOASSERTION",
+          "summary": "Chamilo LMS: OS command injection in the vchamilo manage controller through database names",
+          "scope": [
+            "plugin/vchamilo/lib",
+            "main/inc/lib"
+          ]
+        },
+        {
+          "id": "CVE-2025-50192",
+          "cve": "CVE-2025-50192",
+          "repo": "https://github.com/chamilo/chamilo-lms.git",
+          "fix": "fd0f2a95b21fa28da47d785c88b879a77951b0f7",
+          "cwe": [
+            89
+          ],
+          "license": "NOASSERTION",
+          "summary": "Chamilo LMS: time-based SQL injection in the SOAP registration certificate list",
+          "scope": [
+            "main/webservices"
+          ]
+        },
+        {
+          "id": "CVE-2025-50191",
+          "cve": "CVE-2025-50191",
+          "repo": "https://github.com/chamilo/chamilo-lms.git",
+          "fix": "06155f128395acc6745af826150a0bb2b4a68496",
+          "cwe": [
+            89
+          ],
+          "license": "NOASSERTION",
+          "summary": "Chamilo LMS: error-based SQL injection through the uploaded HotPotatoes file name",
+          "scope": [
+            "main/exercise"
+          ]
+        },
+        {
+          "id": "CVE-2025-50190",
+          "cve": "CVE-2025-50190",
+          "repo": "https://github.com/chamilo/chamilo-lms.git",
+          "fix": "613eb19a0fac6dd49c233f32ad5428cd29d5a468",
+          "cwe": [
+            89
+          ],
+          "license": "NOASSERTION",
+          "summary": "Chamilo LMS: error-based SQL injection through the OpenID assoc_handle parameter",
+          "scope": [
+            "main/auth/openid"
+          ]
+        },
+        {
+          "id": "CVE-2026-24847",
+          "cve": "CVE-2026-24847",
+          "repo": "https://github.com/openemr/openemr.git",
+          "fix": "b924459bb5b2844f8f5d3d6cedd2e854eda20aad",
+          "cwe": [
+            601
+          ],
+          "license": "NOASSERTION",
+          "summary": "OpenEMR: open redirect in the Eye Exam form view",
+          "scope": [
+            "interface/forms/eye_mag"
+          ]
+        },
+        {
+          "id": "CVE-2026-23627",
+          "cve": "CVE-2026-23627",
+          "repo": "https://github.com/openemr/openemr.git",
+          "fix": "cbf4ea4345b14a6c8362201e30c74ffb0949cdb1",
+          "cwe": [
+            89
+          ],
+          "license": "NOASSERTION",
+          "summary": "OpenEMR: SQL injection in the Immunization module through patient_id and form_code",
+          "scope": [
+            "interface/modules/zend_modules/module/Immunization/src/Immunization"
+          ]
+        },
+        {
+          "id": "GHSA-j3x5-mghf-xvfw",
+          "cve": "CVE-2026-29172",
+          "repo": "https://github.com/craftcms/commerce.git",
+          "fix": "b231b920b73db023e81e5b261b894d73e865c276",
+          "cwe": [
+            89
+          ],
+          "license": "NOASSERTION",
+          "summary": "Craft Commerce is Vulnerable to SQL Injection in Commerce Purchasables Table Sorting",
+          "scope": [
+            "src/controllers",
+            "src/templates/_includes/users"
+          ]
+        },
+        {
+          "id": "CVE-2025-50198",
+          "cve": "CVE-2025-50198",
+          "repo": "https://github.com/chamilo/chamilo-lms.git",
+          "fix": "07f7954f2dd18c4f5a307b2a6fa802d9ce36b827",
+          "cwe": [
+            502
+          ],
+          "license": "GPL-3.0",
+          "summary": "Chamilo LMS: deserialization of untrusted data in the vchamilo import through phar:// paths",
+          "scope": [
+            "plugin/vchamilo/views"
+          ]
+        },
+        {
+          "id": "CVE-2026-25512",
+          "cve": "CVE-2026-25512",
+          "repo": "https://github.com/Intermesh/groupoffice.git",
+          "fix": "6c612deca97a6cd2a1bd4feea0ce7e8e9d907792",
+          "cwe": [
+            78
+          ],
+          "license": "AGPL-3.0",
+          "summary": "Group-Office: remote code execution via command injection in the TNEF attachment handler",
+          "scope": [
+            "www/modules/email/controller"
+          ]
+        },
+        {
+          "id": "GHSA-h75r-hx9x-pwhg",
+          "cve": "CVE-2026-147450",
+          "repo": "https://github.com/chilek/lms.git",
+          "fix": "aee5ec62af33f351b1083c74481bd9e4a99f266f",
+          "cwe": [
+            89
+          ],
+          "license": "NOASSERTION",
+          "summary": "LMS (Lan Management System) is vulnerable to SQL Injection via \"flags\" parameter in the \"tarifflist.php\" module",
+          "scope": [
+            "modules"
+          ]
+        },
+        {
+          "id": "CVE-2024-47071",
+          "cve": "CVE-2024-47071",
+          "repo": "https://github.com/FreePBX-ContributedModules/endpointman.git",
+          "fix": "bad70ca3de2166bbd24f273f7f212a8b2c92a719",
+          "cwe": [
+            22
+          ],
+          "license": "GPL-3.0",
+          "summary": "OSS Endpoint Manager allows authenticated users to read system files",
+          "scope": [
+            "."
+          ]
+        },
+        {
+          "id": "CVE-2026-54646",
+          "cve": "CVE-2026-54646",
+          "repo": "https://github.com/cubecart/v6.git",
+          "fix": "fc08d55628191969f2345d06d862df316f7d44d3",
+          "cwe": [
+            89
+          ],
+          "license": "GPL-3.0",
+          "summary": "CubeCart: SQL identifier injection in the maintenance database tools (ALTER/CHECK/ANALYZE TABLE)",
+          "scope": [
+            "admin/sources"
+          ]
+        },
+        {
+          "id": "CVE-2026-53756",
+          "cve": "CVE-2026-53756",
+          "repo": "https://github.com/emlog/emlog.git",
+          "fix": "92b6eea618891b28ed0c520564dff26e170645b4",
+          "cwe": [
+            89
+          ],
+          "license": "GPL-3.0",
+          "summary": "Emlog: blind SQL injection in User_Model::getUserDataByLogin() through the auth cookie username",
+          "scope": [
+            "include/model"
+          ]
+        },
+        {
+          "id": "CVE-2026-30865",
+          "cve": "CVE-2026-30865",
+          "repo": "https://github.com/Combodo/iTop.git",
+          "fix": "330539abd22b1d4a00cfd698d17ee1c0ffa04da5",
+          "cwe": [
+            79
+          ],
+          "license": "AGPL-3.0",
+          "summary": "iTop: reflected XSS in the dashboard save functionality",
+          "scope": [
+            "pages"
+          ]
+        },
+        {
+          "id": "CVE-2026-53654",
+          "cve": "CVE-2026-53654",
+          "repo": "https://github.com/getgrav/grav-plugin-login.git",
+          "fix": "1535e51d2a9cbc3f1bb1e262e791c142a06ce959",
+          "cwe": [
+            601
+          ],
+          "license": "MIT",
+          "summary": "Grav Login: open redirect via the client _redirect field in the twofa_cancel task",
+          "scope": [
+            "classes",
+            "."
+          ]
+        },
+        {
+          "id": "CVE-2026-31880",
+          "cve": "CVE-2026-31880",
+          "repo": "https://github.com/Combodo/iTop.git",
+          "fix": "7bfa14a8744cc599caf0ed347022f8267793d6d9",
+          "cwe": [
+            79
+          ],
+          "license": "AGPL-3.0",
+          "summary": "iTop: reflected XSS in the universal search",
+          "scope": [
+            "pages"
+          ]
+        },
+        {
+          "id": "CVE-2026-31803",
+          "cve": "CVE-2026-31803",
+          "repo": "https://github.com/Combodo/iTop.git",
+          "fix": "ab8e7bd15ed251ad4fbe8d4d1b17474b2d688fba",
+          "cwe": [
+            79
+          ],
+          "license": "AGPL-3.0",
+          "summary": "iTop: reflected XSS in pages/tagadmin.php",
+          "scope": [
+            "pages"
+          ]
+        },
+        {
+          "id": "CVE-2026-30890",
+          "cve": "CVE-2026-30890",
+          "repo": "https://github.com/Combodo/iTop.git",
+          "fix": "9236449b218142207e2078ea6dc827637f722afc",
+          "cwe": [
+            79
+          ],
+          "license": "AGPL-3.0",
+          "summary": "iTop: reflected XSS in the synchro import script",
+          "scope": [
+            "synchro"
+          ]
+        },
+        {
+          "id": "CVE-2026-30826",
+          "cve": "CVE-2026-30826",
+          "repo": "https://github.com/Combodo/iTop.git",
+          "fix": "61e5536b500dbf6be3574c5517eaafea27cbfec7",
+          "cwe": [
+            79
+          ],
+          "license": "AGPL-3.0",
+          "summary": "iTop: reflected XSS in the testing OQL query functionality",
+          "scope": [
+            "pages"
+          ]
+        },
+        {
+          "id": "CVE-2026-30819",
+          "cve": "CVE-2026-30819",
+          "repo": "https://github.com/Combodo/iTop.git",
+          "fix": "104dd1970f3ad828896a5092b125edb4bc1340b6",
+          "cwe": [
+            79
+          ],
+          "license": "AGPL-3.0",
+          "summary": "iTop: reflected XSS in the dashboard revert functionality",
+          "scope": [
+            "pages"
+          ]
+        },
+        {
+          "id": "GHSA-hhvc-f67m-rqgj",
+          "cve": "CVE-2026-14637",
+          "repo": "https://github.com/kirilkirkov/Ecommerce-CodeIgniter-Bootstrap.git",
+          "fix": "49b20f53de2b7ec34e920b11c863f1491d911a04",
+          "cwe": [
+            502
+          ],
+          "license": "MIT",
+          "summary": "kirilkirkov Ecommerce-CodeIgniter-Bootstrap: unsafe deserialization of the shopping_cart cookie in ShoppingCart::getCartItems()",
+          "scope": [
+            "application/libraries"
+          ]
+        },
+        {
+          "id": "CVE-2026-44376",
+          "cve": "CVE-2026-44376",
+          "repo": "https://github.com/cubecart/v6.git",
+          "fix": "b9d03e20b9d0f443f8ea55fd834e348438e2cc0c",
+          "cwe": [
+            79
+          ],
+          "license": "GPL-3.0",
+          "summary": "CubeCart v6 storefront search: reflected XSS via the search keywords parameter when a search returns exactly one product",
+          "scope": [
+            "classes"
+          ]
+        },
+        {
+          "id": "CVE-2026-32932",
+          "cve": "CVE-2026-32932",
+          "repo": "https://github.com/chamilo/chamilo-lms.git",
+          "fix": "fbd8d7eb37d05ec974293f05b6ffaaf9102ebd2b",
+          "cwe": [
+            601
+          ],
+          "license": "NOASSERTION",
+          "summary": "Chamilo LMS: open redirect in the session course edit page (CVE-2026-32932)",
+          "scope": [
+            "public/main/session"
+          ]
+        },
+        {
+          "id": "CVE-2026-32892",
+          "cve": "CVE-2026-32892",
+          "repo": "https://github.com/chamilo/chamilo-lms.git",
+          "fix": "62671e5e268f235cddfba704edee90f35c234df1",
+          "cwe": [
+            78
+          ],
+          "license": "NOASSERTION",
+          "summary": "Chamilo LMS: OS command injection in the document move function (CVE-2026-32892)",
+          "scope": [
+            "public/main/inc/ajax",
+            "public/main/inc/lib"
+          ]
+        },
+        {
+          "id": "CVE-2026-31941",
+          "cve": "CVE-2026-31941",
+          "repo": "https://github.com/chamilo/chamilo-lms.git",
+          "fix": "e3790c5f0ff3b4dc547c2099fadf5c438c1bb265",
+          "cwe": [
+            918
+          ],
+          "license": "NOASSERTION",
+          "summary": "Chamilo LMS: SSRF in the Social Wall URL preview (CVE-2026-31941)",
+          "scope": [
+            "public/main/inc/lib"
+          ]
+        },
+        {
+          "id": "CVE-2026-39985",
+          "cve": "CVE-2026-39985",
+          "repo": "https://github.com/aces/Loris.git",
+          "fix": "f57f54b42a076bf53ba86e20d4dbf37f63538f58",
+          "cwe": [
+            601
+          ],
+          "license": "NOASSERTION",
+          "summary": "LORIS: open redirect through the login redirect parameter (CVE-2026-39985)",
+          "scope": [
+            "modules/login/jsx"
+          ]
+        },
+        {
+          "id": "CVE-2026-27634",
+          "cve": "CVE-2026-27634",
+          "repo": "https://github.com/Piwigo/Piwigo.git",
+          "fix": "0d5ed1f7778bbe263410446d8cf64594df75bd08",
+          "cwe": [
+            89
+          ],
+          "license": "NOASSERTION",
+          "summary": "Piwigo: SQL injection through the image date filter parameters (CVE-2026-27634)",
+          "scope": [
+            "include"
+          ]
+        },
+        {
+          "id": "GHSA-pm37-62g7-p768",
+          "cve": "CVE-2026-34375",
+          "repo": "https://github.com/WWBN/AVideo.git",
+          "fix": "fa0bc102493a15d79fe03f86c07ab7ca1b5b63e2",
+          "cwe": [
+            79
+          ],
+          "license": "NOASSERTION",
+          "summary": "AVideo: reflected XSS through the plugin parameter on the YPTWallet Stripe confirmation page (CVE-2026-34375)",
+          "scope": [
+            "plugin/YPTWallet/plugins/YPTWalletStripe"
+          ]
+        },
+        {
+          "id": "GHSA-pvw4-p2jm-chjm",
+          "cve": "CVE-2026-33651",
+          "repo": "https://github.com/WWBN/AVideo.git",
+          "fix": "75d45780728294ededa1e3f842f95295d3e7d144",
+          "cwe": [
+            89
+          ],
+          "license": "NOASSERTION",
+          "summary": "AVideo: blind SQL injection in the live schedule reminder (CVE-2026-33651)",
+          "scope": [
+            "plugin/Live",
+            "plugin/Scheduler/Objects"
+          ]
+        },
+        {
+          "id": "GHSA-5m4q-5cvx-36mw",
+          "cve": "CVE-2026-33648",
+          "repo": "https://github.com/WWBN/AVideo.git",
+          "fix": "99b865413172045fef6a98b5e9bfc7b24da11678",
+          "cwe": [
+            78
+          ],
+          "license": "NOASSERTION",
+          "summary": "AVideo: OS command injection through the restreamer log file path (CVE-2026-33648)",
+          "scope": [
+            "plugin/Live/standAloneFiles"
+          ]
+        },
+        {
+          "id": "GHSA-ffr8-fxhv-fv8h",
+          "cve": "CVE-2026-33723",
+          "repo": "https://github.com/WWBN/AVideo.git",
+          "fix": "36dfae22059fbd66fd34bbc5568a838fc0efd66c",
+          "cwe": [
+            89
+          ],
+          "license": "AGPL-3.0",
+          "summary": "AVideo is Vulnerable to SQL Injection through Subscribe Endpoint via Unsanitized user_id Parameter",
+          "scope": [
+            "objects"
+          ]
+        },
+        {
+          "id": "GHSA-9hv9-gvwm-95f2",
+          "cve": "CVE-2026-33716",
+          "repo": "https://github.com/WWBN/AVideo.git",
+          "fix": "388fcd57dbd16f6cb3ebcdf1d08cf2b929941128",
+          "cwe": [
+            22,
+            918
+          ],
+          "license": "AGPL-3.0",
+          "summary": "AVideo Allows Unauthenticated Live Stream Control via Token Verification URL Override in control.json.php",
+          "scope": [
+            "plugin/Live/standAloneFiles"
+          ]
+        },
+        {
+          "id": "CVE-2026-33914",
+          "cve": "CVE-2026-33914",
+          "repo": "https://github.com/openemr/openemr.git",
+          "fix": "1b851fc9af84f181ad7a84210a168d0d568cd442",
+          "cwe": [
+            89
+          ],
+          "license": "GPL-3.0",
+          "summary": "OpenEMR is a free and open source electronic health records and medical practice management application. Prior to version 8.0.0.3, the PostCalendar module contains a blind SQL injection vulnerability in the `categoriesUpdate` administrative function. The `dels` POST parameter is read via `pnVarCl.",
+          "scope": [
+            "interface/main/calendar/modules/PostCalendar"
+          ]
+        },
+        {
+          "id": "GHSA-8p58-35c3-ccxx",
+          "cve": "CVE-2026-33485",
+          "repo": "https://github.com/WWBN/AVideo.git",
+          "fix": "af59eade82de645b20183cc3d74467a7eac76549",
+          "cwe": [
+            89
+          ],
+          "license": "AGPL-3.0",
+          "summary": "AVideo has an Unauthenticated Blind SQL Injection in RTMP on_publish Callback via Stream Name Parameter",
+          "scope": [
+            "plugin/Live/Objects",
+            "plugin/Live"
+          ]
+        },
+        {
+          "id": "GHSA-7292-w8qp-mhq2",
+          "cve": "CVE-2026-33499",
+          "repo": "https://github.com/WWBN/AVideo.git",
+          "fix": "f154167251c9cf183ce09cd018d07e9352310457",
+          "cwe": [
+            79
+          ],
+          "license": "AGPL-3.0",
+          "summary": "AVideo has Reflected XSS via unlockPassword Parameter in forbiddenPage.php and warningPage.php",
+          "scope": [
+            "view"
+          ]
+        },
+        {
+          "id": "GHSA-xmjm-86qv-g226",
+          "cve": "CVE-2026-33293",
+          "repo": "https://github.com/WWBN/AVideo.git",
+          "fix": "941decd6d19e2e694acb75e86317d10fbb560284",
+          "cwe": [
+            22
+          ],
+          "license": "AGPL-3.0",
+          "summary": "AVideo Affected by Arbitrary File Deletion via Path Traversal in CloneSite deleteDump Parameter",
+          "scope": [
+            "plugin/CloneSite"
+          ]
+        },
+        {
+          "id": "GHSA-66cw-h2mj-j39p",
+          "cve": "CVE-2026-33294",
+          "repo": "https://github.com/WWBN/AVideo.git",
+          "fix": "4589a3a089baf4ea439481f5088b38a8aa9c82b6",
+          "cwe": [
+            918
+          ],
+          "license": "AGPL-3.0",
+          "summary": "AVideo Affected by SSRF in BulkEmbed Thumbnail Fetch Allows Reading Internal Network Resources",
+          "scope": [
+            "plugin/BulkEmbed"
+          ]
+        },
+        {
+          "id": "GHSA-5f7v-4f6g-74rj",
+          "cve": "CVE-2026-33351",
+          "repo": "https://github.com/WWBN/AVideo.git",
+          "fix": "d0c54960389eeb85e76caed5a257ae90e6a739f2",
+          "cwe": [
+            918
+          ],
+          "license": "AGPL-3.0",
+          "summary": "AVideo has Unauthenticated SSRF via `webSiteRootURL` Parameter in saveDVR.json.php, Chaining to Verification Bypass",
+          "scope": [
+            "plugin/Live/standAloneFiles"
+          ]
         }
       ]
     },
@@ -17274,6 +17983,490 @@
             "app/Controller"
           ],
           "cve": "CVE-2026-10863"
+        },
+        {
+          "id": "CVE-2026-32238",
+          "cve": "CVE-2026-32238",
+          "repo": "https://github.com/openemr/openemr.git",
+          "fix": "7bc7bd077a624e205daed17658de41af6070ef73",
+          "cwe": [
+            78
+          ],
+          "license": "NOASSERTION",
+          "summary": "OpenEMR: command injection in the backup export functionality",
+          "scope": [
+            "interface/main"
+          ]
+        },
+        {
+          "id": "CVE-2025-52476",
+          "cve": "CVE-2025-52476",
+          "repo": "https://github.com/chamilo/chamilo-lms.git",
+          "fix": "349062d31533d464feea78d41996bc0857f90f61",
+          "cwe": [
+            79
+          ],
+          "license": "NOASSERTION",
+          "summary": "Chamilo LMS: reflected XSS in the user list keyword filter",
+          "scope": [
+            "main/inc/lib"
+          ]
+        },
+        {
+          "id": "CVE-2025-50188",
+          "cve": "CVE-2025-50188",
+          "repo": "https://github.com/chamilo/chamilo-lms.git",
+          "fix": "ef54cc0906a3caaa3e7ac9b640b044f03b1fe733",
+          "cwe": [
+            89
+          ],
+          "license": "NOASSERTION",
+          "summary": "Chamilo LMS: SQL injection through the vchamilo sync parameters value",
+          "scope": [
+            "plugin/vchamilo"
+          ]
+        },
+        {
+          "id": "CVE-2026-25746",
+          "cve": "CVE-2026-25746",
+          "repo": "https://github.com/openemr/openemr.git",
+          "fix": "e230d3ef46425ffc96a37dc6369428aa37c88554",
+          "cwe": [
+            89
+          ],
+          "license": "NOASSERTION",
+          "summary": "OpenEMR: SQL injection in the prescription listing sort order",
+          "scope": [
+            "library/classes"
+          ]
+        },
+        {
+          "id": "CVE-2026-24908",
+          "cve": "CVE-2026-24908",
+          "repo": "https://github.com/openemr/openemr.git",
+          "fix": "943e23cad6e979f87cdf168807fce2a7b32dd194",
+          "cwe": [
+            89
+          ],
+          "license": "NOASSERTION",
+          "summary": "OpenEMR: SQL injection through the _sort parameter of the Patient REST API",
+          "scope": [
+            "src/Services"
+          ]
+        },
+        {
+          "id": "GHSA-pmgj-gmm4-jh6j",
+          "cve": "CVE-2026-29174",
+          "repo": "https://github.com/craftcms/commerce.git",
+          "fix": "094d69df24b925544f337c38e2ec1effcd5395c7",
+          "cwe": [
+            89
+          ],
+          "license": "NOASSERTION",
+          "summary": "Craft Commerce is vulnerable to SQL Injection in Commerce Inventory Table Sorting",
+          "scope": [
+            "src/controllers"
+          ]
+        },
+        {
+          "id": "CVE-2026-24854",
+          "cve": "CVE-2026-24854",
+          "repo": "https://github.com/ChurchCRM/CRM.git",
+          "fix": "748f5084fc06c5e12463dc7fdd62d1d31fc08d38",
+          "cwe": [
+            89
+          ],
+          "license": "MIT",
+          "summary": "ChurchCRM: SQL injection in PaddleNumEditor.php through the PerID parameter",
+          "scope": [
+            "src"
+          ]
+        },
+        {
+          "id": "GHSA-fqcv-8859-86x2",
+          "cve": "CVE-2026-23959",
+          "repo": "https://github.com/coreshop/CoreShop.git",
+          "fix": "af80b8f5c7df5f02f44e9c5e0a4a564de274eec2",
+          "cwe": [
+            89
+          ],
+          "license": "NOASSERTION",
+          "summary": "CoreShop Vulnerable to SQL Injection via Admin customer-company-modifier",
+          "scope": [
+            "src/CoreShop/Bundle/CoreBundle/Controller"
+          ]
+        },
+        {
+          "id": "CVE-2026-22799",
+          "cve": "CVE-2026-22799",
+          "repo": "https://github.com/emlog/emlog.git",
+          "fix": "429b02fda842254b9b9b39303e9161999c180560",
+          "cwe": [
+            434
+          ],
+          "license": "GPL-3.0",
+          "summary": "Emlog REST API media upload allows arbitrary file upload and remote code execution",
+          "scope": [
+            "include/controller"
+          ]
+        },
+        {
+          "id": "GHSA-4rwr-8c3m-55f6",
+          "cve": "CVE-2025-64519",
+          "repo": "https://github.com/torrentpier/torrentpier.git",
+          "fix": "6a0f6499d89fa5d6e2afa8ee53802a1ad11ece80",
+          "cwe": [
+            89
+          ],
+          "license": "MIT",
+          "summary": "TorrentPier is Vulnerable to Authenticated SQL Injection through Moderator Control Panel's topic_id parameter",
+          "scope": [
+            "."
+          ]
+        },
+        {
+          "id": "GHSA-fg86-4c2r-7wxw",
+          "cve": "CVE-2024-40624",
+          "repo": "https://github.com/torrentpier/torrentpier.git",
+          "fix": "ed37e6e522f345f2b46147c6f53c1ab6dec1db9e",
+          "cwe": [
+            502
+          ],
+          "license": "MIT",
+          "summary": "TorrentPier Deserialization of Untrusted Data vulnerability",
+          "scope": [
+            "library/includes",
+            "src/Legacy/Common"
+          ]
+        },
+        {
+          "id": "GHSA-qv37-4p7x-wp84",
+          "cve": "CVE-2026-151419",
+          "repo": "https://github.com/WWBN/AVideo.git",
+          "fix": "378a8d025c0395cb9e1aac00b90bb6d799476564",
+          "cwe": [
+            79
+          ],
+          "license": "NOASSERTION",
+          "summary": "WWBN AVideo before 29.14.0 reflected cross-site scripting in view/include/navbar.php via PATH_INFO",
+          "scope": [
+            "view/include"
+          ]
+        },
+        {
+          "id": "GHSA-pcm9-57fg-cwjw",
+          "cve": "CVE-2026-151099",
+          "repo": "https://github.com/modified-shop/modified-shop.git",
+          "fix": "14650f4892dcb93d1b42073222f85ad50b90309b",
+          "cwe": [
+            74
+          ],
+          "license": "GPL-2.0",
+          "summary": "SQL injection through the option_order_by sort parameter of the admin product tag screens (CWE-74/89)",
+          "scope": [
+            "admin/includes/modules"
+          ]
+        },
+        {
+          "id": "CVE-2026-54647",
+          "cve": "CVE-2026-54647",
+          "repo": "https://github.com/cubecart/v6.git",
+          "fix": "af7def4d279f7cefb23c1009a987737c16a105da",
+          "cwe": [
+            89
+          ],
+          "license": "GPL-3.0",
+          "summary": "CubeCart: SQL injection via the download_expire POST parameter in settings",
+          "scope": [
+            "admin/sources"
+          ]
+        },
+        {
+          "id": "CVE-2026-54597",
+          "cve": "CVE-2026-54597",
+          "repo": "https://github.com/itflow-org/itflow.git",
+          "fix": "63d86917ae0438548d21d4e28e4d3c55176f5cbf",
+          "cwe": [
+            89
+          ],
+          "license": "AGPL-3.0",
+          "summary": "ITFlow: blind SQL injection through the share_generate_link expires parameter",
+          "scope": [
+            "agent"
+          ]
+        },
+        {
+          "id": "GHSA-83v9-496w-54wx",
+          "cve": "CVE-2026-9290",
+          "repo": "https://github.com/WPUserManager/wp-user-manager.git",
+          "fix": "aca35870a46f4017570419826f7a4ca73f23abeb",
+          "cwe": [
+            22
+          ],
+          "license": "GPL-3.0",
+          "summary": "WP User Manager profile/account tab query variable: unvalidated get_query_var(tab) is used for template loading (path traversal / local file inclusion)",
+          "scope": [
+            "includes",
+            "templates"
+          ]
+        },
+        {
+          "id": "CVE-2026-45279",
+          "cve": "CVE-2026-45279",
+          "repo": "https://github.com/nextcloud/server.git",
+          "fix": "ab122ac15deacaf31b98ab5e802c8ba6c785a78d",
+          "cwe": [
+            22
+          ],
+          "license": "AGPL-3.0",
+          "summary": "Nextcloud Server: path traversal when {lang} is used in the template directory config value",
+          "scope": [
+            "lib/private/L10N"
+          ]
+        },
+        {
+          "id": "CVE-2026-45278",
+          "cve": "CVE-2026-45278",
+          "repo": "https://github.com/nextcloud/user_oidc.git",
+          "fix": "82fefe37d85827d932f491cb7400422c652f2e59",
+          "cwe": [
+            601
+          ],
+          "license": "AGPL-3.0",
+          "summary": "Nextcloud user_oidc: crafted login links redirect users to another website (open redirect)",
+          "scope": [
+            "lib/Controller"
+          ]
+        },
+        {
+          "id": "CVE-2026-32893",
+          "cve": "CVE-2026-32893",
+          "repo": "https://github.com/chamilo/chamilo-lms.git",
+          "fix": "72bc403f89b1ebb73a139f8f6cf0478857592276",
+          "cwe": [
+            79
+          ],
+          "license": "NOASSERTION",
+          "summary": "Chamilo LMS: reflected XSS in the exercise question list admin panel (CVE-2026-32893)",
+          "scope": [
+            "public/main/exercise"
+          ]
+        },
+        {
+          "id": "CVE-2026-31939",
+          "cve": "CVE-2026-31939",
+          "repo": "https://github.com/chamilo/chamilo-lms.git",
+          "fix": "4dddcc19d36119da27b7c49eb84a035800abae78",
+          "cwe": [
+            22,
+            73
+          ],
+          "license": "NOASSERTION",
+          "summary": "Chamilo LMS: path traversal in the HotPotatoes savescores endpoint (CVE-2026-31939)",
+          "scope": [
+            "main/exercise"
+          ]
+        },
+        {
+          "id": "CVE-2025-66447",
+          "cve": "CVE-2025-66447",
+          "repo": "https://github.com/chamilo/chamilo-lms.git",
+          "fix": "73ae6293adaa6098374bc22625342dbae5cbc446",
+          "cwe": [
+            601
+          ],
+          "license": "NOASSERTION",
+          "summary": "Chamilo LMS: open redirect through the login redirect parameter (CVE-2025-66447)",
+          "scope": [
+            "assets/vue/components",
+            "assets/vue/composables/auth",
+            "src/CoreBundle/EventListener"
+          ]
+        },
+        {
+          "id": "CVE-2026-27834",
+          "cve": "CVE-2026-27834",
+          "repo": "https://github.com/Piwigo/Piwigo.git",
+          "fix": "9df471f16243371dc3725c5262e1632d23c8218a",
+          "cwe": [
+            89
+          ],
+          "license": "NOASSERTION",
+          "summary": "Piwigo: SQL injection through the pwg.users.getList filter parameter (CVE-2026-27834)",
+          "scope": [
+            "include/ws_functions"
+          ]
+        },
+        {
+          "id": "CVE-2026-27885",
+          "cve": "CVE-2026-27885",
+          "repo": "https://github.com/Piwigo/Piwigo.git",
+          "fix": "c172d284e11eab4a5dbadd2844d26f734d5c8c72",
+          "cwe": [
+            89
+          ],
+          "license": "NOASSERTION",
+          "summary": "Piwigo: SQL injection in the Activity List API endpoint (CVE-2026-27885)",
+          "scope": [
+            "include/ws_functions",
+            "."
+          ]
+        },
+        {
+          "id": "GHSA-jqrj-chh6-8h78",
+          "cve": "CVE-2026-34739",
+          "repo": "https://github.com/WWBN/AVideo.git",
+          "fix": "31e6888e40be89cc2ab27d4cef449f6d8339ffb2",
+          "cwe": [
+            79
+          ],
+          "license": "NOASSERTION",
+          "summary": "AVideo: reflected XSS through the ip parameter in the User_Location testIP page (CVE-2026-34739)",
+          "scope": [
+            "plugin/User_Location"
+          ]
+        },
+        {
+          "id": "GHSA-wxjx-r2j2-96fx",
+          "cve": "",
+          "repo": "https://github.com/WWBN/AVideo.git",
+          "fix": "c95eafbdfccd5959c546a430c32fb3b6026f39ac",
+          "cwe": [
+            918
+          ],
+          "license": "NOASSERTION",
+          "summary": "AVideo: full-read SSRF through the statsURL parameter in plugin/Live/test.php",
+          "scope": [
+            "plugin/Live"
+          ]
+        },
+        {
+          "id": "GHSA-3hwv-x8g3-9qpr",
+          "cve": "CVE-2026-33681",
+          "repo": "https://github.com/WWBN/AVideo.git",
+          "fix": "81b591c509835505cb9f298aa1162ac64c4152cb",
+          "cwe": [
+            22
+          ],
+          "license": "AGPL-3.0",
+          "summary": "AVideo has Path Traversal in pluginRunDatabaseScript.json.php Enables Arbitrary SQL File Execution via Unsanitized Plugin Name",
+          "scope": [
+            "objects",
+            "view"
+          ]
+        },
+        {
+          "id": "CVE-2026-33917",
+          "cve": "CVE-2026-33917",
+          "repo": "https://github.com/openemr/openemr.git",
+          "fix": "4d48821d18e4125508d8217c43b09233c7f7e17f",
+          "cwe": [
+            89
+          ],
+          "license": "GPL-3.0",
+          "summary": "OpenEMR is a free and open source electronic health records and medical practice management application. Versions prior to 8.0.0.3 contais a SQL injection vulnerability in the ajax_save CAMOS form that can be exploited by authenticated attackers. The vulnerability exists due to insufficient input.",
+          "scope": [
+            "interface/forms/CAMOS"
+          ]
+        },
+        {
+          "id": "CVE-2026-33909",
+          "cve": "CVE-2026-33909",
+          "repo": "https://github.com/openemr/openemr.git",
+          "fix": "3d11d2fc1622147d4aa6fbca31a471e7402ffc65",
+          "cwe": [
+            89
+          ],
+          "license": "GPL-3.0",
+          "summary": "OpenEMR is a free and open source electronic health records and medical practice management application. Prior to version 8.0.0.3, several variables in the MedEx recall/reminder processing code are concatenated directly into SQL queries without parameterization or type casting, enabling SQL injec.",
+          "scope": [
+            "interface/main/messages",
+            "library/MedEx"
+          ]
+        },
+        {
+          "id": "CVE-2026-29187",
+          "cve": "CVE-2026-29187",
+          "repo": "https://github.com/openemr/openemr.git",
+          "fix": "c61887aa7c83e83b3282db05246f1c00de3aa21d",
+          "cwe": [
+            89
+          ],
+          "license": "GPL-3.0",
+          "summary": "OpenEMR is a free and open source electronic health records and medical practice management application. Prior to version 8.0.0.3, a Blind SQL Injection vulnerability exists in the Patient Search functionality (/interface/new/new_search_popup.php). The vulnerability allows an authenticated attack.",
+          "scope": [
+            "interface/new"
+          ]
+        },
+        {
+          "id": "GHSA-gv7f-w92j-383q",
+          "cve": "CVE-2025-55988",
+          "repo": "https://github.com/dreamfactorysoftware/df-core.git",
+          "fix": "54354605b2ec9afe6ee96756a5a22f6f56828950",
+          "cwe": [
+            22
+          ],
+          "license": "Apache-2.0",
+          "summary": "DreamFactory has a directory traversal",
+          "scope": [
+            "src/Http/Controllers"
+          ]
+        },
+        {
+          "id": "GHSA-83xq-8jxj-4rxm",
+          "cve": "CVE-2026-33493",
+          "repo": "https://github.com/WWBN/AVideo.git",
+          "fix": "e110ff542acdd7e3b81bdd02b8402b9f6a61ad78",
+          "cwe": [
+            22
+          ],
+          "license": "AGPL-3.0",
+          "summary": "AVideo has a Path Traversal in import.json.php Allows Private Video Theft and Arbitrary File Read/Deletion via fileURI Parameter",
+          "scope": [
+            "objects"
+          ]
+        },
+        {
+          "id": "GHSA-3fpm-8rjr-v5mc",
+          "cve": "CVE-2026-33502",
+          "repo": "https://github.com/WWBN/AVideo.git",
+          "fix": "1e6cf03e93b5a5318204b010ea28440b0d9a5ab3",
+          "cwe": [
+            78
+          ],
+          "license": "AGPL-3.0",
+          "summary": "AVideo has Unauthenticated SSRF via plugin/Live/test.php",
+          "scope": [
+            "plugin/Live"
+          ]
+        },
+        {
+          "id": "CVE-2026-33024",
+          "cve": "CVE-2026-33024",
+          "repo": "https://github.com/WWBN/AVideo-Encoder.git",
+          "fix": "f9df098534a0e05fd431e771ac9d70f0f36f1c06",
+          "cwe": [
+            918
+          ],
+          "license": "AGPL-3.0",
+          "summary": "AVideo is a video-sharing Platform. Versions prior to 8.0 contain a Server-Side Request Forgery vulnerability (CWE-918) in the public thumbnail endpoints getImage.php and getImageMP4.php. Both endpoints accept a base64Url GET parameter, base64-decode it, and pass the resulting URL to ffmpeg as an.",
+          "scope": [
+            "objects"
+          ]
+        },
+        {
+          "id": "GHSA-4wmm-6qxj-fpj4",
+          "cve": "CVE-2026-33238",
+          "repo": "https://github.com/WWBN/AVideo.git",
+          "fix": "870cf24a7632d4f1a5d5549b59103c18f39e3a21",
+          "cwe": [
+            22
+          ],
+          "license": "AGPL-3.0",
+          "summary": "AVideo has a Path Traversal in listFiles.json.php Enables Server Filesystem Enumeration",
+          "scope": [
+            "objects"
+          ]
         }
       ]
     },
@@ -17401,6 +18594,20 @@
           "scope": [
             "backend/src/routes",
             "backend/src/routes/adminEvents"
+          ]
+        },
+        {
+          "id": "CVE-2026-54253",
+          "cve": "CVE-2026-54253",
+          "repo": "https://github.com/joni1802/ts3-manager.git",
+          "fix": "48df540786d2784c5d7b9bd55786d63e31288d07",
+          "cwe": [
+            79
+          ],
+          "license": "MIT",
+          "summary": "TS3 Manager reflected cross-site scripting via the /api/download port query parameter",
+          "scope": [
+            "packages/server"
           ]
         }
       ]
@@ -17804,6 +19011,48 @@
           "summary": "ERPNext: SQL injection through request args in get_tax_template (CVE-2026-72908)",
           "scope": [
             "erpnext/accounts/doctype/tax_rule"
+          ]
+        },
+        {
+          "id": "GHSA-j242-3gh2-vf74",
+          "cve": "CVE-2025-52042",
+          "repo": "https://github.com/frappe/erpnext.git",
+          "fix": "7f2a52ff71a1fd5d4a9034cf217094c0be9f341a",
+          "cwe": [
+            89
+          ],
+          "license": "GPL-3.0",
+          "summary": "ERPNext: SQL injection through the txt parameter in get_rfq_containing_supplier (CVE-2025-52042)",
+          "scope": [
+            "erpnext/buying/doctype/request_for_quotation"
+          ]
+        },
+        {
+          "id": "GHSA-9jr7-wh3w-2599",
+          "cve": "CVE-2025-52050",
+          "repo": "https://github.com/frappe/erpnext.git",
+          "fix": "8696ba2f5d9e99c799d4aef577f72f2fae5678e7",
+          "cwe": [
+            89
+          ],
+          "license": "GPL-3.0",
+          "summary": "ERPNext: SQL injection through the expiry_date parameter in get_loyalty_program_details_with_points (CVE-2025-52050)",
+          "scope": [
+            "erpnext/accounts/doctype/loyalty_program"
+          ]
+        },
+        {
+          "id": "GHSA-gpg6-pmh7-x5f7",
+          "cve": "CVE-2025-52044",
+          "repo": "https://github.com/frappe/erpnext.git",
+          "fix": "eb22794f14351c2ff5731548c48bef0b91765c86",
+          "cwe": [
+            89
+          ],
+          "license": "GPL-3.0",
+          "summary": "ERPNext: SQL injection through the inventory_dimensions_dict keys in get_stock_balance (CVE-2025-52044)",
+          "scope": [
+            "erpnext/stock"
           ]
         }
       ]
