@@ -1863,6 +1863,48 @@
             "bbs",
             "lib/dependency"
           ]
+        },
+        {
+          "id": "CVE-2025-53908",
+          "cve": "CVE-2025-53908",
+          "repo": "https://github.com/rommapp/romm.git",
+          "fix": "baa1a9759079c36e36a9f10c920c46b57d0b6151",
+          "cwe": [
+            26
+          ],
+          "license": "AGPL-3.0",
+          "summary": "RomM is a self-hosted rom manager and player.",
+          "scope": [
+            "backend/endpoints"
+          ]
+        },
+        {
+          "id": "CVE-2022-23470",
+          "cve": "CVE-2022-23470",
+          "repo": "https://github.com/galaxyproject/galaxy.git",
+          "fix": "e5e6bda4f014f807ca77ee0cf6af777a55918346",
+          "cwe": [
+            22
+          ],
+          "license": "MIT",
+          "summary": "Galaxy is an open-source platform for data analysis.",
+          "scope": [
+            "lib/galaxy/web/framework/middleware"
+          ]
+        },
+        {
+          "id": "CVE-2022-46151",
+          "cve": "CVE-2022-46151",
+          "repo": "https://github.com/pinterest/querybook.git",
+          "fix": "88a7f10495bf5ed1a556ade51a2f2794e403c063",
+          "cwe": [
+            79
+          ],
+          "license": "Apache-2.0",
+          "summary": "Querybook: user provided data is not escaped in the error field of the auth callback url in oauth_auth.py and okta_auth.py, allowing reflected XSS.",
+          "scope": [
+            "querybook/server/app/auth"
+          ]
         }
       ]
     },
@@ -3452,6 +3494,64 @@
           "scope": [
             "src/daemon"
           ]
+        },
+        {
+          "id": "GHSA-q66g-q98c-q454",
+          "cve": "CVE-2025-62690",
+          "repo": "https://github.com/mattermost/mattermost.git",
+          "fix": "dad6bd7a1509054580a0898bbc0e026aac3b30cb",
+          "cwe": [
+            601
+          ],
+          "license": "NOASSERTION",
+          "summary": "Mattermost has missing redirect URL validation",
+          "scope": [
+            "webapp/channels/src/components/error_page"
+          ]
+        },
+        {
+          "id": "CVE-2025-27409",
+          "cve": "CVE-2025-27409",
+          "repo": "https://github.com/laurent22/joplin.git",
+          "fix": "975f16d21c6924c50dea00012e58df17161678f6",
+          "cwe": [
+            22
+          ],
+          "license": "NOASSERTION",
+          "summary": "Joplin Server path traversal when a static file path starts with css/pluginAssets or js/pluginAssets",
+          "scope": [
+            "packages/server/src/utils",
+            "packages/server/src/routes"
+          ]
+        },
+        {
+          "id": "CVE-2022-24856",
+          "cve": "CVE-2022-24856",
+          "repo": "https://github.com/flyteorg/flyteconsole.git",
+          "fix": "05b88ed2d2ecdb5d8a8404efea25414e57189709",
+          "cwe": [
+            918
+          ],
+          "license": "Apache-2.0",
+          "summary": "FlyteConsole is vulnerable to server-side request forgery (SSRF) through its open CORS proxy.",
+          "scope": [
+            "."
+          ]
+        },
+        {
+          "id": "GHSA-3593-xf56-f85v",
+          "cve": "CVE-2026-5627",
+          "repo": "https://github.com/Mintplex-Labs/anything-llm.git",
+          "fix": "3444b9b0aa6764d72d53670ab4b1aaccdc6b7017",
+          "cwe": [
+            29
+          ],
+          "license": "MIT",
+          "summary": "anything-llm: path traversal in AgentFlows loadFlow/deleteFlow lets the flow uuid read or delete arbitrary .json files",
+          "scope": [
+            "server/utils/agentFlows",
+            "server/endpoints"
+          ]
         }
       ]
     },
@@ -4046,6 +4146,34 @@
           "summary": "brilliantdirectories brilliant-directories-mcp index.js fetchImageDimensionsForUrl server-side request forgery",
           "scope": [
             "mcp"
+          ]
+        },
+        {
+          "id": "GHSA-694p-3fxc-m92h",
+          "cve": "CVE-2025-9654",
+          "repo": "https://github.com/AiondaDotCom/mcp-ssh.git",
+          "fix": "5b9b9c5b28d3f2672f356a790154ed68e17ef453",
+          "cwe": [
+            78
+          ],
+          "license": "MIT",
+          "summary": "AiondaDotCom mcp-ssh command injection vulnerability in SSH operations",
+          "scope": [
+            "."
+          ]
+        },
+        {
+          "id": "CVE-2022-24799",
+          "cve": "CVE-2022-24799",
+          "repo": "https://github.com/wireapp/wire-webapp.git",
+          "fix": "d14455252a949dc83f36d45e2babbdd9328af2a4",
+          "cwe": [
+            79
+          ],
+          "license": "GPL-3.0",
+          "summary": "wire-webapp: insufficient escaping in markdown code highlighting allows injecting and executing arbitrary HTML and JavaScript.",
+          "scope": [
+            "src/script/util"
           ]
         }
       ]
@@ -13196,6 +13324,556 @@
           "scope": [
             "plugin/Live/standAloneFiles"
           ]
+        },
+        {
+          "id": "CVE-2025-23220",
+          "cve": "CVE-2025-23220",
+          "repo": "https://github.com/LabRedesCefetRJ/WeGIA.git",
+          "fix": "1739e1589948a207b8a82b9bfe078cb826d420de",
+          "cwe": [
+            89
+          ],
+          "license": "CC-BY-4.0",
+          "summary": "WeGIA adicionar_raca.php SQL injection",
+          "scope": [
+            "dao/pet"
+          ]
+        },
+        {
+          "id": "CVE-2025-23219",
+          "cve": "CVE-2025-23219",
+          "repo": "https://github.com/LabRedesCefetRJ/WeGIA.git",
+          "fix": "ae9c859006143bd0087b3e6e48a0677e1fff5c7e",
+          "cwe": [
+            89
+          ],
+          "license": "CC-BY-4.0",
+          "summary": "WeGIA adicionar_cor.php SQL injection",
+          "scope": [
+            "dao/pet"
+          ]
+        },
+        {
+          "id": "CVE-2025-23036",
+          "cve": "CVE-2025-23036",
+          "repo": "https://github.com/LabRedesCefetRJ/WeGIA.git",
+          "fix": "8369b75f88e64916151e5413a8b7d517d438d7a9",
+          "cwe": [
+            79
+          ],
+          "license": "CC-BY-4.0",
+          "summary": "WeGIA pre_cadastro_funcionario.php reflected XSS via msg_e",
+          "scope": [
+            "html/funcionario"
+          ]
+        },
+        {
+          "id": "CVE-2025-23034",
+          "cve": "CVE-2025-23034",
+          "repo": "https://github.com/LabRedesCefetRJ/WeGIA.git",
+          "fix": "8a37021417d9c55e61392b3cc52baa3c73102bab",
+          "cwe": [
+            79
+          ],
+          "license": "CC-BY-4.0",
+          "summary": "WeGIA tags.php reflected XSS via msg_e",
+          "scope": [
+            "html/socio/sistema"
+          ]
+        },
+        {
+          "id": "CVE-2025-22615",
+          "cve": "CVE-2025-22615",
+          "repo": "https://github.com/LabRedesCefetRJ/WeGIA.git",
+          "fix": "61ae1c3bec3c76e039f5ef48bc46cea30562192e",
+          "cwe": [
+            79
+          ],
+          "license": "CC-BY-4.0",
+          "summary": "WeGIA Cadastro_Atendido.php reflected XSS via cpf",
+          "scope": [
+            "html/atendido"
+          ]
+        },
+        {
+          "id": "CVE-2024-31445",
+          "cve": "CVE-2024-31445",
+          "repo": "https://github.com/Cacti/cacti.git",
+          "fix": "fd93c6e47651958b77c3bbe6a01fff695f81e886",
+          "cwe": [
+            89
+          ],
+          "license": "GPL-2.0",
+          "summary": "Cacti automation_get_new_graphs_sql filter SQL injection",
+          "scope": [
+            "lib"
+          ]
+        },
+        {
+          "id": "CVE-2024-27096",
+          "cve": "CVE-2024-27096",
+          "repo": "https://github.com/glpi-project/glpi.git",
+          "fix": "61a0c2302b4f633f5065358adc36058e1abc37f9",
+          "cwe": [
+            89
+          ],
+          "license": "GPL-3.0",
+          "summary": "GLPI search engine sort parameter SQL injection",
+          "scope": [
+            "src"
+          ]
+        },
+        {
+          "id": "CVE-2024-22400",
+          "cve": "CVE-2024-22400",
+          "repo": "https://github.com/nextcloud/user_saml.git",
+          "fix": "b184304a476deeba36e92b70562d5de7c2f85f8a",
+          "cwe": [
+            601
+          ],
+          "license": "AGPL-3.0",
+          "summary": "Nextcloud user_saml open redirect via originalUrl",
+          "scope": [
+            "lib/Controller"
+          ]
+        },
+        {
+          "id": "GHSA-4gpr-p634-922x",
+          "cve": "CVE-2023-36806",
+          "repo": "https://github.com/contao/contao.git",
+          "fix": "5c9aff32cfc1f7dc452a045862ac2f86a6b9b4b4",
+          "cwe": [
+            79
+          ],
+          "license": "LGPL-3.0",
+          "summary": "Contao: cross-site scripting via the input unit widget (backend form field units)",
+          "scope": [
+            "core-bundle/src/Resources/contao/widgets"
+          ]
+        },
+        {
+          "id": "CVE-2023-3020",
+          "cve": "CVE-2023-3020",
+          "repo": "https://github.com/mkucej/i-librarian-free.git",
+          "fix": "3f2c64768a70fc0d529bc29d47bc706ecf26314e",
+          "cwe": [
+            79
+          ],
+          "license": "GPL-3.0",
+          "summary": "i-librarian-free: reflected cross-site scripting in the item search page (CVE-2023-3020)",
+          "scope": [
+            "app/views"
+          ]
+        },
+        {
+          "id": "CVE-2023-28843",
+          "cve": "CVE-2023-28843",
+          "repo": "https://github.com/202ecommerce/paypal.git",
+          "fix": "2f6884ea1d0fe4b58441699fcc1d6c56c7d733eb",
+          "cwe": [
+            89
+          ],
+          "license": "AFL-3.0",
+          "summary": "PrestaShop PayPal module: SQL injection through the IPN custom field and the HSS email setting (CVE-2023-28843)",
+          "scope": [
+            "."
+          ]
+        },
+        {
+          "id": "GHSA-x53v-v9xp-gf6g",
+          "cve": "CVE-2017-7241",
+          "repo": "https://github.com/mantisbt/mantisbt.git",
+          "fix": "ecef0e9b523a460709e8feedfce72f05bb30b992",
+          "cwe": [
+            79
+          ],
+          "license": null,
+          "summary": "MantisBT XSS via move_attachments_page.php",
+          "scope": [
+            "admin"
+          ]
+        },
+        {
+          "id": "GHSA-vrw6-7vgj-vj7x",
+          "cve": "CVE-2017-9068",
+          "repo": "https://github.com/modxcms/revolution.git",
+          "fix": "9c49deba325d0388f7980cfcb0ea31c93876e6f6",
+          "cwe": [
+            79
+          ],
+          "license": null,
+          "summary": "MODX Revolution Reflected XSS",
+          "scope": [
+            "setup/templates"
+          ]
+        },
+        {
+          "id": "GHSA-v7qf-22rw-chph",
+          "cve": "CVE-2017-6973",
+          "repo": "https://github.com/mantisbt/mantisbt.git",
+          "fix": "da74c5aa02bcf21cfaab1180f892c22415e5fea6",
+          "cwe": [
+            79
+          ],
+          "license": null,
+          "summary": "MantisBT XSS via adm_config_report.php's action parameter",
+          "scope": [
+            ".",
+            "core"
+          ]
+        },
+        {
+          "id": "GHSA-rv57-479x-x4qv",
+          "cve": "CVE-2016-5734",
+          "repo": "https://github.com/phpmyadmin/phpmyadmin.git",
+          "fix": "4bcc606225f15bac0b07780e74f667f6ac283da7",
+          "cwe": [
+            94
+          ],
+          "license": null,
+          "summary": "phpMyAdmin Code Injection vulnerability",
+          "scope": [
+            "libraries/controllers/table"
+          ]
+        },
+        {
+          "id": "GHSA-4w6c-3hcx-rfj5",
+          "cve": "CVE-2017-7309",
+          "repo": "https://github.com/mantisbt/mantisbt.git",
+          "fix": "e881dd79df422033bbea88914fc0a717fae40358",
+          "cwe": [
+            79
+          ],
+          "license": null,
+          "summary": "MantisBT vulnerable to XSS through config_option parameter in adm_config_report.php",
+          "scope": [
+            "."
+          ]
+        },
+        {
+          "id": "GHSA-mjp7-97w4-jwhc",
+          "cve": "CVE-2018-13055",
+          "repo": "https://github.com/mantisbt/mantisbt.git",
+          "fix": "4efac90ed89a5c009108b641e2e95683791a165a",
+          "cwe": [
+            79
+          ],
+          "license": null,
+          "summary": "MantisBT allows XSS via View Filters page",
+          "scope": [
+            "core"
+          ]
+        },
+        {
+          "id": "CVE-2025-62719",
+          "cve": "CVE-2025-62719",
+          "repo": "https://github.com/Kovah/LinkAce.git",
+          "fix": "4e0b822163ccefc2640c283ae969a39e673a0619",
+          "cwe": [
+            918
+          ],
+          "license": "GPL-3.0",
+          "summary": "LinkAce htmlKeywordsFromUrl fetches user-provided URLs without rejecting private or internal addresses (SSRF)",
+          "scope": [
+            "app/Http/Controllers"
+          ]
+        },
+        {
+          "id": "CVE-2025-62597",
+          "cve": "CVE-2025-62597",
+          "repo": "https://github.com/LabRedesCefetRJ/WeGIA.git",
+          "fix": "e41395fe6a7b4f428b1797a8d5b52e0e3dbbb3d9",
+          "cwe": [
+            79
+          ],
+          "license": "CC-BY-4.0",
+          "summary": "WeGIA reflected XSS in editar_info_pessoal.php",
+          "scope": [
+            "html/pessoa"
+          ]
+        },
+        {
+          "id": "CVE-2025-62360",
+          "cve": "CVE-2025-62360",
+          "repo": "https://github.com/LabRedesCefetRJ/WeGIA.git",
+          "fix": "7abbffd3915a64b97dde01954222fc0fbd804f70",
+          "cwe": [
+            89
+          ],
+          "license": "CC-BY-4.0",
+          "summary": "WeGIA is an open source Web Manager for Institutions with a focus on Portuguese language users.Prior to 3.5.1, a SQL Injection vulnerability was identified in the /html/funcionario",
+          "scope": [
+            "html/funcionario"
+          ]
+        },
+        {
+          "id": "CVE-2025-61606",
+          "cve": "CVE-2025-61606",
+          "repo": "https://github.com/LabRedesCefetRJ/WeGIA.git",
+          "fix": "85051ad14b1e7fa14116e74a90c0bd5480b2ec84",
+          "cwe": [
+            601
+          ],
+          "license": "CC-BY-4.0",
+          "summary": "WeGIA is an open source web manager with a focus on charitable institutions.",
+          "scope": [
+            "controle",
+            "html/funcionario"
+          ]
+        },
+        {
+          "id": "GHSA-pvwj-r85r-hx7j",
+          "cve": "CVE-2025-10003",
+          "repo": "https://github.com/AyeCode/userswp.git",
+          "fix": "9d7c694b950b23eda8194c54aeff2f70ab517c3a",
+          "cwe": [
+            89
+          ],
+          "license": "GPL-2.0",
+          "summary": "The UsersWP – Front-end login form, User Registration, User Profile & Members Directory plugin for WordPress plugin for WordPress is vulnerable to time-based SQL Injection via the ",
+          "scope": [
+            "includes"
+          ]
+        },
+        {
+          "id": "CVE-2025-58163",
+          "cve": "CVE-2025-58163",
+          "repo": "https://github.com/freescout-help-desk/freescout.git",
+          "fix": "e2de65f3f32f825b4ec5558643ed81438c9a6bc6",
+          "cwe": [
+            502
+          ],
+          "license": "AGPL-3.0",
+          "summary": "FreeScout is a free help desk and shared inbox built with PHP's Laravel framework.",
+          "scope": [
+            "app/Misc",
+            "app/Http/Controllers"
+          ]
+        },
+        {
+          "id": "CVE-2025-57764",
+          "cve": "CVE-2025-57764",
+          "repo": "https://github.com/LabRedesCefetRJ/WeGIA.git",
+          "fix": "4e9a1c170a495eb8a8433052de19990d355cb098",
+          "cwe": [
+            79
+          ],
+          "license": "CC-BY-4.0",
+          "summary": "WeGIA is a Web manager for charitable institutions.",
+          "scope": [
+            "html/geral"
+          ]
+        },
+        {
+          "id": "CVE-2025-55170",
+          "cve": "CVE-2025-55170",
+          "repo": "https://github.com/LabRedesCefetRJ/WeGIA.git",
+          "fix": "c2bd4121a2b2a076c9f2ef0bdbb46231389993c8",
+          "cwe": [
+            79
+          ],
+          "license": "CC-BY-4.0",
+          "summary": "WeGIA is an open source web manager with a focus on the Portuguese language and charitable institutions.",
+          "scope": [
+            "html"
+          ]
+        },
+        {
+          "id": "CVE-2025-55169",
+          "cve": "CVE-2025-55169",
+          "repo": "https://github.com/LabRedesCefetRJ/WeGIA.git",
+          "fix": "e8476168171de2f3e047ed92bbc264c981b416b1",
+          "cwe": [
+            22,
+            287
+          ],
+          "license": "CC-BY-4.0",
+          "summary": "WeGIA is an open source web manager with a focus on the Portuguese language and charitable institutions.",
+          "scope": [
+            "html/socio/sistema"
+          ]
+        },
+        {
+          "id": "CVE-2025-53525",
+          "cve": "CVE-2025-53525",
+          "repo": "https://github.com/LabRedesCefetRJ/WeGIA.git",
+          "fix": "45695edc5ff7689f14efcfddb37e0323df34e184",
+          "cwe": [
+            79
+          ],
+          "license": "CC-BY-4.0",
+          "summary": "WeGIA is a web manager for charitable institutions.",
+          "scope": [
+            "html/atendido"
+          ]
+        },
+        {
+          "id": "GHSA-5j49-q8fx-ph3m",
+          "cve": "CVE-2025-34292",
+          "repo": "https://github.com/BeWelcome/rox.git",
+          "fix": "c60bf04c2464c4bfb6cfed6372a2890ca2d0c585",
+          "cwe": [
+            502
+          ],
+          "license": "GPL-2.0",
+          "summary": "Rox, the software running BeWelcome, contains a PHP object injection vulnerability resulting from deserialization of untrusted data.",
+          "scope": [
+            "tools/services"
+          ]
+        },
+        {
+          "id": "GHSA-929w-9gh4-883v",
+          "cve": "CVE-2025-0859",
+          "repo": "https://github.com/BoldGrid/post-and-page-builder.git",
+          "fix": "f48b71fb1cf128e58d2c09967b323f872487e3a4",
+          "cwe": [
+            22
+          ],
+          "license": "GPL-2.0",
+          "summary": "The Post and Page Builder by BoldGrid is vulnerable to Path Traversal via the template_via_url() function.",
+          "scope": [
+            "includes"
+          ]
+        },
+        {
+          "id": "CVE-2022-31029",
+          "cve": "CVE-2022-31029",
+          "repo": "https://github.com/pi-hole/AdminLTE.git",
+          "fix": "5e46f5e02317cb27fbcde86be1840d9c6c44b861",
+          "cwe": [
+            79
+          ],
+          "license": "NOASSERTION",
+          "summary": "AdminLTE is a Pi-hole Dashboard for stats and configuration; inserting code in the \"Domain to look for\" field executes it (XSS).",
+          "scope": [
+            "scripts/pi-hole/php"
+          ]
+        },
+        {
+          "id": "GHSA-4fh8-fjgg-4q2v",
+          "cve": "CVE-2025-7504",
+          "repo": "https://github.com/akirk/friends.git",
+          "fix": "b6b02c93a669a0abdb9a6e0a8e10f4bd4f9885cd",
+          "cwe": [
+            502
+          ],
+          "license": "GPL-2.0",
+          "summary": "The Friends plugin for WordPress is vulnerable to PHP Object Injection via deserialization of untrusted input of the query_vars parameter.",
+          "scope": [
+            "includes"
+          ]
+        },
+        {
+          "id": "CVE-2025-53377",
+          "cve": "CVE-2025-53377",
+          "repo": "https://github.com/LabRedesCefetRJ/WeGIA.git",
+          "fix": "8ab726c9f4d0fce7ad6c66640c3126f95f73ddd7",
+          "cwe": [
+            79
+          ],
+          "license": "CC-BY-4.0",
+          "summary": "WeGIA is a web manager for charitable institutions. A reflected Cross-Site Scripting (XSS) vulnerability was identified in the cadastro_dependente_pessoa_nova.php endpoint, in the id_funcionario parameter.",
+          "scope": [
+            "html/funcionario"
+          ]
+        },
+        {
+          "id": "CVE-2025-50201",
+          "cve": "CVE-2025-50201",
+          "repo": "https://github.com/LabRedesCefetRJ/WeGIA.git",
+          "fix": "45f32ad1d52775fc99f3c90075c8136c6d4d1d3d",
+          "cwe": [
+            78
+          ],
+          "license": "CC-BY-4.0",
+          "summary": "WeGIA is a web manager for charitable institutions. An OS Command Injection vulnerability was identified in the /html/configuracao/debug_info.php endpoint, in the branch parameter.",
+          "scope": [
+            "html/configuracao"
+          ]
+        },
+        {
+          "id": "CVE-2025-48940",
+          "cve": "CVE-2025-48940",
+          "repo": "https://github.com/mybb/mybb.git",
+          "fix": "6e6cfbd524d9101b51e1278ecf520479b64b0f00",
+          "cwe": [
+            22
+          ],
+          "license": "LGPL-3.0",
+          "summary": "MyBB is free and open source forum software. The upgrade component does not validate user input properly, which allows attackers to perform local file inclusion (LFI) via a specially crafted parameter value.",
+          "scope": [
+            "install"
+          ]
+        },
+        {
+          "id": "GHSA-gx4m-rf3m-46fm",
+          "cve": "CVE-2025-5062",
+          "repo": "https://github.com/woocommerce/woocommerce.git",
+          "fix": "057cd357ad77d395ea72f3e2f2ac9174421e0773",
+          "cwe": [
+            79
+          ],
+          "license": "GPL-2.0",
+          "summary": "The WooCommerce plugin for WordPress is vulnerable to PostMessage-Based Cross-Site Scripting via the 'customize-store' page due to insufficient input sanitization and output escaping on PostMessage data.",
+          "scope": [
+            "plugins/woocommerce-admin/client/customize-store"
+          ]
+        },
+        {
+          "id": "CVE-2025-46729",
+          "cve": "CVE-2025-46729",
+          "repo": "https://github.com/julmud/phpDVDProfiler.git",
+          "fix": "c97e4b577969d5f6ca8171333b362fcdbec838a7",
+          "cwe": [
+            79
+          ],
+          "license": "MIT",
+          "summary": "phpDVDProfiler: cross-site scripting in the search function.",
+          "scope": [
+            "."
+          ]
+        },
+        {
+          "id": "CVE-2025-46828",
+          "cve": "CVE-2025-46828",
+          "repo": "https://github.com/LabRedesCefetRJ/WeGIA.git",
+          "fix": "214dab59509bd3637f94adf381298c12da4ff80f",
+          "cwe": [
+            89
+          ],
+          "license": "CC-BY-4.0",
+          "summary": "WeGIA is a web manager for charitable institutions. An unauthenticated SQL Injection vulnerability was identified in the /html/socio/sistema/get_socios.php endpoint, in the query parameter.",
+          "scope": [
+            "html/socio/sistema"
+          ]
+        },
+        {
+          "id": "CVE-2025-27133",
+          "cve": "CVE-2025-27133",
+          "repo": "https://github.com/LabRedesCefetRJ/WeGIA.git",
+          "fix": "619ead748e18e685459c6dc3c226e621b9ff5403",
+          "cwe": [
+            89
+          ],
+          "license": "CC-BY-4.0",
+          "summary": "WeGIA before 3.2.15: SQL injection in the adicionar_tipo_exame.php endpoint, in the tipo_exame parameter.",
+          "scope": [
+            "dao/pet"
+          ]
+        },
+        {
+          "id": "CVE-2025-24902",
+          "cve": "CVE-2025-24902",
+          "repo": "https://github.com/LabRedesCefetRJ/WeGIA.git",
+          "fix": "f535e873a8f26fe413d21f22e3eacc8c79b2fa7f",
+          "cwe": [
+            89
+          ],
+          "license": "CC-BY-4.0",
+          "summary": "WeGIA before 3.2.12: SQL injection in the salvar_cargo.php endpoint, through the value and id_cargo request parameters.",
+          "scope": [
+            "html/geral"
+          ]
         }
       ]
     },
@@ -18467,6 +19145,276 @@
           "scope": [
             "objects"
           ]
+        },
+        {
+          "id": "CVE-2025-23218",
+          "cve": "CVE-2025-23218",
+          "repo": "https://github.com/LabRedesCefetRJ/WeGIA.git",
+          "fix": "7465f785651c0cff65059bba96b015ab54235de4",
+          "cwe": [
+            89
+          ],
+          "license": "CC-BY-4.0",
+          "summary": "WeGIA adicionar_especie.php SQL injection",
+          "scope": [
+            "dao/pet"
+          ]
+        },
+        {
+          "id": "CVE-2025-23030",
+          "cve": "CVE-2025-23030",
+          "repo": "https://github.com/LabRedesCefetRJ/WeGIA.git",
+          "fix": "420b88e7aceed53c42e9eff7d21beee8465f93b8",
+          "cwe": [
+            79
+          ],
+          "license": "CC-BY-4.0",
+          "summary": "WeGIA cadastro_funcionario.php reflected XSS via cpf",
+          "scope": [
+            "html/funcionario"
+          ]
+        },
+        {
+          "id": "CVE-2025-22619",
+          "cve": "CVE-2025-22619",
+          "repo": "https://github.com/LabRedesCefetRJ/WeGIA.git",
+          "fix": "f1233c30f00398f7a02fd9dd9cd46fb35098f2a4",
+          "cwe": [
+            79
+          ],
+          "license": "CC-BY-4.0",
+          "summary": "WeGIA editar_permissoes.php reflected XSS via msg_c",
+          "scope": [
+            "html/geral"
+          ]
+        },
+        {
+          "id": "CVE-2025-22617",
+          "cve": "CVE-2025-22617",
+          "repo": "https://github.com/LabRedesCefetRJ/WeGIA.git",
+          "fix": "35d374736cec39082ed297bb3cd55fa6286050ad",
+          "cwe": [
+            79
+          ],
+          "license": "CC-BY-4.0",
+          "summary": "WeGIA reflected cross-site scripting vulnerability",
+          "scope": [
+            "html/socio/sistema"
+          ]
+        },
+        {
+          "id": "GHSA-cgrv-6h2h-6f7v",
+          "cve": "CVE-2017-9067",
+          "repo": "https://github.com/modxcms/revolution.git",
+          "fix": "cb4c684e953d9c215ddd19f358169e563b9f4019",
+          "cwe": [
+            22
+          ],
+          "license": null,
+          "summary": "MODX Revolution Directory Traversal Vulnerability",
+          "scope": [
+            "setup/includes"
+          ]
+        },
+        {
+          "id": "GHSA-22wj-58v7-9wh8",
+          "cve": "CVE-2016-9472",
+          "repo": "https://github.com/revive-adserver/revive-adserver.git",
+          "fix": "14ff73f07783fbbb9c40b77add75e68bc5f10ec6",
+          "cwe": [
+            79
+          ],
+          "license": null,
+          "summary": "Revive Adserver Reflected XSS in the installer",
+          "scope": [
+            "lib/templates/wizard/install"
+          ]
+        },
+        {
+          "id": "GHSA-632q-77qj-c89q",
+          "cve": "CVE-2024-28710",
+          "repo": "https://github.com/LimeSurvey/LimeSurvey.git",
+          "fix": "c2fd60f94bc1db275f20cbb27a3135a9bdfb7f10",
+          "cwe": [
+            79
+          ],
+          "license": "NOASSERTION",
+          "summary": "LimeSurvey Cross Site Scripting vulnerability",
+          "scope": [
+            "application/controllers"
+          ]
+        },
+        {
+          "id": "CVE-2025-62358",
+          "cve": "CVE-2025-62358",
+          "repo": "https://github.com/LabRedesCefetRJ/WeGIA.git",
+          "fix": "eddb9b134883cac5d0de770bfcca6e05bfcbd684",
+          "cwe": [
+            79
+          ],
+          "license": "CC-BY-4.0",
+          "summary": "WeGIA is an open source Web Manager for Institutions with a focus on Portuguese language users.",
+          "scope": [
+            "html/configuracao",
+            "html/geral"
+          ]
+        },
+        {
+          "id": "CVE-2025-62178",
+          "cve": "CVE-2025-62178",
+          "repo": "https://github.com/LabRedesCefetRJ/WeGIA.git",
+          "fix": "e39390f2c0172e8a127b9437e15e71ac4a0e77cf",
+          "cwe": [
+            79
+          ],
+          "license": "CC-BY-4.0",
+          "summary": "WeGIA is an open source Web Manager for Institutions with a focus on Portuguese language users.",
+          "scope": [
+            "html/atendido"
+          ]
+        },
+        {
+          "id": "CVE-2025-62177",
+          "cve": "CVE-2025-62177",
+          "repo": "https://github.com/LabRedesCefetRJ/WeGIA.git",
+          "fix": "017fdd71380ab898570752aebc3fe1ef318a5d0d",
+          "cwe": [
+            89
+          ],
+          "license": "CC-BY-4.0",
+          "summary": "WeGIA is an open source Web Manager for Institutions with a focus on Portuguese language users.",
+          "scope": [
+            "html/funcionario"
+          ]
+        },
+        {
+          "id": "CVE-2025-61603",
+          "cve": "CVE-2025-61603",
+          "repo": "https://github.com/LabRedesCefetRJ/WeGIA.git",
+          "fix": "84958eed73741a544859eea297908db3b83b3833",
+          "cwe": [
+            89
+          ],
+          "license": "CC-BY-4.0",
+          "summary": "WeGIA is a Web manager for charitable institutions.",
+          "scope": [
+            "classes",
+            "controle",
+            "dao"
+          ]
+        },
+        {
+          "id": "CVE-2025-55167",
+          "cve": "CVE-2025-55167",
+          "repo": "https://github.com/LabRedesCefetRJ/WeGIA.git",
+          "fix": "cb7f5e2b98ef6087b80659627f368612e3c535f3",
+          "cwe": [
+            89
+          ],
+          "license": "CC-BY-4.0",
+          "summary": "WeGIA is an open source web manager with a focus on the Portuguese language and charitable institutions.",
+          "scope": [
+            "html/funcionario"
+          ]
+        },
+        {
+          "id": "CVE-2025-53526",
+          "cve": "CVE-2025-53526",
+          "repo": "https://github.com/LabRedesCefetRJ/WeGIA.git",
+          "fix": "f8cf5d0473334e6c28ea7f604da11ee2a7b419df",
+          "cwe": [
+            79
+          ],
+          "license": "CC-BY-4.0",
+          "summary": "WeGIA is a web manager for charitable institutions.",
+          "scope": [
+            "controle/memorando",
+            "dao/memorando"
+          ]
+        },
+        {
+          "id": "GHSA-gr6v-3pmp-996p",
+          "cve": "CVE-2025-62671",
+          "repo": "https://github.com/wikimedia/mediawiki-extensions-Cargo.git",
+          "fix": "e50915626c0d9a7b222dabc94ddfcb516caf557d",
+          "cwe": [
+            79
+          ],
+          "license": "GPL-2.0",
+          "summary": "Cargo Mediawiki Extension vulnerable to Cross-site Scripting",
+          "scope": [
+            "drilldown"
+          ]
+        },
+        {
+          "id": "GHSA-26rv-qwc7-28pf",
+          "cve": "CVE-2025-10142",
+          "repo": "https://github.com/r-martins/PagBank-WooCommerce.git",
+          "fix": "a9c3352fae0bb17b4c359ebe212bf4652e756b43",
+          "cwe": [
+            89
+          ],
+          "license": "GPL-3.0",
+          "summary": "The PagBank / PagSeguro Connect para WooCommerce plugin for WordPress is vulnerable to SQL Injection via the 'status' parameter in all versions up to, and including, 4.44.3 due to insufficient escaping on the user supplied parameter and lack of sufficient prep",
+          "scope": [
+            "src/Connect/Recurring"
+          ]
+        },
+        {
+          "id": "GHSA-mqhg-76g5-3rxv",
+          "cve": "CVE-2025-50428",
+          "repo": "https://github.com/RaspAP/raspap-webgui.git",
+          "fix": "52a4acced8e2712cd5fc8811abeeea414b3197a0",
+          "cwe": [
+            77
+          ],
+          "license": "GPL-3.0",
+          "summary": "In RaspAP raspap-webgui 3.3.2 and earlier, a command injection vulnerability exists in the includes/hostapd.php script.",
+          "scope": [
+            "includes"
+          ]
+        },
+        {
+          "id": "GHSA-rhpm-63w5-79rg",
+          "cve": "CVE-2024-23173",
+          "repo": "https://github.com/wikimedia/mediawiki-extensions-Cargo.git",
+          "fix": "e4f0b7fb11da0e4b18f2c416101965e417ba3bd2",
+          "cwe": [
+            79
+          ],
+          "license": "NOASSERTION",
+          "summary": "MediaWiki Cargo Extension Cross-site Scripting vulnerability",
+          "scope": [
+            "drilldown"
+          ]
+        },
+        {
+          "id": "GHSA-8gcm-9r6g-8j3f",
+          "cve": "CVE-2025-1741",
+          "repo": "https://github.com/b1gMail-OSS/b1gMail.git",
+          "fix": "4816c8b748f6a5b965c8994e2cf10861bf6e68aa",
+          "cwe": [
+            502
+          ],
+          "license": "GPL-2.0",
+          "summary": "b1gMail up to 7.4.1-pl1: the admin users page unserializes the query/q request argument, leading to PHP object injection.",
+          "scope": [
+            "src/admin"
+          ]
+        },
+        {
+          "id": "GHSA-gjhr-phq2-8mhr",
+          "cve": "CVE-2025-1128",
+          "repo": "https://github.com/wpeverest/everest-forms.git",
+          "fix": "3252df7f5cfc1144635b9a64260930beb9d96bf9",
+          "cwe": [
+            434
+          ],
+          "license": "NOASSERTION",
+          "summary": "The Everest Forms WordPress plugin (through 3.0.9.4) allows arbitrary file upload, read and deletion through missing file type and path validation in EVF_Form_Fields_Upload::format.",
+          "scope": [
+            "includes/abstracts"
+          ]
         }
       ]
     },
@@ -19054,6 +20002,21 @@
           "scope": [
             "erpnext/stock"
           ]
+        },
+        {
+          "id": "CVE-2025-59835",
+          "cve": "CVE-2025-59835",
+          "repo": "https://github.com/langbot-app/LangBot.git",
+          "fix": "1191b34fd478bb11bcffa0f7f0b9f6bd4f7af6b0",
+          "cwe": [
+            23,
+            434
+          ],
+          "license": "Apache-2.0",
+          "summary": "LangBot is a global IM bot platform designed for LLMs.",
+          "scope": [
+            "pkg/api/http/controller/groups"
+          ]
         }
       ]
     },
@@ -19231,6 +20194,34 @@
             "src"
           ],
           "cve": "CVE-2026-7206"
+        },
+        {
+          "id": "GHSA-5cgr-j3jf-jw3v",
+          "cve": "CVE-2025-68143",
+          "repo": "https://github.com/modelcontextprotocol/servers.git",
+          "fix": "eac56e7bcde48fb64d5a973924d05d69a7d876e6",
+          "cwe": [
+            22
+          ],
+          "license": "NOASSERTION",
+          "summary": "mcp-server-git's unrestricted git_init tool allows repository creation at arbitrary filesystem locations",
+          "scope": [
+            "src/git/src/mcp_server_git"
+          ]
+        },
+        {
+          "id": "GHSA-79v7-5h8q-v77j",
+          "cve": "CVE-2026-152638",
+          "repo": "https://github.com/EDM115/unzip-bot.git",
+          "fix": "699e300758be7e94554e64f0529b6f3a1a529fc1",
+          "cwe": [
+            22
+          ],
+          "license": "MIT",
+          "summary": "EDM115 unzip-bot before 7.4.1: path traversal (CVE-2026-152638)",
+          "scope": [
+            "unzipbot/modules"
+          ]
         }
       ]
     }
