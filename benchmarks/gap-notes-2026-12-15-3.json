@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2026-12-15-3",
-  "status": "research only: not read yet",
+  "status": "read 2026-12-16 (PLAN.md step 188)",
   "method": "Row 1 of ~/codewatch-research/gaps/misses.tsv, the cluster row (task=cluster, language=python, id=python-misses; it was the file's only row, and the section 9 rule makes a cluster row the whole run). Read all 57 cases of gaps/python-missed.tsv through their notes: the original missed note plus every later note, the newest recheck or check-quotes note deciding and any check-quotes correction applied; also read the shared sources, propagators, sanitizers and sinks in catalog/codewatch/rules/python-web.yml that the newest notes cite, to state each change precisely. No code was fetched: every note was settled by its own quotes except the two listed as unexplained. Grouped each case by the one change to codewatch that would find it: 57 cases in 10 groups plus 2 unexplained; 44 of the 57 are in cve-pairs-python. Changes since the 2026-12-08 cluster note: six new cases (6x95, wwxm, CVE-2026-54343, CVE-2026-55421, pr97, c5px); 96p7 moved from source to functions and 3j25 from check to functions after their newest rechecks; j72v joined f8fh as unexplained (both horizon rechecks say their reason no longer holds and ask for a re-scan).",
   "notes": [
     {

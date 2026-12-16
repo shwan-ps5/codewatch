@@ -3364,3 +3364,11 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    CVE-2026-55421 missed), so 87 of 124 is the 70% target once these six are scored. netbox's seven dcim/views.py
    open-redirect findings came back as "new"; they have come and gone on alternate nights since 2026-12-09 with
    the code unchanged, as before.
+
+188. **Gap notes 2026-12-15-1 to -3 read** (2026-12-16). Twelve notes on the cases first scored on 2026-12-14, a quote
+   check of three, and the weekly cluster of the Python misses (57 cases in 10 groups, 2 unexplained). The cluster
+   again puts following a value across the project's own functions first (16 cases in the suite), then sources
+   the rules don't spell out (8). Leads checked against the code: gemini-bridge GHSA-c5px's MCP argument is
+   annotated `list[str] | None`, which python-web.yml:176's regex doesn't take (the quote check corrected the line
+   number from 177 to 176); a small change for a later rule session. Frappe LMS CVE-2026-54343's source is the
+   framework's page renderer (self.path set by Frappe's dispatcher), joining the "framework" group with CherryPy.
