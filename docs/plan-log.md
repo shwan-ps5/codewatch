@@ -3342,3 +3342,25 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    insufficient-rsa-key-size (`p/default`, fetched at run time) began firing on the CWE-326 files. That is the drift
    step 97's caveat describes; held-out suites aren't tuned on, so it is recorded and the README says so.
    GHSA-9f2v's still-flagged fix flapped on and off over three nights with no rule change (Semgrep under load).
+
+187. **Research batches 2026-12-15 new-2 to new-13 reviewed** (2026-12-15; 12 batches, 88 accepted by the agents
+   once a repeat is dropped, 39 of them blind and added unread). Every open fix commit is within the size limits
+   with one parent. 49 open cases accepted, 6 of them Python: ERPNext GHSA-p27p, CVE-2025-52040, GHSA-hgxj,
+   GHSA-7rv5 and GHSA-2v7w (whitelisted handlers formatting request values into SQL; the fixes move to frappe.qb or
+   bind) and gnuboard g6 GHSA-896v (a FastAPI form field passed to RedirectResponse). JS: MissionSquad mcp-api
+   GHSA-pcgr, Dashy CVE-2026-55592, OpenCTI CVE-2025-61782 and summarize GHSA-8jr4. The other 39 are PHP (Chamilo,
+   OpenEMR, iTop, AVideo, CubeCart, Craft Commerce and others). AVideo GHSA-8p58's stream name is read in
+   plugin/Live/on_publish.php, so its scope adds plugin/Live (step 180). Where an escaper for another context was
+   in the way (Security::remove_XSS before exec() or a Location header, a tag strip before SQL), the case is
+   accepted: no check for that sink was there. Rejected at review, 12:
+   - an existing check made stricter: AVideo GHSA-9x67 and Wallos CVE-2026-27479 (redirect hops re-checked after
+     an existing SSRF test), AVideo GHSA-4jw9 (a `../` strip replaced), Roundcube GHSA-8j8w (preg_replace already
+     applied), AVideo-Encoder CVE-2026-33025 and ITFlow CVE-2026-54596 (SQL escaping replaced by an allowlist), AVideo
+     GHSA-584p (setClean_name() already reduces the value to word characters and dashes);
+   - outside the list: WebErpMesv2 CVE-2026-22789 and AVideo GHSA-8wf4 (CWE-434), Kanboard CVE-2026-21880 (LDAP
+     counts for Python only), anything-llm GHSA-3593 (CWE-29 as labelled);
+   - Chamilo CVE-2025-50193, whose fix commit is CVE-2025-50195's (kept).
+   Nightly 2026-12-15: Python 74 of 118 (Frappe HRMS CVE-2026-54524 found on its first night; Frappe LMS and openedx
+   CVE-2026-55421 missed), so 87 of 124 is the 70% target once these six are scored. netbox's seven dcim/views.py
+   open-redirect findings came back as "new"; they have come and gone on alternate nights since 2026-12-09 with
+   the code unchanged, as before.
