@@ -3372,3 +3372,27 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    annotated `list[str] | None`, which python-web.yml:176's regex doesn't take (the quote check corrected the line
    number from 177 to 176); a small change for a later rule session. Frappe LMS CVE-2026-54343's source is the
    framework's page renderer (self.path set by Frappe's dispatcher), joining the "framework" group with CherryPy.
+
+189. **Research batches 2026-12-16 new to new-12 reviewed** (2026-12-16; 12 batches, 78 accepted by the agents, 22
+   blind and added unread). Every open fix commit is within the size limits with one parent. 47 open cases
+   accepted, 3 of them Python: RomM CVE-2025-53908 (a FastAPI path parameter joined to the assets root and served
+   with FileResponse), Galaxy CVE-2022-23470 (the static middleware's PATH_INFO joined and opened) and Querybook
+   CVE-2022-46151 (the OAuth callback's error parameter in an f-string HTML response). JS: Mattermost GHSA-q66g
+   (returnTo into a router Link; `//host` leaves the site), Joplin CVE-2025-27409, flyteconsole CVE-2022-24856
+   (scope set to the repository root, where the proxy lives); -nonhttp: mcp-ssh GHSA-694p and wire-webapp
+   CVE-2022-24799 (a received chat message). The other 39 are PHP, 20 of them WeGIA.
+   CWE labels: RomM is CWE-26 and anything-llm GHSA-3593 CWE-29, both children of 22 in the catalog
+   (standards.json cwe_parents, which the scorer follows), so they count as path traversal. Step 187's rejection of
+   GHSA-3593 for its label is reversed and the case added to cve-pairs-javascript.
+   Rejected at review, 9:
+   - stored data: CVAT CVE-2022-31188 (URLs saved with the task, fetched by the job), WeGIA CVE-2025-57762, Nextcloud
+     Talk CVE-2022-24887 and CVE-2021-41180 (values kept in a system message);
+   - no request source or listed sink: dashboards-reporting GHSA-9xrv (the user's own editor preview), BoldGrid
+     GHSA-95gx (an upload stored with the claimed type);
+   - an existing escape corrected: OpenEMR CVE-2025-29772 (fixquotes() to js_escape());
+   - outside the list: EspoCRM CVE-2025-52575 (LDAP in PHP), YesWiki GHSA-88xg (CWE-116).
+   Nightly 2026-12-16: Python 79 of 124, five of step 187's six cases found on their first night (gnuboard GHSA-896v
+   missed). ERPNext GHSA-hgxj's fix is still flagged at queries.py:626: the query still interpolates `{searchfield}`,
+   which the handler's @frappe.validate_and_sanitize_search_inputs decorator checks before the body runs. A
+   sanitizer lead for a rule session. netbox's dcim/views.py findings went again; the nightly now says Semgrep gave
+   up on rules in that file, which explains the alternating nights.
