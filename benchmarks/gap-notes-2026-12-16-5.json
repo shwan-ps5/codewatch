@@ -1,0 +1,93 @@
+{
+  "batch": "gap-notes-2026-12-16-5",
+  "status": "research only: not read yet",
+  "method": "All five rows of ~/codewatch-research/gaps/misses.tsv at 10:30 on 2026-12-16 (the file holds exactly these five, all task missed, all cve-pairs-php); none was left for a later run. Read for every case: the fix commit's diff (gh api repos/O/R/commits/SHA; the two whole-file diffs caused by line endings were re-diffed against the files fetched at ?ref=PARENT and ?ref=fix) and the parent-side lines around each hunk: objects/subscribe.php, objects/subscribe.json.php and objects/subscribe.php's toggle(), pnadmin.php's postcalendar_admin_categoriesUpdate() and pnVarCleanFromInput() argument list, plugin/Live/on_publish.php, plugin/Live/Objects/LiveTransmitionHistory.php and LiveTransmition.php, plugin/BulkEmbed/save.json.php, plugin/Live/standAloneFiles/saveDVR.json.php. The GHSA descriptions came from ~/advisory-database and the CVE-2026-33914 description from the local ~/cvelistV5 clone; both gave the entry points where the diff alone did not. Current PHP rules (catalog/codewatch/rules/php-web.yml) were read to name what is missing: the SQL sink list has no DAL-wrapper call, and the SSRF sink list has no file_get_contents() or project URL-fetch helper. Every note is sure.",
+  "notes": [
+    {
+      "id": "GHSA-ffr8-fxhv-fv8h",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        89
+      ],
+      "category": "functions",
+      "source": "objects/subscribe.json.php:40 $subscribe = new Subscribe(0, $_POST['email'], $_POST['user_id'], User::getId()); the body is a JSON object copied into $_POST at :10-15 (url_get_contents('php://input') + _json_decode) and a GET query copied at :19-21, so a POST or GET parameter reaches it",
+      "sink": "objects/subscribe.php:88 $sql = \"INSERT INTO subscribes ( users_id, email,status,ip, created, modified, subscriber_users_id) VALUES ('{$this->users_id}','{$this->email}', ...)\"; then :90 $saved = sqlDAL::writeSql($sql);",
+      "between": "the constructor (objects/subscribe.php:27-40) keeps the raw value on the object at :34 $this->users_id = $user_id; objects/subscribe.json.php:41 calls $subscribe->toggle(), which at :345-353 calls $this->save(); the INSERT at :88 interpolates the stored property. Two things stop a rule: the value crosses the entry file, the constructor and two methods (the PHP rules are interprocedural: false), and the DAL call sqlDAL::writeSql() is neither a mysqli/pg function nor an object query method the SQL rule lists, so it is not a known sink either",
+      "fix": "save() builds the UPDATE and INSERT with ? placeholders and passes intval($this->users_id), intval($this->id) and intval($this->subscriber_users_id) to sqlDAL::writeSql()",
+      "probe": "<?php\n$subscribe = new Subscription(0, $_POST['email'], $_POST['user_id']);\n$subscribe->toggle();\n\nclass Subscription\n{\n    protected $users_id;\n\n    public function __construct($id, $email, $user_id)\n    {\n        $this->users_id = $user_id;\n    }\n\n    public function toggle()\n    {\n        $this->save();\n    }\n\n    public function save()\n    {\n        $sql = \"INSERT INTO subscribes (users_id, email) VALUES ('{$this->users_id}', '{$this->email}')\";\n        return sqlDAL::writeSql($sql);\n    }\n}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-33914",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        89
+      ],
+      "category": "functions",
+      "source": "interface/main/calendar/modules/PostCalendar/pnadmin.php:261-271 [$id, $del, $name, ..., $dels, ...] = pnVarCleanFromInput('id', 'del', 'name', ..., 'dels', ...) in postcalendar_admin_categoriesUpdate(); PostNuke's pnVarCleanFromInput reads the request (POST/GET) and strips only HTML, so $dels is the attacker's comma-separated category ids",
+      "sink": "interface/main/calendar/modules/PostCalendar/pnadmin.php:376 $delete = \"DELETE FROM $pntable[postcalendar_categories] WHERE pc_catid IN ($dels)\"; then :382 pnModAPIFunc(__POSTCALENDAR__, 'admin', 'deleteCategories', ['delete' => $delete]); the statement is executed in the PostCalendar admin API's deleteCategories() (DBAL executeStatement(), per the CVE description)",
+      "between": "same function: $dels is interpolated into the DELETE string at :376 and handed to pnModAPIFunc() at :382; the SQL is never executed in this file, so the flow crosses into the module API's deleteCategories(), which is where executeStatement() runs. Two causes: the request API pnVarCleanFromInput() is not a source codewatch knows, and the dangerous call (executeStatement) is reached through pnModAPIFunc() in another file, which the interprocedural: false PHP rules cannot follow",
+      "fix": "intvals each id before building the DELETE: $safeDels = implode(',', array_map(intval(...), explode(',', $dels))); $delete = \"... IN ($safeDels)\"",
+      "probe": "<?php\nfunction categories_update()\n{\n    [$id, $dels] = pnVarCleanFromInput('id', 'dels');\n    $delete = \"DELETE FROM categories WHERE pc_catid IN ($dels)\";\n    pnModAPIFunc('Calendar', 'admin', 'deleteCategories', ['delete' => $delete]);\n}\n\nfunction delete_categories($args)\n{\n    return $conn->executeStatement($args['delete']);\n}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-8p58-35c3-ccxx",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        89
+      ],
+      "category": "functions",
+      "source": "plugin/Live/on_publish.php:117 $_POST['name'] = preg_replace(\"/[&=]/\", '', $_POST['name']); (the name arrives as $_POST['name'], or is copied from $_GET['name']/['key']/the p parameter at :100-113), then :120 $activeLive = LiveTransmitionHistory::getLatest($_POST['name'], $live_servers_id, ...) and :146 LiveTransmition::keyExists($_POST['name'])",
+      "sink": "plugin/Live/Objects/LiveTransmitionHistory.php:518 $sql .= \" ORDER BY (lth.`key` = '{$key}') DESC, lth.created DESC LIMIT 1\"; (:495 the same key in a LIKE '{$key}%') and :522 $res = sqlDAL::readSql($sql); also plugin/Live/Objects/LiveTransmition.php:301 . \" WHERE  `key` = '$key' ...\" then :303 sqlDAL::readSql($sql)",
+      "between": "the stream key is cleaned only by the preg_replace() denylist at :117, which removes two characters and leaves quotes; it is then passed as an argument into the two object classes, where the key is interpolated into the SQL. The flow crosses files (on_publish.php -> Objects/LiveTransmitionHistory.php, Objects/LiveTransmition.php) and ends in sqlDAL::readSql(), a project DAL wrapper that is not one of the rule's sinks",
+      "fix": "both classes bind the key with sqlDAL placeholders ('s' with [$key], [$key.'%']) in getLatest(), getLatestFromKey() and keyExists()",
+      "probe": "<?php\n$_POST['name'] = preg_replace(\"/[&=]/\", '', $_POST['name']);\n$latest = TransmitionHistory::getLatest($_POST['name']);\n\nclass TransmitionHistory\n{\n    public static function getLatest($key)\n    {\n        $sql = \"SELECT * FROM history WHERE `key` LIKE '{$key}%' \"\n             . \"ORDER BY (`key` = '{$key}') DESC LIMIT 1\";\n        $res = sqlDAL::readSql($sql);\n        return sqlDAL::fetchAssoc($res);\n    }\n}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-66cw-h2mj-j39p",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        918
+      ],
+      "category": "sink",
+      "source": "plugin/BulkEmbed/save.json.php:56 else if (!empty($_POST['itemsToSave'])) { then :68 foreach ($_POST['itemsToSave'] as $value) and :93 $thumbs = $value['thumbs']; (each item's thumbs URL is a POST body field; :70 passes it through xss_esc(), an HTML escaper)",
+      "sink": "plugin/BulkEmbed/save.json.php:95 $contentThumbs = url_get_contents($thumbs); then :97-98 make_path($poster); file_put_contents($poster, $contentThumbs); - the server fetches the URL the request chose and stores the response as the video's poster",
+      "between": "the thumbs value is read from the nested $_POST array reached through foreach ($_POST['itemsToSave'] as $value) at :68, then only xss_esc() (HTML entity encoding) is applied at :70, which does nothing for a URL; the fetch goes through the project helper url_get_contents(), whose body is curl/file_get_contents in the project's own function library, not a call the SSRF rule lists (it knows curl_init, wp_remote_*, Http::get, client->request). No host check on the way",
+      "fix": "wraps the fetch: if (!isSSRFSafeURL($thumbs)) { _error_log(...blocked...); } else { $contentThumbs = url_get_contents($thumbs); ... }",
+      "probe": "<?php\n$poster = $path . '.jpg';\nforeach ($_POST['itemsToSave'] as $value) {\n    foreach ($value as $key => $item) {\n        $value[$key] = xss_esc($item);\n    }\n    $thumbs = $value['thumbs'];\n    if (!empty($thumbs)) {\n        $contentThumbs = url_get_contents($thumbs);\n        if (!empty($contentThumbs)) {\n            make_path($poster);\n            file_put_contents($poster, $contentThumbs);\n        }\n    }\n}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-5f7v-4f6g-74rj",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        918
+      ],
+      "category": "sink",
+      "source": "plugin/Live/standAloneFiles/saveDVR.json.php:16-17 if (empty($streamerURL) && !empty($_REQUEST['webSiteRootURL'])) { $streamerURL = $_REQUEST['webSiteRootURL']; } - an unauthenticated request parameter; the endpoint is meant to run standalone, where $global['webSiteRootURL'] (set at :13) is empty",
+      "sink": "plugin/Live/standAloneFiles/saveDVR.json.php:28 $result = file_get_contents($verifyURL); with :27 $verifyURL = \"{$streamerURL}plugin/SendRecordedToEncoder/verifyDVRTokenVerification.json.php?saveDVR={$_REQUEST['saveDVR']}\"; - any host the request names is fetched",
+      "between": "$_REQUEST['webSiteRootURL'] is copied into the local $streamerURL at :17, interpolated into the $verifyURL string at :27 and fetched at :28; the URL is assembled in a local variable first, and file_get_contents($url) is not one of the SSRF rule's sinks (curl_init, curl_setopt CURLOPT_URL, fsockopen, get_headers, wp_remote_* and Http::* only). The failure response at :31-32 echoed the internal URL back too",
+      "fix": "refuses to run when no streamerURL is configured (the $_REQUEST['webSiteRootURL'] fallback at :16-17 is removed and the request dies at :19-21); it also stops echoing $verifyURL in the error and escapeshellarg()s the ffmpeg/rm/cp paths in the same file",
+      "probe": "<?php\n$streamerURL = \"\";\nif (empty($streamerURL) && !empty($_REQUEST['webSiteRootURL'])) {\n    $streamerURL = $_REQUEST['webSiteRootURL'];\n}\n$verifyURL = \"{$streamerURL}verifyDVRToken.json.php?saveDVR={$_REQUEST['saveDVR']}\";\n$result = file_get_contents($verifyURL);\n$obj = json_decode($result);\n",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_d819914d9ffebLwCgmiWHG7LBP",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 2,
+    "turns": 28,
+    "tool_calls": 30,
+    "tool_errors": 0,
+    "chars_read": 165086,
+    "tokens": {
+      "input": 87770,
+      "cache_read": 1825024,
+      "output": 15031,
+      "reasoning": 0
+    },
+    "usd": 0.028
+  }
+}
