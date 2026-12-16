@@ -1,0 +1,234 @@
+{
+  "batch": "gap-notes-2026-12-16-3",
+  "status": "read 2026-12-16 (PLAN.md step 190)",
+  "method": "Rows 1-15 of ~/codewatch-research/gaps/misses.tsv at 08:30 on 2026-12-16, in file order: the three Python rechecks (rows 1-3), the three JavaScript missed rows (rows 4-6) and the first nine PHP missed rows (rows 7-15); the twenty PHP rows below them are left for later runs. Read for every case: the fix commit's diff (gh api repos/O/R/commits/SHA, test and changelog files skipped in the judgement) and the source/sink files at the fix's parent (gh api contents?ref=parent), one script for the fifteen. For the rechecks: the 2026-12-09-2 note named in detail and the earlier notes on the same id, then the parts of catalog/codewatch/rules/python-web.yml they rely on as they stand now (web-sources, the shared propagators, the nosql-injection rule's JSON-gated collection sinks, the path-traversal sinks, the command sinks), plus docs/plan-log.md steps 179-188; no commit touched catalog/codewatch/rules after 2026-12-04 (a1a9c71), before the 2026-12-09 note, so nothing in the three recheck explanations has been overtaken by a rule change. Python first, then JavaScript, then PHP, as the file orders them. No scans or benchmarks were run. 15 notes: 3 rechecks, 12 missed cases.",
+  "notes": [
+    {
+      "id": "GHSA-3fmp-59v6-4qw2",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        20,
+        943
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-09-2.json",
+      "still_holds": "yes",
+      "category": "source",
+      "explanation": "Still the bracketed source shape: the DataTables keys arrive as form values (columns[i][data], order[i][column], request.form/request.values) and only become MongoDB sort and projection field names, while python-web.yml's nosql-injection sink is still gated on a JSON body ('- requires: JSON') and on a filter or pipeline given to a collection method, so a sort/projection list built from form keys is not reached. No commit touched catalog/codewatch/rules since 2026-12-04, before the 2026-12-09 note.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-33078",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        89
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-09-2.json",
+      "still_holds": "yes",
+      "category": "functions",
+      "explanation": "Still the module boundary and the client-object sink: request.json/form.get('serv') and the <server_ip> route parameter are sources, but generate_config_path() (app/modules/config/common.py:46) only formats them into a path string that config.py/mod_ssh hand to paramiko's ssh_connect()/get_sftp(), and the path-traversal sinks are still open/os.path/flask.send_file/FileResponse and pathlib uses, not an SSH client's open(). No rule commit since 2026-12-04.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-34977",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        78
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-09-2.json",
+      "still_holds": "yes",
+      "category": "stored",
+      "explanation": "Still stored: the upload view saves the form password on the Submission row (app.py:227) and the analyzer worker reads it back (workers.py:87) before build_cmd() interpolates it into the expect script run with bash -c; no propagator follows a value through the database, and the command sinks still see only subprocess/os.system calls (the parent returns ['bash','-c',expect_cmd] to a caller outside the diff).",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-pcgr-7p2p-x7w8",
+      "suite": "cve-pairs-javascript",
+      "cwe": [
+        78
+      ],
+      "category": "functions",
+      "source": "src/controllers/packages.ts:235 const body = req.body as InstallPackageRequest (Express JSON body, passed whole to this.packageService.installPackage(body) at :246); the PUT upgrade route reads it at :420 const version = req.body.version as string | undefined",
+      "sink": "src/services/packages.ts:490-492 const installCmd = `npm install ${name}${version ? '@' + version : ''}` ... const installResult = await exec(installCmd, { cwd: packageDir }) (promisified child_process.exec; the upgrade repeats it at :874-876 with '@latest')",
+      "between": "the version crosses from the controller into PackageService.installPackage()/upgradePackage() and then into the template string; the command rule's sink is child_process.exec(...)/execSync(...), so a bare exec from promisify(child_process.exec) isn't one, and passing req.body into a service method is not a step the rules follow",
+      "fix": "validates the version against an npm semver allowlist and runs npm through execFile with the package@version as a single argument (shell only on Windows)",
+      "probe": "import express from 'express'\nimport { exec } from 'child_process'\nimport { promisify } from 'util'\nconst run = promisify(exec)\nconst app = express()\napp.use(express.json())\n\nclass Installer {\n  async install(name: string, version?: string) {\n    const cmd = `npm install ${name}${version ? '@' + version : ''}`\n    return run(cmd)\n  }\n}\n\napp.post('/packages/install', async (req, res) => {\n  const { name, version } = req.body\n  res.json(await new Installer().install(name, version))\n})\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-55592",
+      "suite": "cve-pairs-javascript",
+      "cwe": [
+        79
+      ],
+      "category": "source",
+      "source": "src/views/Workspace.vue:82-83 if (route.query && route.query.url) { return decodeURI(route.query.url); } (Vue Router's $route.query, decoded and then assigned to this.url in mounted())",
+      "sink": "src/views/Workspace.vue:7 <WebContent :url=\"url\" /> -> src/components/Workspace/WebContent.vue:3 <iframe :src=\"url\" allow=\"fullscreen; clipboard-write\" />, where a javascript: URL runs in the app's origin",
+      "between": "the router query is bound through a component prop into an iframe's src; js.xss's sources are req.*, ctx.*, location.*, searchParams, postMessage and form fields (no Vue $route.query) and its DOM sinks are innerHTML/outerHTML/document.write/jQuery html (no framework :src binding), so neither end of the flow is seen",
+      "fix": "wraps the decoded query value in the project's sanitizeUrl() (its URL scheme allowlist) before it reaches the iframe",
+      "probe": "<template>\n  <div>\n    <iframe :src=\"url\" />\n  </div>\n</template>\n\n<script>\nexport default {\n  data: () => ({ url: '' }),\n  methods: {\n    getInitialUrl() {\n      const route = this.$route\n      if (route.query && route.query.url) {\n        return decodeURI(route.query.url)\n      }\n      return undefined\n    }\n  },\n  mounted() {\n    this.url = this.getInitialUrl()\n  }\n}\n</script>\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-8jr4-6r33-phwm",
+      "suite": "cve-pairs-javascript",
+      "cwe": [
+        22
+      ],
+      "category": "functions",
+      "source": "src/daemon/server-summarize-request.ts:41 slidesDir: request.slidesDir ?? \".summarize/slides\", where request is the daemon's own parsed JSON body (parseSummarizeRequest reads it with readJsonBody() + JSON.parse, not express's req.body)",
+      "sink": "src/slides/settings.ts:76 const outputDir = path.resolve(input.cwd, dirRaw || DEFAULT_OUTPUT_DIR) -> src/slides/extract.ts:182 const slidesDir = resolveSlidesDir(settings.outputDir, source.sourceId) (src/slides/store.ts:10 path.join) -> extract.ts:515-524 prepareSlidesDir(): await fs.mkdir(slidesDir, { recursive: true }); const entries = await fs.readdir(slidesDir); ... await fs.rm(path.join(slidesDir, entry), { force: true }), which empties the caller-chosen directory before the frames and slides.json are written",
+      "between": "the value goes resolveRequestSlidesSettings() -> resolveSlideSettings() -> resolveSlidesDir() -> path.join -> fs.mkdir/readdir/rm in src/slides/extract.ts (and the same outputDir is used by src/cache-slides-cleanup.ts:28 rmSync), four project functions across src/daemon and src/slides; the daemon's readJsonBody()/JSON.parse is not one of the js sources (req.body only), and none of those steps is a propagator",
+      "fix": "ignores the request's slidesDir and always resolves to .summarize/slides, so a daemon caller cannot pick the directory whose entries are deleted and written",
+      "probe": "import http from 'node:http'\nimport fs from 'node:fs'\nimport path from 'node:path'\n\nfunction slideSettings(body: any) {\n  const dirRaw = body.slidesDir ?? '.summarize/slides'\n  return { outputDir: path.resolve(process.cwd(), dirRaw) }\n}\n\nhttp.createServer((req, res) => {\n  let raw = ''\n  req.on('data', (c) => (raw += c))\n  req.on('end', () => {\n    const settings = slideSettings(JSON.parse(raw))\n    const dir = path.join(settings.outputDir, 'source-1')\n    fs.rmSync(dir, { recursive: true, force: true })\n    fs.mkdirSync(dir, { recursive: true })\n    res.end('ok')\n  })\n}).listen(8080)\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2025-50195",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        78
+      ],
+      "category": "functions",
+      "source": "plugin/vchamilo/views/editinstance.php:33-37 if ($data = $form->get_data()) { ... Virtual::addInstance($data); } (Chamilo's QuickForm over the submitted add-instance form, whose fields come from $_REQUEST at :17-19), and plugin/vchamilo/views/import.php:127-171 $values = $form->getSubmitValues(); ... $vchamilo->main_database = $values['main_database']; ... Virtual::importInstance($vchamilo, $values['version']);",
+      "sink": "plugin/vchamilo/lib/Virtual.php:1189-1199 $sqlcmd = str_replace('%DATABASE%', $newDatabase->main_database, $sqlcmd); $import = $sqlcmd.$dumpFile; ... $result = exec($import, $output, $return); (backupDatabase() at :465 and :510-543 does the same)",
+      "between": "the database name travels as a stdClass property: addInstance() and importInstance() (:1097) put import_to_main_database into $newDatabase->main_database, and backupDatabase() substitutes it for %DATABASE% in the configured dump command before exec() (:465, :510-543, :1189-1199); that is three project methods in two files, fed by two different form views, and php-web.yml has no propagators at all",
+      "fix": "adds Database::clearDatabaseName() (preg_replace('/[^a-zA-Z0-9_\\-]/', '')) and applies it to main_database in addInstance() and importInstance() before the name is used",
+      "probe": "<?php\n$db = $_POST['main_database'];\n$data = new stdClass();\n$data->main_database = $db;\n\nfunction importInstance(stdClass $data) {\n    $new = clone $data;\n    backupDatabase($new);\n}\n\nfunction backupDatabase($vchamilo) {\n    $sqlcmd = 'mysql -u root %DATABASE%';\n    $sqlcmd = str_replace('%DATABASE%', $vchamilo->main_database, $sqlcmd);\n    exec($sqlcmd . ' > dump.sql', $output, $ret);\n}\n\nimportInstance($data);\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2025-50192",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        89
+      ],
+      "category": "source",
+      "source": "main/webservices/registration.soap.php:6761 function WSCertificatesList($startingDate = '', $endingDate = ''), registered at :6747-6759 with $server->register() so both are SOAP call parameters",
+      "sink": "main/webservices/registration.soap.php:6788 $query .= \" WHERE certificate.created_at BETWEEN '$startingDate' AND '$endingDate'\" (also :6790 and :6792), run at :6795 $queryResult = Database::query($query);",
+      "between": "the two SOAP arguments are concatenated into the WHERE clause in the same function; a web-service method's parameters are none of php-web.yml's sources ($_GET/$_POST/$_REQUEST, filter_input, request objects), and Database::query() is a static call, so it is not one of the ->query sinks either",
+      "fix": "moves the dates into Database::select()'s where array as 'certificate.created_at BETWEEN ? AND ?' with the values bound, and iterates the returned rows",
+      "probe": "<?php\nfunction WSCertificatesList($startingDate = '', $endingDate = '') {\n    $table = 'certificate';\n    $query = \"SELECT id, created_at FROM $table\";\n    if (!empty($startingDate) && !empty($endingDate)) {\n        $query .= \" WHERE created_at BETWEEN '$startingDate' AND '$endingDate'\";\n    } elseif (!empty($startingDate)) {\n        $query .= \" WHERE created_at >= '$startingDate'\";\n    }\n    $result = Database::query($query);\n    return Database::fetch_array($result);\n}\n\n$server->register('WSCertificatesList', ['startingDate' => 'xsd:string', 'endingDate' => 'xsd:string'], ['return' => 'xsd:string']);\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2025-50190",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        89
+      ],
+      "category": "functions",
+      "source": "main/auth/openid/login.php:301 $response['openid.assoc_handle'], where $response is what openid_complete()/openid_verify_assertion() receive from the OpenID return handling (the docblock at :83 says the array is 'typically $_REQUEST')",
+      "sink": "main/auth/openid/login.php:301-302 $sql = sprintf(\"SELECT * FROM $openid_association WHERE assoc_handle = '%s'\", $response['openid.assoc_handle']); $res = Database::query($sql);",
+      "between": "the assertion parameter arrives as one element of an array passed into openid_verify_assertion() from openid_complete()'s caller, whose $_REQUEST read is not in this file or the diff (openid_complete's docblock at :83 describes the array as 'typically $_REQUEST'); the query then runs through the static Database::query(), so neither an array argument nor that static sink is a step the rules have",
+      "fix": "builds the same lookup with Database::select('*', $table, ['where' => ['assoc_handle = ?' => [$response['openid.assoc_handle']]]], 'first') and reads the row as an array",
+      "probe": "<?php\nfunction openid_verify_assertion($op_endpoint, array $response) {\n    $table = 'openid_association';\n    $sql = sprintf(\"SELECT * FROM $table WHERE assoc_handle = '%s'\", $response['openid.assoc_handle']);\n    $res = Database::query($sql);\n    return Database::fetch_object($res);\n}\n\nfunction openid_complete(array $response) {\n    return openid_verify_assertion('https://op.example', $response);\n}\n\nopenid_complete($_REQUEST);\n",
+      "confidence": "unsure"
+    },
+    {
+      "id": "CVE-2026-23627",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        89
+      ],
+      "category": "functions",
+      "source": "interface/modules/zend_modules/module/Immunization/src/Immunization/Controller/ImmunizationController.php:52 $form_code = $data['codes'] ?? []; and :56 $patient_id = $request->getPost('patient_id', null); (Zend's $request = $this->getRequest(), repeated in reportAction at :177-184)",
+      "sink": "interface/modules/zend_modules/module/Immunization/src/Immunization/Model/ImmunizationTable.php:160-162 $query .= \"i.patient_id=p.pid and \" . add_escape_custom($query_codes) . $query_pids . \"i.cvx_code = c.code ...\", run at :165 and :171 $result = $this->applicationTable->zQuery($query, $query_data);",
+      "between": "the posted ids and codes are concatenated into $query_pids/$query_codes in the controller (:69-95), carried to the model in the $params array ('query_pids', 'query_codes') and spliced into the SQL there; only the codes fragment is wrapped in add_escape_custom(), zQuery() is not among the SQL sinks, and the value crosses two files through an array",
+      "fix": "validates each patient id with preg_match('/^[a-zA-Z0-9\\s\\-]+$/') and casts codes with is_numeric()/(int), then passes them as '?' placeholders with a bind array",
+      "probe": "<?php\nclass ReportController {\n    public function indexAction() {\n        $request = $this->getRequest();\n        $patient_id = $request->getPost('patient_id', null);\n        $query_pids = '';\n        foreach (explode(',', (string) $patient_id) as $pid) {\n            $query_pids .= \"p.pid = ( '\" . $pid . \"' ) or \";\n        }\n        $params = ['query_pids' => $query_pids];\n        return $this->getTable()->details($params);\n    }\n}\n\nclass ReportTable {\n    public function details($form_data) {\n        $query = \"SELECT i.id FROM immunizations i, patient_data p WHERE \";\n        $query .= $form_data['query_pids'] . \"i.cvx_code = c.code\";\n        return $this->applicationTable->zQuery($query, []);\n    }\n}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-j3x5-mghf-xvfw",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        89
+      ],
+      "category": "sink",
+      "source": "src/controllers/OrdersController.php:364 $sort = $this->request->getParam('sort'); (Craft's request object, a source form the php rules know)",
+      "sink": "src/controllers/OrdersController.php:390-395 [$field, $direction] = explode('|', $sort); ... $orderQuery->orderBy($field . ' ' . $direction); (the purchasables table repeats it at :558-562)",
+      "between": "the value is split with explode('|') and destructured into $field/$direction before orderBy(); the SQL sinks list orderByRaw/whereRaw but not a bare orderBy() with a concatenated column and direction string, and php-web.yml has no propagator for explode() or list assignment, so the flow also breaks before the call",
+      "fix": "allows only the direction asc/desc and the fields reference/dateOrdered/totalPrice (description/sku/price for purchasables), else falls back to dateOrdered DESC",
+      "probe": "<?php\nclass OrdersController {\n    public function actionUserOrdersTable() {\n        $sort = $this->request->getParam('sort');\n        $orderQuery = Order::find();\n        if ($sort) {\n            [$field, $direction] = explode('|', $sort);\n            if ($field && $direction) {\n                $orderQuery->orderBy($field . ' ' . $direction);\n            }\n        }\n        return $orderQuery->all();\n    }\n}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2025-50198",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        502
+      ],
+      "category": "sink",
+      "source": "plugin/vchamilo/views/import.php:127-131 $values = $form->getSubmitValues(); $coursePath = $values['course_path']; $homePath = $values['home_path']; $confFile = $values['configuration_file']; (upload_path joins them in the fixed form)",
+      "sink": "plugin/vchamilo/views/import.php:133-136 is_dir($coursePath) && is_dir($homePath) && file_exists($confFile) && is_readable($confFile): a phar:// value makes PHP unserialize the archive's metadata before the call answers",
+      "between": "the four submitted paths reach is_dir()/file_exists()/is_readable() unchanged; the deserialization rule's only sink is unserialize(), so a phar:// path through a file-existence call is no rule's sink, and FormValidator's getSubmitValues() is no source form either",
+      "fix": "rejects any of the four values starting with 'phar://' and requires upload_path to be a directory as well",
+      "probe": "<?php\n$values = $_POST;\n$coursePath = $values['course_path'];\n$homePath = $values['home_path'];\n$confFile = $values['configuration_file'];\n\nif (is_dir($coursePath) &&\n    is_dir($homePath) &&\n    file_exists($confFile) &&\n    is_readable($confFile)\n) {\n    $config = include $confFile;\n    import_config($config);\n}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-25512",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        78
+      ],
+      "category": "source",
+      "source": "www/modules/email/controller/MessageController.php:1613 $tmpFile = new \\GO\\Base\\Fs\\File(GO::config()->tmpdir.$params['tmp_file']); — the controller action's $params come from the router, not from $_GET/$_POST",
+      "sink": "www/modules/email/controller/MessageController.php:1616 exec(GO::config()->cmd_tnef.' -C '.$tmpFolder->path().' '.$tmpFile->path(), $output, $retVar);",
+      "between": "the request parameter names a file under the temp directory, is wrapped in a File object, and its ->path() is concatenated into the command line next to the folder path; the rules' sources have no form for a framework router's $params array, so the value never becomes tainted",
+      "fix": "puts escapeshellarg() around both the folder path and the file path in the exec() call",
+      "probe": "<?php\nclass MessageController {\n    protected function actionTnefAttachmentFromTempFile(array $params) {\n        $tmpFolder = new Folder(sys_get_temp_dir() . '/' . uniqid());\n        $tmpFile = new File('/tmp/' . $params['tmp_file']);\n        chdir($tmpFolder->path());\n        exec('tnef -C ' . $tmpFolder->path() . ' ' . $tmpFile->path(), $output, $retVar);\n    }\n}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-h75r-hx9x-pwhg",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        89
+      ],
+      "category": "functions",
+      "source": "modules/tarifflist.php:331-335 $flags = $_GET['flags']; ... $flags = $_POST['flags']; ... $SESSION->save('tlflags', $flags);",
+      "sink": "modules/tarifflist.php:125 . (empty($flags) ? '' : ' AND t.flags & ' . $flags . ' > 0') inside GetTariffList(), whose WHERE is run by the module's query",
+      "between": "the value is passed as GetTariffList()'s tenth argument at :338 and only concatenated inside the function; a function argument is the boundary php-web.yml's taint does not cross (it has no propagators), and the same value is also kept in the session first",
+      "fix": "wraps $flags in intval() before it joins the SQL",
+      "probe": "<?php\n$flags = $_GET['flags'];\n$list = GetTariffList('name,asc', null, 0, null, null, null, null, null, null, $flags);\n\nfunction GetTariffList($order = 'name,asc', $type = null, $access = 0, $customer = null, $promo = null, $state = null, $tags = null, $tax = null, $netflag = null, $flags = null) {\n    global $DB;\n    $query = 'SELECT t.id FROM tariffs t WHERE 1=1'\n        . (empty($flags) ? '' : ' AND t.flags & ' . $flags . ' > 0');\n    return $DB->GetAll($query);\n}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-54646",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        89
+      ],
+      "category": "functions",
+      "source": "admin/sources/maintenance.index.inc.php:549-551 foreach ($_POST['tablename'] as $value) { $tableList[] = sprintf('`%s`', $value); } (gated by $_POST['database'] at :548)",
+      "sink": "admin/sources/maintenance.index.inc.php:554-559 foreach ($tableList as $table) { $GLOBALS['db']->query(sprintf(\"ALTER TABLE %s ENGINE=InnoDB;\", $table)); } and $GLOBALS['db']->query(sprintf(\"%s TABLE %s;\", $_POST['action'], implode(',', $tableList)));",
+      "between": "each posted table name is wrapped in backticks by one sprintf() and collected into an array, then spliced into a second sprintf() that builds the statement, where a backtick in the name closes the identifier quoting; neither sprintf() step nor the array accumulation carries the taint (php-web.yml has no propagators)",
+      "fix": "keeps only names returned by SHOW TABLES and doubles any backtick in them before they are quoted",
+      "probe": "<?php\nif (!empty($_POST['database'])) {\n    if (is_array($_POST['tablename'])) {\n        $tableList = array();\n        foreach ($_POST['tablename'] as $value) {\n            $tableList[] = sprintf('`%s`', $value);\n        }\n        foreach ($tableList as $table) {\n            $GLOBALS['db']->query(sprintf(\"ALTER TABLE %s ENGINE=InnoDB;\", $table));\n        }\n    }\n}\n",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_d8206e7b5ffeQEJqYjntMxdgTQ",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 6,
+    "turns": 60,
+    "tool_calls": 73,
+    "tool_errors": 0,
+    "chars_read": 321959,
+    "tokens": {
+      "input": 123786,
+      "cache_read": 6950272,
+      "output": 48421,
+      "reasoning": 0
+    },
+    "usd": 0.068
+  }
+}

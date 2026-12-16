@@ -3396,3 +3396,15 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    which the handler's @frappe.validate_and_sanitize_search_inputs decorator checks before the body runs. A
    sanitizer lead for a rule session. netbox's dcim/views.py findings went again; the nightly now says Semgrep gave
    up on rules in that file, which explains the alternating nights.
+
+190. **Gap notes 2026-12-16-1 to -5 read** (2026-12-16). 33 notes on step 187's cases, one still-flagged note, a
+   quote check and 28 week-old rechecks; six rechecks say the earlier note was wrong. Python leads checked
+   against the rules:
+   - gnuboard GHSA-896v: the redirect sinks (python-web.yml:2209) list only
+     `starlette.responses.RedirectResponse($URL, ...)`. The app imports it from fastapi.responses and passes
+     `url=url` as a keyword, so neither the re-export nor the keyword form matches. A small sink change for a
+     rule session.
+   - ERPNext GHSA-hgxj (still flagged): the note agrees with step 189, `{searchfield}` behind
+     @frappe.validate_and_sanitize_search_inputs.
+   The PHP notes mostly name function boundaries and page-object output calls ($oPage->add(), setNotify()) that
+   aren't echo sinks; they wait until Python reaches its target.
