@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2026-12-17-1",
-  "status": "research only: not read yet",
+  "status": "read 2026-12-17 (PLAN.md step 193)",
   "method": "The first 15 of the 33 rows of ~/codewatch-research/gaps/misses.tsv, in file order: 4 cve-pairs-python (2 missed, 2 still-flagged), 5 cve-pairs-javascript (1 cve-pairs-javascript-nonhttp), 6 cve-pairs-php; 18 rows are left. For every case the fix commit's diff was read (gh api repos/O/R/commits/SHA), and for the parent-side source and sink the changed files at the parent were fetched whole or in hunk windows (gh api .../contents/PATH?ref=SHA^, raw): raw.py, oauth_auth.py/okta_auth.py, static.py at the fix, error_page.tsx (lines 1-60 for the signature check), routes/default.ts whole plus the pluginAssets lines of joplinUtils.ts, corsProxy.js at the parent (the fix deletes it), agentFlows/index.js plus endpoints/agentFlows.js and the endpoints listing, messageRenderer.ts, api_automation.php (build_graph_object_sql_having and its caller at :856) with automation_graph_rules.php's save handlers, Search.php (manageParams, getDatas' ORDER section and addOrderBy) with front/search.php's call, SAMLController.php, the three contao widgets whole, items.php (pageTop and its caller) and ipn.php/paypal.php. The two still-flagged rows were read at the fix commit (not its parent) and their flagged lines located in the changed files. Cacti's advisory link (GHSA-vjph-r677-6pcc) and GLPI's (GHSA-2x8m-vrcm-2jqv) were not reopened; the flows were read from the code. No scans, no suite edits.",
   "notes": [
     {

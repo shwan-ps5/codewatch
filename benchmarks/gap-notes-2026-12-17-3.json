@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2026-12-17-3",
-  "status": "research only: not read yet",
+  "status": "read 2026-12-17 (PLAN.md step 193)",
   "method": "The 5 rows of ~/codewatch-research/gaps/misses.tsv, in file order: all missed cve-pairs-php cases (no survey or cluster rows). For each, the fix commit's diff and the parent versions of the changed files were fetched (fetch_gap_1217m.py), plus global.php and the request-reading lines of index.php/gallery.php for CVE-2025-46729 (fetch_gap_1217n.py); 5 notes written, 4 source and 1 functions. No rows left for a later run.",
   "notes": [
     {
