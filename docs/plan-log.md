@@ -3426,3 +3426,20 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    is Semgrep giving up on both sides in both runs (a flap, not this change). -nonhttp and OWASP unchanged. The
    nightly's ruff errors on CVE-2025-53908 (`requires-python = "^3.12"` in the scanned app's pyproject.toml) are
    the app's file, not a rule.
+
+192. **Research batches 2026-12-16 new-13 to new-17 and 2026-12-17 new to new-7 reviewed** (2026-12-17, PR #51).
+   27 open or blind candidates; the 19 open fix commits each read on GitHub and within step 22's limits.
+   Accepted, 12 open: cve-pairs-python +3 (patchman GHSA-rfxc-64w8-g9pv, Frappe CVE-2024-34074, JumpServer
+   CVE-2023-42819), cve-pairs-php +9 (GLPI tasklists CVE-2024-56801, ZoneMinder CVE-2024-51482, Xibo
+   CVE-2024-41944, WooCommerce GHSA-cv23-q6gh-xfrf, Microweber GHSA-rgf9-j7gv-rq22 and GHSA-cfcg-2qgr-v243, Kitodo
+   GHSA-fpqv-x9hm-35j9, AVideo GHSA-f98p-2hc5-fm7v, Live Helper Chat GHSA-v4cp-2q7v-hg9q). Blind, 8, unread:
+   cve-pairs-blind-python-27 +2, cve-pairs-blind-php-36 +6 (three proposed for a "cve-pairs-blind-php" suite that
+   doesn't exist, placed in -36; their status says so).
+   Rejected, 7:
+   - library code: FeinCMS GHSA-64xf-9j7q-37jc;
+   - an existing check made stricter: PostHog GHSA-6xh2-f372-cf5m (Referer check), GLPI CVE-2022-21719
+     (htmlentities already applied), Contao GHSA-2xpq-xp6c-5mgj (htmlspecialchars already applied), parse-server
+     GHSA-c2hr-cqg6-8j6r (literalize already applied), elFinder GHSA-4223-qj94-7x9p (escapeshellarg already
+     applied);
+   - not on the request flow: Nextcloud Mail CVE-2023-45660 (a same-site cookie check).
+   cve-pairs-python is 130 cases.
