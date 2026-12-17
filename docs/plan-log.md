@@ -3443,3 +3443,14 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
      applied);
    - not on the request flow: Nextcloud Mail CVE-2023-45660 (a same-site cookie check).
    cve-pairs-python is 130 cases.
+
+193. **Gap notes 2026-12-17-1 to -3 read** (2026-12-17, PR #52). Notes on the open misses and still-flagged fixes
+   of the 12-17 nightly. Python leads, quotes checked against the fix diffs:
+   - RomM CVE-2025-53908 (sink): `FileResponse(path=asset_path, ...)` passes the path as a keyword; the FileResponse
+     sinks (python-web.yml:1582) list only the positional form. The route is declared through RomM's own
+     `@protected_route(router.get, "/assets/{path:path}", ...)`, so the source needs a check too.
+   - Querybook CVE-2022-46151 (sink): a Flask view returns `f"<h1>Error: {request.args.get('error')}</h1>"`, an
+     HTML string built in the return statement; the fix wraps it in Markup.escape().
+   - Galaxy (still flagged): the fix's normpath plus startswith containment check isn't taken as a sanitizer.
+   All three are small rule-session leads. The PHP notes (function boundaries, page-object output calls) wait until
+   Python reaches its target.

@@ -1,0 +1,235 @@
+{
+  "batch": "gap-notes-2026-12-17-1",
+  "status": "read 2026-12-17 (PLAN.md step 193)",
+  "method": "The first 15 of the 33 rows of ~/codewatch-research/gaps/misses.tsv, in file order: 4 cve-pairs-python (2 missed, 2 still-flagged), 5 cve-pairs-javascript (1 cve-pairs-javascript-nonhttp), 6 cve-pairs-php; 18 rows are left. For every case the fix commit's diff was read (gh api repos/O/R/commits/SHA), and for the parent-side source and sink the changed files at the parent were fetched whole or in hunk windows (gh api .../contents/PATH?ref=SHA^, raw): raw.py, oauth_auth.py/okta_auth.py, static.py at the fix, error_page.tsx (lines 1-60 for the signature check), routes/default.ts whole plus the pluginAssets lines of joplinUtils.ts, corsProxy.js at the parent (the fix deletes it), agentFlows/index.js plus endpoints/agentFlows.js and the endpoints listing, messageRenderer.ts, api_automation.php (build_graph_object_sql_having and its caller at :856) with automation_graph_rules.php's save handlers, Search.php (manageParams, getDatas' ORDER section and addOrderBy) with front/search.php's call, SAMLController.php, the three contao widgets whole, items.php (pageTop and its caller) and ipn.php/paypal.php. The two still-flagged rows were read at the fix commit (not its parent) and their flagged lines located in the changed files. Cacti's advisory link (GHSA-vjph-r677-6pcc) and GLPI's (GHSA-2x8m-vrcm-2jqv) were not reopened; the flows were read from the code. No scans, no suite edits.",
+  "notes": [
+    {
+      "id": "CVE-2025-53908",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        26
+      ],
+      "category": "sink",
+      "source": "backend/endpoints/raw.py:14 @protected_route(router.get, \"/assets/{path:path}\", [Scope.ASSETS_READ]) and :21 def get_raw_asset(request: Request, path: str) - `path` is a FastAPI path-converter parameter, so the part of the request path after /raw/assets/ reaches it (head_raw_asset at :15-17 is the same)",
+      "sink": "backend/endpoints/raw.py:31 asset_path = f\"{ASSETS_BASE_PATH}/{path}\" then :32 return FileResponse(path=asset_path, filename=path.split(\"/\")[-1]) (FileResponse opens the concatenated path); head_raw_asset at :16-17",
+      "between": "string formatting only: ASSETS_BASE_PATH + '/' + path, no containment check; '..' segments in the path reach the file open",
+      "fix": "adds validate_and_resolve_path(): rejects '..' and absolute paths, resolves (base / user_path) against Path(ASSETS_BASE_PATH).resolve() and requires is_relative_to(base), else None -> HTTPException 404; both handlers use the resolved path",
+      "probe": "from fastapi import FastAPI\nfrom fastapi.responses import FileResponse\nfrom pathlib import Path\n\napp = FastAPI()\nBASE = Path('/srv/assets')\n\n@app.get('/assets/{path:path}')\ndef asset(path: str):\n    target = f'{BASE}/{path}'\n    return FileResponse(path=target, filename=path.split('/')[-1])\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2022-46151",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        79
+      ],
+      "category": "sink",
+      "source": "querybook/server/app/auth/oauth_auth.py:77 if request.args.get(\"error\"): and :78 request.args.get('error') - a Flask query parameter of the OAuth callback",
+      "sink": "querybook/server/app/auth/oauth_auth.py:78 return f\"<h1>Error: {request.args.get('error')}</h1>\" - a raw HTML string returned from the view (HTML output); okta_auth.py:87-88 has the same code",
+      "between": "none: the query value is interpolated into the returned HTML in the same statement; no template, no escaping",
+      "fix": "wraps the value in Markup.escape() in both views (oauth_auth.py:78, okta_auth.py:88)",
+      "probe": "from flask import Flask, request\n\napp = Flask(__name__)\n\n@app.route('/oauth2callback')\ndef callback():\n    if request.args.get('error'):\n        return f\"<h1>Error: {request.args.get('error')}</h1>\"\n    return 'ok'\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2022-23470",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        22
+      ],
+      "task": "still-flagged",
+      "flagged": "codewatch:codewatch.python.web.path-traversal@46,codewatch:codewatch.python.web.path-traversal@48",
+      "flagged_code": "lib/galaxy/web/framework/middleware/static.py:46 `if not os.path.exists(full):` and :48 `if os.path.isdir(full):` at the fix commit (the existence and directory calls on the joined path)",
+      "source": "lib/galaxy/web/framework/middleware/static.py:18 path_info = environ.get('PATH_INFO', '') and :31 filename = request.path_info_pop(environ) - the request path from the WSGI environ (paste middleware, not a framework handler)",
+      "fix_check": "the fix adds :41 full = self.normpath(os.path.join(directory, filename)) and :42-44 if not full.startswith(directory): return self.not_found(environ, start_response). That check sits between the source at :18/:31 and the flagged lines 46 and 48, in a normalize-then-prefix-compare form (no os.path.commonpath, no trailing separator), which a rule may not take as a containment check",
+      "category": "check-unknown",
+      "probe": "import os\nfrom paste import request\n\nclass StaticApp:\n    directory = '/srv/static'\n\n    def __call__(self, environ, start_response):\n        filename = request.path_info_pop(environ)\n        full = os.path.normpath(os.path.join(self.directory, filename))\n        if not full.startswith(self.directory):\n            start_response('404 Not Found', [])\n            return [b'']\n        if not os.path.exists(full):\n            start_response('404 Not Found', [])\n            return [b'']\n        with open(full, 'rb') as f:\n            return [f.read()]\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2022-46151",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        79
+      ],
+      "task": "still-flagged",
+      "flagged": "review: semgrep:python.django.security.injection.raw-html-format.raw-html-format@78,semgrep:python.django.security.injection.raw-html-format.raw-html-format@88,semgrep:python.flask.security.audit.directly-returned-format-string.directly-returned-format-string@78,semgrep:python.flask.security.audit.directly-returned-format-string.directly-returned-format-string@88,semgrep:python.flask.security.injection.raw-html-concat.raw-html-format@78,semgrep:python.flask.security.injection.raw-html-concat.raw-html-format@88",
+      "flagged_code": "querybook/server/app/auth/oauth_auth.py:78 return f\"<h1>Error: { Markup.escape(request.args.get('error')) }</h1>\" and querybook/server/app/auth/okta_auth.py:88 the same line, at the fix commit",
+      "source": "querybook/server/app/auth/oauth_auth.py:77 if request.args.get('error'): (Flask query parameter); okta_auth.py:87",
+      "fix_check": "the fix put Markup.escape() around the value on the flagged line itself (:78 and okta_auth.py:88), so the check lies exactly between the source and the output; the string is still returned from the view as raw HTML, which is what the raw-html-format and directly-returned-format-string rules match, so they keep firing on fixed code",
+      "category": "check-unknown",
+      "probe": "from flask import Flask, request, Markup\n\napp = Flask(__name__)\n\n@app.route('/oauth2callback')\ndef callback():\n    if request.args.get('error'):\n        return f\"<h1>Error: {Markup.escape(request.args.get('error'))}</h1>\"\n    return 'ok'\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-q66g-q98c-q454",
+      "suite": "cve-pairs-javascript",
+      "cwe": [
+        601
+      ],
+      "category": "front-end",
+      "source": "webapp/channels/src/components/error_page/error_page.tsx:38 const params: URLSearchParams = new URLSearchParams(this.props.location.search); and :101 params.get('returnTo') - the page's query string, unauthenticated",
+      "sink": "webapp/channels/src/components/error_page/error_page.tsx:101 <Link to={params.get('returnTo') as string}> - react-router's Link navigates the browser to the query value (client-side redirect)",
+      "between": "the component already computes :57 const returnTo = (trustParams && params.get('returnTo')) || '' with a signature check over the query string (:41-51, trustParams), but the CHANNEL_NOT_FOUND branch at :101 reads params.get('returnTo') directly instead of that variable",
+      "fix": "the branch uses the validated `returnTo` variable, so an unsigned returnTo is ignored",
+      "probe": "import React from 'react';\nimport {Link} from 'react-router-dom';\n\nexport default function ErrorPage({location}: {location: {search: string}}) {\n    const params = new URLSearchParams(location.search);\n    return (\n        <div>\n            <Link to={params.get('returnTo') as string}>Back</Link>\n        </div>\n    );\n}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2025-27409",
+      "suite": "cve-pairs-javascript",
+      "cwe": [
+        22
+      ],
+      "category": "functions",
+      "source": "packages/server/src/routes/default.ts:68 const localPath = await findLocalFile(path.raw); - path.raw is the request path of the public static route (router.public = true at :54)",
+      "sink": "packages/server/src/routes/default.ts:73 const fileContent: Buffer = await fs.readFile(localPath); - the file read of the path the previous call returned",
+      "between": "findLocalFile (default.ts:33) calls localFileFromUrl(path) and returns its result; localFileFromUrl (packages/server/src/utils/joplinUtils.ts:119-124) strips the 'css/pluginAssets/' or 'js/pluginAssets/' prefix and returns `${pluginAssetRootDir_}/${url.substr(...)}`, a string-built path, so 'css/pluginAssets/../../../etc/passwd' escapes the asset directory and the route reads it",
+      "fix": "localFileFromUrl resolves the relative asset path with resolvePathWithinDir(pluginAssetRootDir_, ...) and throws ErrorForbidden when it is outside that directory; tests cover both escapes and normal paths",
+      "probe": "const fs = require('fs');\nconst {localFileFromUrl} = require('./joplinUtils');\n\nmodule.exports = async function handler(ctx) {\n    const localPath = await localFileFromUrl(ctx.path);\n    ctx.body = await fs.readFile(localPath);\n};\n\nconst PLUGIN_ASSETS = '/app/node_modules/renderer/assets';\nexports.localFileFromUrl = async (url) => {\n    const prefix = 'css/pluginAssets/';\n    if (url.indexOf(prefix) === 0) return `${PLUGIN_ASSETS}/${url.substr(prefix.length)}`;\n    return null;\n};\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2022-24856",
+      "suite": "cve-pairs-javascript",
+      "cwe": [
+        918
+      ],
+      "category": "sink",
+      "source": "corsProxy.js:13 const pathIndex = req.url.indexOf(basePath); and :19 const targetUrl = req.url.substring(pathIndex + pathOffset + 1) - the raw request URL of the Express middleware, wired at index.js:19 app.use(corsProxy(`${env.BASE_URL}${env.CORS_PROXY_PREFIX}`))",
+      "sink": "corsProxy.js:27 const proxyReq = handler.request(config, function (proxyRes) {...}) - an outbound HTTP request (http.request/https.request chosen at :25) to the parsed target; the response is piped back at :28-31",
+      "between": "url.parse(targetUrl) at :20 into config (protocol, host, path), config.method = req.method at :21, request headers copied at :38-43; no host allowlist or scheme restriction, so an external host is fetched from the server",
+      "fix": "deletes corsProxy.js and its use in index.js (the whole proxy feature), so no request-chosen URL is fetched",
+      "probe": "const express = require('express');\nconst http = require('http');\nconst url = require('url');\nconst app = express();\n\napp.use(function (req, res, next) {\n    const prefix = '/cors_proxy';\n    if (req.url.indexOf(prefix) !== 0) return next();\n    const target = req.url.substring(prefix.length + 1);\n    const config = url.parse(target);\n    const proxyReq = http.request(config, (proxyRes) => {\n        res.writeHead(proxyRes.statusCode, proxyRes.headers);\n        proxyRes.pipe(res);\n    });\n    req.pipe(proxyReq);\n});\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-3593-xf56-f85v",
+      "suite": "cve-pairs-javascript",
+      "cwe": [
+        29
+      ],
+      "category": "functions",
+      "source": "server/endpoints/agentFlows.js:333 const { uuid } = request.params; and :334 AgentFlows.loadFlow(uuid) - the :uuid path parameter of GET /agent-flows/:uuid; DELETE /agent-flows/:uuid at :396-397 takes the same, and POST /agent-flows/save takes uuid from request.body at :271 and :280",
+      "sink": "server/utils/agentFlows/index.js:71-75 const flowJsonPath = normalizePath(path.join(AgentFlows.flowsDir, `${uuid}.json`)); ... fs.readFileSync(flowJsonPath, 'utf8'); and deleteFlow at :151-155 fs.rmSync(filePath)",
+      "between": "the uuid crosses server/endpoints/agentFlows.js into server/utils/agentFlows/index.js (another file), goes through path.join and normalizePath (server/utils/files.js, which only fixes separators), so '../../x' is joined under the flows directory and read or deleted outside it",
+      "fix": "adds isWithin(AgentFlows.flowsDir, path) checks in loadFlow, saveFlow and deleteFlow (a resolve-and-compare containment helper)",
+      "probe": "const fs = require('fs');\nconst path = require('path');\nconst FLOWS = '/app/storage/plugins/agent-flows';\n\n// endpoints\napp.get('/agent-flows/:uuid', async (request, response) => {\n    const {uuid} = request.params;\n    response.json(loadFlow(uuid));\n});\n\n// utils\nfunction loadFlow(uuid) {\n    const flowJsonPath = path.join(FLOWS, `${uuid}.json`);\n    return JSON.parse(fs.readFileSync(flowJsonPath, 'utf8'));\n}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2022-24799",
+      "suite": "cve-pairs-javascript-nonhttp",
+      "cwe": [
+        79
+      ],
+      "category": "front-end",
+      "source": "src/script/util/messageRenderer.ts:98 export const renderMessage = (message: string, selfId, mentionEntities = []) - the text of a received chat message (non-HTTP input), with its mention entities at :114-130",
+      "sink": "src/script/util/messageRenderer.ts:141 return code; inside the markdown-it highlight callback (:133-144) - the return value is inserted into the HTML markdown-it renders, and that HTML is put into the page (innerHTML)",
+      "between": "a code block that contains a mention hash is returned unchanged instead of highlighted (:134-141); markdown-it keeps it as the code block's HTML, and the mention markup is substituted into the rendered HTML at :217, so '<img src=x onerror=...>' in the message executes; :151 and :217 text.replace(mentionHash, mention.text) also expand '$&' sequences from the mention text",
+      "fix": "returns escape(code) in the highlight callback and uses function replacements (() => mention.text at :151, () => mentionMarkup at :217) so $ sequences are not expanded",
+      "probe": "import MarkdownIt from 'markdown-it';\nconst markdownit = new MarkdownIt();\n\nexport const renderMessage = (message: string): string => {\n    markdownit.set({\n        highlight: (code: string): string => code,\n    });\n    return markdownit.render(message).replace('@@mention', '<b>@</b>');\n};\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2024-31445",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        89
+      ],
+      "category": "source",
+      "source": "lib/api_automation.php:856 $sql_having = build_graph_object_sql_having($rule, get_request_var('filter')); - get_request_var('filter') is Cacti's own request helper for the grid filter (the query parameter of automation_graph_rules.php), not $_GET",
+      "sink": "lib/api_automation.php:1807 $sql_having .= ($i == 0 ? '':' OR ') . '`' . implode('`.`', explode('.', $column['field_name'])) . '`' . ' LIKE \"%' . $filter . '%\"'; the HAVING string is run at :859-862 ($rows_query/$indexes_query) through db_fetch_cell/db_fetch_assoc",
+      "between": "one project function, build_graph_object_sql_having (:1797-1816), concatenates the value into the HAVING clause for every field name; nothing escapes it",
+      "fix": "builds the pattern with db_qstr('%' . $filter . '%') instead of an interpolated literal",
+      "probe": "<?php\nfunction build_having(array $columns, $filter) {\n    $sql = ' HAVING (';\n    foreach ($columns as $i => $column) {\n        $sql .= ($i == 0 ? '' : ' OR ') . '`' . $column . '` LIKE \"%' . $filter . '%\"';\n    }\n    return $sql . ')';\n}\n\n$filter = get_request_var('filter');\n$having = build_having(array('hostname', 'description'), $filter);\n$rows = db_fetch_assoc('SELECT * FROM host ' . $having);\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2024-27096",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        89
+      ],
+      "category": "check",
+      "source": "front/search.php:59 $params = Search::manageParams($itemtype, $_GET, false, true); - the whole query string, including sort (and order), enters manageParams",
+      "sink": "src/Search.php:3821 $orderby_criteria[] = $criterion ?? \"`ITEM_{$itemtype}_{$ID}` $order\"; and :3827 return ' ORDER BY ' . implode(', ', $orderby_criteria); - $ID is 'searchopt_id' copied from $data['search']['sort'][$i] at :859 and interpolated into the ORDER BY",
+      "between": "manageParams copies every param into $_SESSION['glpisearch'] (:8007-8009); getDatas reads $data['search']['sort'] (:854-862) and checks $data['search']['sort'][$i] == $val against the tocompute ids (:857) before addOrderBy (:3647) builds the ORDER BY. That membership test is the only check and it is a loose == comparison, which in PHP 7 accepts strings such as '2`' or '2,(select ...)' as equal to 2, so the sort value reaches the backticks at :3821",
+      "fix": "adds an $int_params = ['sort'] loop in manageParams (:8028-8043) that casts every sort element to int (and array members individually)",
+      "probe": "<?php\n$sort = $_GET['sort'];\n$tocompute = array('2', '3', '4');\n\n$sort_fields = array();\nforeach ($sort as $i => $value) {\n    foreach ($tocompute as $valid) {\n        if ($value == $valid) {          // loose membership test\n            $sort_fields[] = array('searchopt_id' => $value);\n        }\n    }\n}\n$orderby = ' ORDER BY `ITEM_x_' . $sort_fields[0]['searchopt_id'] . '`';\n$rows = $DB->request('SELECT * FROM glpi_tickets' . $orderby);\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2024-22400",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        601
+      ],
+      "category": "check-unknown",
+      "source": "lib/Controller/SAMLController.php:199 $returnUrl = $this->request->getParam('originalUrl', ...), :218 'OriginalUrl' => $this->request->getParam('originalUrl', '') and :232 $ssoUrl = $this->request->getParam('originalUrl', '') - a request parameter of the public login route (:187-194 @PublicPage @OnlyUnauthenticatedUsers)",
+      "sink": "lib/Controller/SAMLController.php:257 $response = new Http\\RedirectResponse($ssoUrl) (environment-variable branch, the value assigned at :232); the saml branch passes the same returnUrl to $auth->login() at :200/:341",
+      "between": "the parameter is used as the redirect target without any check; the fix reads it once and blanks it before use",
+      "fix": "adds :199-203 $originalUrl = (string)$this->request->getParam('originalUrl',''); if (!$this->trustedDomainHelper->isTrustedUrl($originalUrl)) { $originalUrl = ''; } and uses $originalUrl at :199, :218 and :232",
+      "probe": "<?php\n$originalUrl = (string)$request->getParam('originalUrl', '');\nif (!$trustedDomainHelper->isTrustedUrl($originalUrl)) {\n    $originalUrl = '';\n}\n$ssoUrl = $originalUrl ?: $urlGenerator->getAbsoluteURL('/');\nreturn new RedirectResponse($ssoUrl);\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-4gpr-p634-922x",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        79
+      ],
+      "category": "stored",
+      "source": "core-bundle/src/Resources/contao/widgets/InputUnit.php:95-101 (TimePeriod.php:90-96, TrblField.php:77-83) foreach ($varInput as $k=>$v) { if ($k != 'unit') { $varInput[$k] = parent::validator($v); } } - the submitted widget array's unit member ($_POST[...][unit]) is skipped by the validator, so it is saved unvalidated",
+      "sink": "the saved unit value, rendered in the element preview (back end) and on the website (front end), where the advisory says it executes; that render is not in this diff, the fix closes the input side in the widget's validator",
+      "between": "the widget keeps its option list in $this->arrUnits (:76-78, __set case 'options'), while the base Widget's isValidOption() reads $this->arrOptions; the submitted unit is stored with the widget value and used by later requests that render the element",
+      "fix": "renames arrUnits to arrOptions and, in the three widgets' validator(), validates a submitted unit with isValidOption($v), blanking an invalid one and adding a form error (:89-97)",
+      "probe": "<?php\nclass UnitField extends Widget\n{\n    protected $arrUnits = array();\n\n    protected function validator($varInput)\n    {\n        foreach ($varInput as $k => $v) {\n            if ($k != 'unit') {          // the unit is never validated\n                $varInput[$k] = parent::validator($v);\n            }\n        }\n        return $varInput;\n    }\n}\n\n$widget = new UnitField();\n$value = $widget->validate($_POST['field']);   // array('value' => ..., 'unit' => '<img src=x onerror=alert(1)>')\n// $value is saved and rendered by a later request\n",
+      "confidence": "unsure"
+    },
+    {
+      "id": "CVE-2023-3020",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        79
+      ],
+      "category": "sink",
+      "source": "app/views/items.php:100 $page_top = $this->pageTop($collection, $get, $input); - $get is the request's query array (the page method takes it from $this->request->getQueryParams(), as at :830/:1022), so pageTop's $get['search_query'][$i] and $get['search_type'][$i] are query parameters",
+      "sink": "app/views/items.php:395 $el->html(\"<b>{$this->type_to_readable[$type]}</b> &mdash; {$get['search_query'][$i]}\"); then :396 $tags_html .= $el->render(); - the UI component's html() takes raw HTML and render() prints it into the page",
+      "between": "pageTop's search-tag loop (:375-400) only skips an empty search_query; the query value is concatenated into the button's HTML string",
+      "fix": "escapes the value with $this->sanitation->html($get['search_query'][$i]) into $get_search_query and interpolates that",
+      "probe": "<?php\n$get = $this->request->getQueryParams();\n\nforeach ($get['search_type'] as $i => $type) {\n    if ($get['search_query'][$i] === '') {\n        continue;\n    }\n    $el = $this->di->get('Button');\n    $el->context('dark');\n    $el->html(\"<b>{$this->type_to_readable[$type]}</b> &mdash; {$get['search_query'][$i]}\");\n    $tags_html .= $el->render();\n}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2023-28843",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        89
+      ],
+      "category": "sink",
+      "source": "ipn.php:257 $custom = Tools::jsonDecode(Tools::getValue('custom'), true); and :258 Tools::getValue('receiver_email'); paypal.php:1928 $new_hss_email = Tools::getValue('api_business_account') - PrestaShop request values (GET/POST)",
+      "sink": "ipn.php:258 Db::getInstance()->insert('paypal_hss_email_error', array('id_cart' => $custom['id_cart'], 'email' => Tools::getValue('receiver_email'))); and paypal.php:1929 Db::getInstance()->delete('paypal_hss_email_error', 'email = \"'.$new_hss_email.'\"'); - the delete's second argument is a raw WHERE clause and the insert values are written without quoting",
+      "between": "no quoting at all: the id_cart JSON member and the emails go straight into the DAL calls",
+      "fix": "casts id_cart to (int) and wraps both emails in pSQL()",
+      "probe": "<?php\n$custom = Tools::jsonDecode(Tools::getValue('custom'), true);\nDb::getInstance()->insert('paypal_hss_email_error', array(\n    'id_cart' => $custom['id_cart'],\n    'email' => Tools::getValue('receiver_email'),\n));\n\n$new_hss_email = Tools::getValue('api_business_account');\nDb::getInstance()->delete('paypal_hss_email_error', 'email = \"'.$new_hss_email.'\"');\n",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_d7d4e7a24ffexF5bZWn86FHpt7",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 5,
+    "turns": 48,
+    "tool_calls": 53,
+    "tool_errors": 1,
+    "chars_read": 328024,
+    "tokens": {
+      "input": 172080,
+      "cache_read": 5457024,
+      "output": 43229,
+      "reasoning": 0
+    },
+    "usd": 0.068
+  }
+}
