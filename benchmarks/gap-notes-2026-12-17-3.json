@@ -1,0 +1,93 @@
+{
+  "batch": "gap-notes-2026-12-17-3",
+  "status": "research only: not read yet",
+  "method": "The 5 rows of ~/codewatch-research/gaps/misses.tsv, in file order: all missed cve-pairs-php cases (no survey or cluster rows). For each, the fix commit's diff and the parent versions of the changed files were fetched (fetch_gap_1217m.py), plus global.php and the request-reading lines of index.php/gallery.php for CVE-2025-46729 (fetch_gap_1217n.py); 5 notes written, 4 source and 1 functions. No rows left for a later run.",
+  "notes": [
+    {
+      "id": "CVE-2025-50201",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        78
+      ],
+      "category": "functions",
+      "source": "html/configuracao/debug_info.php:60-61 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['branch'])) { $branch = $_POST['branch']; - a POST field, read before the permission check",
+      "sink": "html/configuracao/debug_info.php:42 exec(\"git -C \".ROOT.\" checkout $branch\", $output); - exec() with the value concatenated into the shell command",
+      "between": "the request value is passed to the file's own gitCheckout() at :65 ($output = gitCheckout($branch);), which concatenates its parameter into the command; codewatch's PHP rules are intraprocedural, so the sink function's parameter is never tied to $_POST",
+      "fix": "adds a ^[a-zA-Z0-9._\\-/]+$ allowlist on the branch and wraps it in escapeshellarg() at the exec; also fixes the Location typo and escapes the branch names echoed into the <option> tags",
+      "probe": "<?php\nfunction checkoutBranch($branch) {\n    $output = array();\n    exec(\"git checkout \" . $branch, $output);\n    return $output;\n}\n\nif ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['branch'])) {\n    $branch = $_POST['branch'];\n    $output = checkoutBranch($branch);\n}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2025-48940",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        22
+      ],
+      "category": "source",
+      "source": "install/upgrade.php:422 $bits = explode(\"_\", $mybb->input['action'], 2); and :425 $from = $bits[0]; - MyBB's request object $mybb->input['action'], not a PHP superglobal",
+      "sink": "install/upgrade.php:763 load_module(\"upgrade\".$from.\".php\"); -> :819 require_once INSTALL_ROOT.\"resources/\".$module; - inclusion of a path built from the request",
+      "between": "next_function($bits[0], $bits[1]) at :426 passes $from into next_function() (:759), which prepends \"upgrade\" and appends \".php\" before load_module(); a value such as ../../x with a _-suffixed action walks out of resources/ (the value also crosses two project functions)",
+      "fix": "accepts $bits[0] only when ctype_alnum() is true (otherwise $from = 0) before the call, and repeats the ctype_alnum() guard inside next_function() before load_module()",
+      "probe": "<?php\nfunction load_module($module) {\n    require_once INSTALL_ROOT . \"resources/\" . $module;\n}\n\nfunction next_function($from, $func = \"dbchanges\") {\n    load_module(\"upgrade\" . $from . \".php\");\n}\n\n$bits = explode(\"_\", $mybb->input['action'], 2);\nif (!empty($bits[1])) {\n    $from = $bits[0];\n    $runfunction = next_function($from, $bits[1]);\n}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-gx4m-rf3m-46fm",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        79
+      ],
+      "category": "source",
+      "source": "plugins/woocommerce-admin/client/customize-store/utils.js:45-46 const listener = ( event ) => { if ( event.data.type === 'navigate' ) { - data from a postMessage, read in a named listener that is passed to addEventListener( 'message', listener ) at :51",
+      "sink": "plugins/woocommerce-admin/client/customize-store/utils.js:47 window.location.href = event.data.url; - navigation to a URL the message chose (javascript:/foreign-origin)",
+      "between": "nothing checks the message; the data is used directly. The JS rules know $E.data only inside an inline $W.addEventListener(\"message\", ($E) => { ... }) arrow, so a listener declared separately and registered by name is not a source",
+      "fix": "adds an origin allowlist from getAdminSetting( 'homeUrl' ), requires event.data's type and url to be strings, parses the URL with parseAdminUrl() and refuses an origin outside the allowlist; postMessage targets use the site origin instead of '*'",
+      "probe": "export function attachParentListeners() {\n\tconst listener = ( event ) => {\n\t\tif ( event.data.type === 'navigate' ) {\n\t\t\twindow.location.href = event.data.url;\n\t\t}\n\t};\n\n\twindow.addEventListener( 'message', listener, false );\n}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2025-46729",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        79
+      ],
+      "category": "source",
+      "source": "global.php:37 @extract($_GET); - the app's bootstrap turns every query parameter into a global, read back as $searchtext at index.php:685-686 and gallery.php:333",
+      "sink": "gallery.php:408 <?php echo $tmp. \" \". $search; ?> - $search is built from $stxt (gallery.php:333 $stxt = stripslashes(stripslashes($searchtext));) and echoed raw into the page; the pagination links at :468-531 paste $searchtext into the href, and index.php:920 writes rawurldecode($searchurl) into the search box's value attribute",
+      "between": "index.php:686 rawurldecode() and the stripslashes() pair in gallery.php:333 only undo URL encoding and quoting, neither escapes markup; the value then flows through the page's own $search string and the generate_pagination() helper into the response",
+      "fix": "htmlentities() on the echoed search text (gallery.php:333, index.php:920) and on every component of the pagination links, which move into a new buildPaginationURL() helper",
+      "probe": "<?php\n@extract($_GET);\n$stxt = stripslashes(stripslashes($searchtext));\n$search = ' (searched titles for \"' . $stxt . '\")';\necho '<p>' . $search . '</p>';\n\n$link = 'index.php?searchtext=' . $searchtext;\necho '<a href=\"' . $link . '\">next</a>';\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2025-24902",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        89
+      ],
+      "category": "source",
+      "source": "html/geral/salvar_cargo.php:14 extract($_REQUEST); - every request parameter becomes a local variable ($value, $id_cargo), so no superglobal is read directly",
+      "sink": "html/geral/salvar_cargo.php:16 mysqli_query($conexao, \"UPDATE `cargo` SET `cargo`='$value' WHERE id_cargo=$id_cargo\"); - request values interpolated into the SQL string",
+      "between": "none: extract() gives $value and $id_cargo straight from $_REQUEST and both are concatenated into the query with no quoting or cast",
+      "fix": "filter_var() on both values, an $id_cargo > 0 guard, and a prepared statement (bind_param('si', $cargo, $id_cargo))",
+      "probe": "<?php\nfunction saveCargo() {\n    extract($_REQUEST);\n    $conexao = mysqli_connect(DB_HOST, DB_USER, DB_PASSWORD, DB_NAME);\n    $resultado = mysqli_query(\n        $conexao,\n        \"UPDATE `cargo` SET `cargo`='$value' WHERE id_cargo=$id_cargo\"\n    );\n    return $resultado;\n}\n",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_d7ce09b5effeThdDlmLETGsQmu",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 2,
+    "turns": 28,
+    "tool_calls": 30,
+    "tool_errors": 0,
+    "chars_read": 163528,
+    "tokens": {
+      "input": 75002,
+      "cache_read": 2062336,
+      "output": 15672,
+      "reasoning": 0
+    },
+    "usd": 0.027
+  }
+}
