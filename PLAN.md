@@ -28,7 +28,7 @@ that file, not here, and keep them short: what changed, the case behind it, what
 step gives counts, what was kept, rejections that set a new precedent and any problem found; the batch TSVs hold
 every other reason. This file holds only what is true now: update the sections below when a step changes them.
 
-## Where things stand (nightly 2026-12-16, commit cae5207)
+## Where things stand (nightly 2026-12-17, commit e4ba06b)
 
 Verdict mode counts findings that claim a vulnerability; review mode adds hotspots. CVE pairs: found = flagged
 before the fix, still flagged = flagged after it (the false-alarm measure).
@@ -41,13 +41,13 @@ before the fix, still flagged = flagged after it (the false-alarm measure).
 | Juice Shop (tuned) | 15/35 | 17/35 |
 | Vulnerable-Code-Snippets JS (held out) | 11/22 | 13/22 |
 | vulnerable-node seeds | 11/12, 0 false alarms | 12/12, 1 |
-| cve-pairs-python (124) | 79 found, 12 still flagged | 84, 23 |
+| cve-pairs-python (127) | 80 found, 13 still flagged | 86, 25 |
 | blind round 2, half the Python cases (40; run once, 2026-11-28, step 160) | 11 found (28%), 3 still flagged | 20, 9 |
 | cve-pairs-python-frontend (33) | 4, 0 | 17, 8 |
 | cve-pairs-python-nonhttp (18) | 5, 2 | 7, 3 |
-| cve-pairs-javascript (111) | 23, 9 | 47, 32 |
-| cve-pairs-javascript-nonhttp (41) | 1, 0 | 11, 9 |
-| cve-pairs-php (408) | 87, 30 | 97, 41 |
+| cve-pairs-javascript (115) | 23, 9 | 48, 33 |
+| cve-pairs-javascript-nonhttp (43) | 2, 0 | 12, 9 |
+| cve-pairs-php (447) | 102, 33 | 113, 45 |
 
 Apps: 51 in the nightly (learning sets, deliberately vulnerable apps, ordinary apps, the maintainer's own projects;
 listed in `~/.config/codewatch/nightly-apps.txt`, outside the repository). Every finding there has been read;
@@ -142,7 +142,7 @@ Housekeeping:
 ## Next steps
 
 Target (agreed 2026-11-23): Python first until `cve-pairs-python` verdict detection passes 70% (64 of 109, 59%, on
-2026-11-23; 66 of 110, 60%, on 2026-11-24; 67 of 110, 61%, on 2026-11-25; 67 of 107, 63%, after step 143 dropped three cases no rule should fix; 108 cases after step 145; 69 of 108, 64%, on 2026-11-26; 69 of 109, 63%, on 2026-11-27; 70 of 109, 64%, on 2026-11-28; 72 of 112, 64%, on 2026-12-05 and still on 2026-12-12; 73 of 115, 63%, on 2026-12-14; 74 of 118, 63%, on 2026-12-15; 79 of 124, 64%, on 2026-12-16; 127 cases after step 189, so 89 needed), with still-flagged fixes not rising. Measure by misses
+2026-11-23; 66 of 110, 60%, on 2026-11-24; 67 of 110, 61%, on 2026-11-25; 67 of 107, 63%, after step 143 dropped three cases no rule should fix; 108 cases after step 145; 69 of 108, 64%, on 2026-11-26; 69 of 109, 63%, on 2026-11-27; 70 of 109, 64%, on 2026-11-28; 72 of 112, 64%, on 2026-12-05 and still on 2026-12-12; 73 of 115, 63%, on 2026-12-14; 74 of 118, 63%, on 2026-12-15; 79 of 124, 64%, on 2026-12-16; 80 of 127, 63%, on 2026-12-17; step 191 adds two (not yet measured nightly), so 89 needed), with still-flagged fixes not rising. Measure by misses
 and the miss rate, not finds: the suites grew faster than the finds (Python misses 22 to 45 from 2026-11-06 to 2026-11-23), and with topic 17 done they now grow
 by about one case a day. JavaScript and PHP rule work waits until then; their gap notes keep coming as leads.
 
