@@ -1905,6 +1905,48 @@
           "scope": [
             "querybook/server/app/auth"
           ]
+        },
+        {
+          "id": "GHSA-rfxc-64w8-g9pv",
+          "cve": "CVE-2026-154370",
+          "repo": "https://github.com/furlongm/patchman.git",
+          "fix": "25548008c823d9224e17f1588747dca0ecf201f1",
+          "cwe": [
+            79
+          ],
+          "license": "GPL-3.0",
+          "summary": "Patchman stored XSS: unescaped filter-bar query-string values in the Hosts filter bar",
+          "scope": [
+            "util"
+          ]
+        },
+        {
+          "id": "CVE-2024-34074",
+          "cve": "CVE-2024-34074",
+          "repo": "https://github.com/frappe/frappe.git",
+          "fix": "65b3c42635038cdff17d3109be6c373bac004829",
+          "cwe": [
+            601
+          ],
+          "license": "MIT",
+          "summary": "Frappe: the login page accepts a redirect argument and allowed redirects to untrusted external URLs (CVE-2024-34074).",
+          "scope": [
+            "frappe/www"
+          ]
+        },
+        {
+          "id": "CVE-2023-42819",
+          "cve": "CVE-2023-42819",
+          "repo": "https://github.com/jumpserver/jumpserver.git",
+          "fix": "d0321a74f1713d031560341c8fd0a1859e6510d8",
+          "cwe": [
+            22
+          ],
+          "license": "GPL-3.0",
+          "summary": "JumpServer: logged-in users can use the Job-Template playbook file browser to access and modify the contents of any file on the system through a path traversal in the key parameter.",
+          "scope": [
+            "apps/ops/api"
+          ]
         }
       ]
     },
@@ -13874,6 +13916,137 @@
           "scope": [
             "html/geral"
           ]
+        },
+        {
+          "id": "CVE-2024-56801",
+          "cve": "CVE-2024-56801",
+          "repo": "https://github.com/InfotelGLPI/tasklists.git",
+          "fix": "6444026e3d2b8fb22d5e5ab03fb86056e1ac9e43",
+          "cwe": [
+            89
+          ],
+          "license": "GPL-3.0",
+          "summary": "Tasklists for GLPI: blind SQL injection in ajax/reorder.php before 2.0.4.",
+          "scope": [
+            "ajax"
+          ]
+        },
+        {
+          "id": "CVE-2024-51482",
+          "cve": "CVE-2024-51482",
+          "repo": "https://github.com/ZoneMinder/zoneminder.git",
+          "fix": "9e7d31841ed9678a7dd06869037686fc9925e59f",
+          "cwe": [
+            89
+          ],
+          "license": "GPL-2.0",
+          "summary": "ZoneMinder: boolean-based SQL injection in web/ajax/event.php (removetag) fixed in 1.37.65.",
+          "scope": [
+            "web/ajax"
+          ]
+        },
+        {
+          "id": "CVE-2024-41944",
+          "cve": "CVE-2024-41944",
+          "repo": "https://github.com/xibosignage/xibo-cms.git",
+          "fix": "c60cfd8727da77b9db10297148eadd697ebec353",
+          "cwe": [
+            89
+          ],
+          "license": "AGPL-3.0",
+          "summary": "Xibo CMS: SQL injection in the proof-of-play report sortBy parameter.",
+          "scope": [
+            "lib/Report"
+          ]
+        },
+        {
+          "id": "GHSA-cv23-q6gh-xfrf",
+          "cve": "CVE-2024-37297",
+          "repo": "https://github.com/woocommerce/woocommerce.git",
+          "fix": "0e9888305d0cb9557e58f558526ab11cb3bcc4b4",
+          "cwe": [
+            79,
+            80
+          ],
+          "license": "GPL-2.0",
+          "summary": "WooCommerce has a Cross-Site Scripting (XSS) Vulnerability in checkout & registration forms",
+          "scope": [
+            "plugins/woocommerce/client/legacy/js/frontend"
+          ]
+        },
+        {
+          "id": "GHSA-rgf9-j7gv-rq22",
+          "cve": "CVE-2023-5244",
+          "repo": "https://github.com/microweber/microweber.git",
+          "fix": "1cb846f8f54ff6f5c668f3ae64dd81740a7e8968",
+          "cwe": [
+            79
+          ],
+          "license": "MIT",
+          "summary": "Microweber Cross-site Scripting vulnerability",
+          "scope": [
+            "userfiles/modules/microweber/toolbar/editor_tools/rte_image_editor"
+          ]
+        },
+        {
+          "id": "GHSA-cfcg-2qgr-v243",
+          "cve": "CVE-2022-2470",
+          "repo": "https://github.com/microweber/microweber.git",
+          "fix": "d28655183800b833abb20ccd55e1628f16ff65e4",
+          "cwe": [
+            79
+          ],
+          "license": "MIT",
+          "summary": "Microweber before 1.2.21 vulnerable to reflected XSS",
+          "scope": [
+            "src/MicroweberPackages/App/Http/Controllers",
+            "src/MicroweberPackages/Module"
+          ]
+        },
+        {
+          "id": "GHSA-fpqv-x9hm-35j9",
+          "cve": "CVE-2020-16095",
+          "repo": "https://github.com/kitodo/kitodo-presentation.git",
+          "fix": "6a67256388350cc69efa7f36bbaee50c919ca23c",
+          "cwe": [
+            79
+          ],
+          "license": "GPL-3.0",
+          "summary": "Cross-site Scripting vulnerability in Kitodo.Presentation",
+          "scope": [
+            "Classes/Plugin"
+          ]
+        },
+        {
+          "id": "GHSA-f98p-2hc5-fm7v",
+          "cve": "CVE-2024-34899",
+          "repo": "https://github.com/WWBN/AVideo.git",
+          "fix": "345711562621d879e63a817d01a229bf0aae7a1d",
+          "cwe": [
+            79
+          ],
+          "license": "NOASSERTION (Json License)",
+          "summary": "AVideo cross-site scripting vulnerability in the view/about.php page",
+          "scope": [
+            "objects",
+            "plugin/LoginControl/Objects",
+            "view"
+          ]
+        },
+        {
+          "id": "GHSA-v4cp-2q7v-hg9q",
+          "cve": "CVE-2024-27516",
+          "repo": "https://github.com/LiveHelperChat/livehelperchat.git",
+          "fix": "a61d231526a36d4a7d8cc957914799ee1f9db0ab",
+          "cwe": [
+            1336
+          ],
+          "license": "Apache-2.0",
+          "summary": "livehelperchat Server-Side Template Injection",
+          "scope": [
+            "lhc_web/modules/lhfaq",
+            "lhc_web/design/defaulttheme/tpl/lhchat/onlineusers"
+          ]
         }
       ]
     },
@@ -19415,6 +19588,92 @@
           "scope": [
             "includes/abstracts"
           ]
+        },
+        {
+          "id": "CVE-2022-35946",
+          "cve": "CVE-2022-35946",
+          "repo": "https://github.com/glpi-project/glpi.git",
+          "fix": "f542ec8378afbd8038aeca5975b15eca3f0574c8",
+          "cwe": [
+            89
+          ],
+          "license": "GPL-3.0",
+          "summary": "GLPI before 9.5.7: request input is not properly validated in the plugin controller and can be used to access the low-level API of the Plugin class, altering database data.",
+          "scope": [
+            "front"
+          ]
+        },
+        {
+          "id": "CVE-2022-24707",
+          "cve": "CVE-2022-24707",
+          "repo": "https://github.com/anuko/timetracker.git",
+          "fix": "0e2d6563e2d969209c502a1eae4ddd8e87b73299",
+          "cwe": [
+            89
+          ],
+          "license": "Other",
+          "summary": "Anuko Time Tracker before 1.20.0.5642: UNION SQL injection in the Puncher plugin because it relied on an unsanitized date parameter in POST requests.",
+          "scope": [
+            ".",
+            "WEB-INF/lib"
+          ]
+        },
+        {
+          "id": "CVE-2024-41802",
+          "cve": "CVE-2024-41802",
+          "repo": "https://github.com/xibosignage/xibo-cms.git",
+          "fix": "b7a5899338cd841a39702e3fcaff76aa0ffe4075",
+          "cwe": [
+            89
+          ],
+          "license": "AGPL-3.0",
+          "summary": "Xibo is a content management system (CMS). An SQL injection vulnerability was discovered in the API routes inside the CMS responsible for Filtering DataSets. This allows an authenticated user to to obtain and modify arbitrary data from the Xibo database by injecting specially crafted values in to th",
+          "scope": [
+            "lib/Controller",
+            "lib/Entity"
+          ]
+        },
+        {
+          "id": "CVE-2024-45057",
+          "cve": "CVE-2024-45057",
+          "repo": "https://github.com/portabilis/i-educar.git",
+          "fix": "f2d768534aabc09b2a1fc8a5cc5f9c93925cb273",
+          "cwe": [
+            79
+          ],
+          "license": "GPL-2.0",
+          "summary": "i-Educar is free, fully online school management software that can be used by school secretaries, teachers, coordinators, and area managers. A Reflected Cross-Site Scripting (XSS) vulnerability was identified in the dynamic generation of HTML fields prior to the 2.9 branch. The file located at `iedu",
+          "scope": [
+            "ieducar/intranet/include"
+          ]
+        },
+        {
+          "id": "CVE-2024-39914",
+          "cve": "CVE-2024-39914",
+          "repo": "https://github.com/FOGProject/fogproject.git",
+          "fix": "2413bc034753c32799785e9bf08164ccd0a2759f",
+          "cwe": [
+            77
+          ],
+          "license": "GPL-3.0",
+          "summary": "FOG is a cloning/imaging/rescue suite/inventory management system. Prior to 1.5.10.34, packages/web/lib/fog/reportmaker.class.php in FOG was affected by a command injection via the filename parameter to /fog/management/export.php. This vulnerability is fixed in 1.5.10.34.",
+          "scope": [
+            "packages/web/lib/fog"
+          ]
+        },
+        {
+          "id": "GHSA-3mmh-vq9w-4c3g",
+          "cve": "CVE-2022-4617",
+          "repo": "https://github.com/microweber/microweber.git",
+          "fix": "df8add930ecfa7f5b18c67c3f748c137fe890906",
+          "cwe": [
+            79
+          ],
+          "license": "MIT",
+          "summary": "Microweber vulnerable to Reflected Cross-site Scripting",
+          "scope": [
+            "userfiles/modules/settings/group"
+          ]
         }
       ]
     },
@@ -20016,6 +20275,34 @@
           "summary": "LangBot is a global IM bot platform designed for LLMs.",
           "scope": [
             "pkg/api/http/controller/groups"
+          ]
+        },
+        {
+          "id": "GHSA-pchg-mq98-76hv",
+          "cve": "CVE-2026-154361",
+          "repo": "https://github.com/rotki/rotki.git",
+          "fix": "e4904ab0ea926082863db59310dc6ce969865f9e",
+          "cwe": [
+            22
+          ],
+          "license": "AGPL-3.0",
+          "summary": "rotki path traversal: client multipart filenames used as paths for asset-icon and snapshot uploads",
+          "scope": [
+            "rotkehlchen/api"
+          ]
+        },
+        {
+          "id": "CVE-2023-50265",
+          "cve": "CVE-2023-50265",
+          "repo": "https://github.com/morpheus65535/bazarr.git",
+          "fix": "17add7fbb3ae1919a40d505470d499d46df9ae6b",
+          "cwe": [
+            22
+          ],
+          "license": "GPL-3.0",
+          "summary": "Bazarr prior to 1.3.1: the /api/swaggerui/static endpoint in bazarr/app/ui.py does not validate the user-controlled filename variable and uses it in the send_file function, which leads to an arbitrary file read on the system.",
+          "scope": [
+            "bazarr/app"
           ]
         }
       ]
