@@ -1,0 +1,231 @@
+{
+  "batch": "gap-notes-2026-12-17-2",
+  "status": "research only: not read yet",
+  "method": "The first 15 of the 21 rows of ~/codewatch-research/gaps/misses.tsv, in file order: 2 check-quotes (cve-pairs-python) and 13 missed cve-pairs-php rows; the 5 remaining PHP rows are left for the next run. For every case the fix commit's diff was read (gh api repos/O/R/commits/SHA) and the parent-side source and sink were read at the parent commit (gh api .../contents/PATH?ref=PARENT, raw): backend/endpoints/raw.py whole; oauth_auth.py/okta_auth.py whole; admin/move_attachments_page.php lines 1-150 and 148-203; setup/templates/database.tpl and welcome.tpl whole, setup/controllers/database.php whole, setup/includes/modinstallsettings.class.php and the setup runner's config assignment; adm_config_report.php hunk windows (178-265, 403-621); libraries/controllers/table/TableSearchController.php hunk windows (686-775), tbl_find_replace.php and the indexAction/findAction/replaceAction lines; core/filter_form_api.php 2349-2445 and 2438-2530; app/Http/Controllers/FetchController.php whole; html/pessoa/editar_info_pessoal.php whole; includes/class-forms.php (upload_file_remove at 2240-2286 and the $data = $_POST path at 513-582) with includes/class-meta.php hunk windows; app/Misc/Helper.php 809-912 plus the decrypt calls in the controllers; tools/services/roxposthandler.class.php whole; includes/class-boldgrid-editor-preview.php 133-246; scripts/pi-hole/php/queryads.php whole. The two check-quotes rows were checked against gap-notes-2026-12-17-1.json, the fix diff and the parent files; both notes match. For CVE-2025-58163 the request read named by the CVE (the /help/.../auth/... route) was not found in the controllers at the parent, and for GHSA-5j49 the RoxLauncher file that reads $_POST was not located; both are marked unsure. No scans, no suite edits.",
+  "notes": [
+    {
+      "id": "CVE-2025-53908",
+      "suite": "cve-pairs-python",
+      "task": "check-quotes",
+      "checks": "gap-notes-2026-12-17-1.json",
+      "source": "ok",
+      "sink": "ok",
+      "between": "ok",
+      "fix": "ok",
+      "category": "ok",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2022-46151",
+      "suite": "cve-pairs-python",
+      "task": "check-quotes",
+      "checks": "gap-notes-2026-12-17-1.json",
+      "source": "ok",
+      "sink": "ok",
+      "between": "ok",
+      "fix": "ok",
+      "category": "ok",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-x53v-v9xp-gf6g",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        79
+      ],
+      "category": "source",
+      "source": "admin/move_attachments_page.php:41 $f_file_type = gpc_get( 'type', 'bug' ); - MantisBT's own gpc_get() request accessor (GET/POST/COOKIE), not $_GET/$_POST",
+      "sink": "admin/move_attachments_page.php:191 <input name=\"type\" type=\"hidden\" value=\"<?php echo $f_file_type ?>\" /> - echoed raw into an HTML attribute",
+      "between": "the value is only compared in the switch at :79 (which sets $t_type, not $f_file_type) and the original is echoed at :191; nothing escapes it",
+      "fix": "escapes the hidden input's value with string_attribute() (:191)",
+      "probe": "<?php\n$f_file_type = gpc_get( 'type', 'bug' );\nswitch( $f_file_type ) {\n    case 'project': $t_type = 'Project Files'; break;\n    default: $t_type = 'Attachments';\n}\n?>\n<input name=\"type\" type=\"hidden\" value=\"<?php echo $f_file_type ?>\" />\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-vrw6-7vgj-vj7x",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        79
+      ],
+      "category": "template",
+      "source": "setup/controllers/database.php:15 $install->settings->store($_POST); - the POST body of the setup database step, fetched back as $config at :82/:129",
+      "sink": "setup/templates/database.tpl:24 <input id=\"database-server\" value=\"{$config.database_server|default}\" name=\"database_server\" /> (also :44, :61, :67, :84, :89, :94, :99) - Smarty prints the value into an HTML attribute unescaped",
+      "between": "$_POST -> modInstallSettings::store() (setup/includes/modinstallsettings.class.php:130-138, merged into $settings and written to settings.cache.php) -> $install->settings->fetch() (:158) -> $parser->set('config', ...) (database.php:82/:129) -> $parser->render('database.tpl') (:131)",
+      "fix": "adds the |escape modifier to every {$config.*} in database.tpl and to {$config_key} in welcome.tpl",
+      "probe": "<?php\n// database.php controller\n$install->settings->store( $_POST );\n$parser->set( 'config', $install->settings->fetch() );\nreturn $parser->render( 'database.tpl' );\n\n// database.tpl\n// <input id=\"database-server\" value=\"{$config.database_server|default}\" name=\"database_server\" />\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-v7qf-22rw-chph",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        79
+      ],
+      "category": "source",
+      "source": "adm_config_report.php:221 $t_edit_action = gpc_get_string( 'action', 'action_create' ); - MantisBT's gpc_get_string() request value",
+      "sink": "adm_config_report.php:606 <input type=\"hidden\" name=\"action\" value=\"<?php echo $t_edit_action; ?>\" /> - raw echo into an HTML attribute; :517/:608 also concatenate it into a lang_get() key",
+      "between": "no check on the value before it is echoed; the fix's allowlist of MANAGE_CONFIG_ACTION_* values is what was missing",
+      "fix": "defines MANAGE_CONFIG_ACTION_CREATE/CLONE/EDIT and keeps the request value only when in_array() finds it in that list, otherwise CREATE",
+      "probe": "<?php\n$t_edit_action = gpc_get_string( 'action', 'action_create' );\n?>\n<input type=\"hidden\" name=\"action\" value=\"<?php echo $t_edit_action; ?>\" />\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-rv57-479x-x4qv",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        94
+      ],
+      "category": "functions",
+      "source": "libraries/controllers/table/TableSearchController.php:632 $_POST['findString'] (replaceAction) and :615 $_POST['find'] (findAction) - the find-and-replace expression submitted to tbl_find_replace.php",
+      "sink": "libraries/controllers/table/TableSearchController.php:730-734 preg_replace( \"/\" . $find . \"/\", $replaceWith, $row[0] ) - the request value becomes the regex pattern",
+      "between": "replaceAction -> replace() (:751) -> _getRegexReplaceRows() (:708), and findAction -> getReplacePreview() (:656) -> _getRegexReplaceRows(); $find is glued between two '/' delimiters with no check, so a value containing '/' closes the pattern and appends modifiers (the /e modifier ran code on PHP 5)",
+      "fix": "picks a delimiter from a list that does not occur in $find and returns false when every one does, so the expression cannot break out of the pattern",
+      "probe": "<?php\nfunction regexReplace( $find, $replaceWith, $value ) {\n    return preg_replace( \"/\" . $find . \"/\", $replaceWith, $value );\n}\n\nfunction findPreview( $find, $replaceWith, $value ) {\n    return regexReplace( $find, $replaceWith, $value );\n}\n\n$rows = findPreview( $_POST['find'], $_POST['replaceWith'], $row[0] );\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-4w6c-3hcx-rfj5",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        79
+      ],
+      "category": "source",
+      "source": "adm_config_report.php:218 $t_edit_option = gpc_get_string( 'config_option', $t_filter_config_value == META_FILTER_NONE ? '' : $t_filter_config_value ); - MantisBT's gpc_get_string()",
+      "sink": "adm_config_report.php:583 <input type=\"hidden\" name=\"original_config_option\" value=\"<?php echo $t_edit_option; ?>\" /> - raw echo into an HTML attribute (the visible input at :581 was already escaped)",
+      "between": "the same value is escaped with string_display_line() at :581 but the hidden field added at :583 prints it raw; no other check",
+      "fix": "wraps the hidden field's value in string_display_line() (:583)",
+      "probe": "<?php\n$t_edit_option = gpc_get_string( 'config_option', '' );\n?>\n<input type=\"text\" value=\"<?php echo string_display_line( $t_edit_option ); ?>\" />\n<input type=\"hidden\" name=\"original_config_option\" value=\"<?php echo $t_edit_option; ?>\" />\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-mjp7-97w4-jwhc",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        79
+      ],
+      "category": "functions",
+      "source": "core/filter_form_api.php:2396 $p_static_fallback_page = $_SERVER['PHP_SELF']; - the request path (PATH_INFO) in the server variable",
+      "sink": "core/filter_form_api.php:2405 $t_filters_url .= '?' . http_build_query( $t_get_params ); and :2434 return '<a href=\"' . $t_filters_url . '\" ...>' . $p_label . '</a>'; - the string is built as HTML without escaping and goes into a TableFieldsItem that the filter table renders (core/html_api.php)",
+      "between": "PHP_SELF -> $t_filters_url -> '?' . http_build_query($_GET) at :2405 -> the closure returns the anchor at :2434, which is placed in a TableFieldsItem and rendered into the filter table (core/html_api.php). The echo is outside this function, and php-web.yml also lists http_build_query() as an XSS sanitizer, though it escapes for a URL, not for an HTML attribute",
+      "fix": "wraps $_SERVER['PHP_SELF'] in string_sanitize_url() at :2397 before it is concatenated",
+      "probe": "<?php\n$t_filters_url = $_SERVER['PHP_SELF'];\n$t_get_params = $_GET;\n$t_filters_url .= '?' . http_build_query( $t_get_params );\n\n$link = '<a href=\"' . $t_filters_url . '\">filter</a>';\necho $link;\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2025-62719",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        918
+      ],
+      "category": "sink",
+      "source": "app/Http/Controllers/FetchController.php:101 $url = $request->input('url'); - the url body parameter of POST /fetch/keywords-for-url (Laravel Request)",
+      "sink": "app/Http/Controllers/FetchController.php:103 $response = $newRequest->get($url); - an outbound HTTP GET to the URL the request chose",
+      "between": "the only check is $request->validate(['url' => ['url']]) at :97-99, a URL-format test; the client comes from the project helper setupHttpRequest(3) at :102, which returns a Laravel Http client, so the sink variable is $newRequest, not a name the SSRF rule's client regex knows",
+      "fix": "adds App\\Rules\\NoPrivateIpRule to the url validation, rejecting private, loopback and link-local addresses",
+      "probe": "<?php\n$request->validate([ 'url' => ['url'] ]);\n$url = $request->input( 'url' );\n$newRequest = setupHttpRequest( 3 );\n$response = $newRequest->get( $url );\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2025-62597",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        79
+      ],
+      "category": "check",
+      "source": "html/pessoa/editar_info_pessoal.php:5 extract($_REQUEST); and :20 extract($_POST); - request parameters (also read directly at :23-30); :82 sets $_GET['sql']",
+      "sink": "html/pessoa/editar_info_pessoal.php:83 echo(json_encode($_GET)); - the whole request array is printed with no Content-Type set, so a parameter such as ?x=<script>... is reflected into the page",
+      "between": "the script sets no Content-Type and the only encoder is json_encode(), which php-web.yml lists as an XSS sanitizer but which does not escape '<' or '>'",
+      "fix": "deletes the debug block (:82-83), removes extract($_REQUEST), starts the session safely and sends PDO error messages to Util::tratarException() instead of echoing them",
+      "probe": "<?php\nextract( $_REQUEST );\n$name = $_GET['name'];\necho( json_encode( $_GET ) );\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-pvwj-r85r-hx7j",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        89
+      ],
+      "category": "check",
+      "source": "includes/class-forms.php:2243 $htmlvar = esc_sql( strip_tags( $_POST['htmlvar'] ) ); - the htmlvar POST field of the upload_file_remove AJAX action (:2240), passed to uwp_update_usermeta() at :2266",
+      "sink": "includes/class-meta.php:142 (parent) $user_meta_info = $wpdb->get_col( $wpdb->prepare( \"SELECT $key FROM $meta_table WHERE user_id = %d\", $user_id ) ); and :152-158 $wpdb->update( ..., array($key => $value), ... ) - $key ($htmlvar) is interpolated as an SQL identifier and as the update's column name",
+      "between": "upload_file_remove -> uwp_update_usermeta() (includes/helpers/meta.php) -> UsersWP_Meta::update_usermeta(); the value passes esc_sql() (escapes a string literal, not an identifier) and $wpdb->prepare() (a placeholder only for user_id), both of which php-web.yml treats as SQL sanitizers",
+      "fix": "requires $key to be in a fixed list of UsersWP columns (or an existing column via uwp_column_exist()) before the query and returns false otherwise; the queries also backquote the identifier",
+      "probe": "<?php\n$key = esc_sql( strip_tags( $_POST['htmlvar'] ) );\n$user_id = absint( $_POST['uid'] );\n$sql = $wpdb->prepare( \"SELECT $key FROM {$meta_table} WHERE user_id = %d\", $user_id );\n$row = $wpdb->get_col( $sql );\n$wpdb->update( $meta_table, array( $key => '' ), array( 'user_id' => $user_id ) );\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2025-58163",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        502
+      ],
+      "category": "sink",
+      "source": "not located: the CVE names the route /help/{mailbox_id}/auth/{customer_id}/{hash}/{timestamp}, whose customer_id and timestamp are passed to Helper::decrypt(); no controller at the parent commit was found reading them (the decrypt calls found are Option::get() passwords and attachment ids)",
+      "sink": "app/Misc/Helper.php:861 $value = app('encrypter')->decrypt($value, $unserialize); and :863 (new \\Illuminate\\Encryption\\Encrypter(md5($password)))->decrypt($value, $unserialize); - Laravel's Encrypter::decrypt() unserializes the decrypted payload when its second argument is true, and the caller's flag is passed straight through",
+      "between": "Helper::decrypt($value, $password, $unserialize) at :857 hands $unserialize to Encrypter::decrypt(); the deserialization happens inside Laravel's encrypter, not at a literal unserialize() call, so the PHP rule's only deserialization sink (unserialize()) cannot see it",
+      "fix": "hard-codes unserialize=false in both Encrypter::decrypt() calls and only unserializes when the decrypted value looks like a serialized scalar or array (not an O: object), unless $force_unserialize",
+      "probe": "<?php\n$value = $request->route( 'customer_id' );\n$decrypted = app( 'encrypter' )->decrypt( $value, true );\n",
+      "confidence": "unsure"
+    },
+    {
+      "id": "GHSA-5j49-q8fx-ph3m",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        502
+      ],
+      "category": "functions",
+      "source": "tools/services/roxposthandler.class.php:26-35 getCallbackAction( array $post_args ) reads $post_args['formkit_memory_recovery']; the class docblock at :8 says the handler is called from RoxLauncher, which hands it the request's POST array (the file that reads $_POST was not located in this diff)",
+      "sink": "tools/services/roxposthandler.class.php:35 $mem_from_recovery = unserialize(stripslashes(htmlspecialchars_decode($post_args['formkit_memory_recovery']))); - unserialize() of a POST member",
+      "between": "the value is only HTML-decoded and stripslashed before unserialize(); no allowed_classes restriction",
+      "fix": "replaces the unserialize() with $mem_from_recovery = false;",
+      "probe": "<?php\nfunction getCallbackAction( array $post_args ) {\n    if ( isset( $post_args['formkit_memory_recovery'] ) ) {\n        $mem = unserialize( stripslashes( htmlspecialchars_decode( $post_args['formkit_memory_recovery'] ) ) );\n    } else {\n        $mem = false;\n    }\n    return $mem;\n}\n\n$action = getCallbackAction( $_POST );\n",
+      "confidence": "unsure"
+    },
+    {
+      "id": "GHSA-929w-9gh4-883v",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        22
+      ],
+      "category": "sink",
+      "source": "includes/class-boldgrid-editor-preview.php:181 $template_choice = ! empty( $_GET['template_choice'] ) ? $_GET['template_choice'] : false; - the template_choice query parameter (is_template_via_url() at :207 also requires bg_preview_page)",
+      "sink": "includes/class-boldgrid-editor-preview.php:185 $template_path = locate_template( $template_choice ); and :189 $template = $template_choice; - locate_template() resolves the name against the theme and returns a path that WordPress includes; is_custom_template() at :188 also takes the value",
+      "between": "the value is only tested for being non-empty; there is no basename() or realpath() containment before locate_template() or the template include",
+      "fix": "adds sanitize_template_choice(), which realpaths the value and keeps it only when it starts with the theme, parent theme, theme-compat or plugin template directory",
+      "probe": "<?php\n$template_choice = ! empty( $_GET['template_choice'] ) ? $_GET['template_choice'] : false;\nif ( $template_choice ) {\n    $template_path = locate_template( $template_choice );\n    $template = $template_path ? $template_path : locate_template( 'index.php' );\n    return $template;\n}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2022-31029",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        79
+      ],
+      "category": "functions",
+      "source": "scripts/pi-hole/php/queryads.php:29 $url = idn_to_ascii($_GET[\"domain\"]); - the domain query parameter (:26 isset($_GET[\"domain\"]))",
+      "sink": "scripts/pi-hole/php/queryads.php:32 echoEvent(\"$url is an invalid domain!\"); -> :18-22 function echoEvent($datatext) { echo $datatext; } - the value is printed without escaping (the SSE response)",
+      "between": "the value passes idn_to_ascii() and the validDomain($url) test; that test fails here and the failure branch prints the raw value through the project function echoEvent(), one call away from the echo",
+      "fix": "escapes the value with htmlentities() before echoEvent()",
+      "probe": "<?php\nfunction echoEvent( $datatext ) {\n    echo $datatext;\n}\n\n$url = idn_to_ascii( $_GET['domain'] );\nif ( ! validDomain( $url ) ) {\n    echoEvent( \"$url is an invalid domain!\" );\n    die();\n}\n",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_d7d177b7effeTCn1HmpQsR8g1o",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 7,
+    "turns": 70,
+    "tool_calls": 71,
+    "tool_errors": 1,
+    "chars_read": 427689,
+    "tokens": {
+      "input": 194421,
+      "cache_read": 10412160,
+      "output": 52977,
+      "reasoning": 0
+    },
+    "usd": 0.092
+  }
+}
