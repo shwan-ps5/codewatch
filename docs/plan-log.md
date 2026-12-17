@@ -3408,3 +3408,21 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
      @frappe.validate_and_sanitize_search_inputs.
    The PHP notes mostly name function boundaries and page-object output calls ($oPage->add(), setNotify()) that
    aren't echo sinks; they wait until Python reaches its target.
+
+191. **FastAPI redirect keyword and Frappe's search decorator** (2026-12-17). Two leads from steps 189 and 190 in
+   python-web.yml:
+   - redirect sinks: `fastapi.responses.RedirectResponse` (the re-export) and the `url=` keyword form for both,
+     for gnuboard g6 GHSA-896v-mq35-7wx7. Its fix routes the login URL through
+     `Annotated[str, Depends(validate_login_url)]`, which the route source matched as a raw string, so the fix
+     still looked flagged; the source regex now leaves out `Annotated[str, Depends(...)]` (the value is what the
+     dependency returns).
+   - Frappe whitelist source: in a handler under `@frappe.validate_and_sanitize_search_inputs`, `searchfield`,
+     `start` and `page_len` aren't sources (the decorator rejects a searchfield with any non-word character and
+     cint()s the other two); `txt` and `filters` still are. ERPNext GHSA-hgxj-8mw3-fx8w's fix is no longer
+     flagged.
+   Tests: test_fastapi_redirect_response_with_a_url_keyword, test_frappe_search_decorator_checks_searchfield, each
+   failing without its change. Bench against nightly 2026-12-17: cve-pairs-python verdict 82 found, 12 still
+   flagged (was 80, 13): gnuboard found, hgxj quiet after the fix, and clawmetry FIX-...da1d1d8fd021 found, which
+   is Semgrep giving up on both sides in both runs (a flap, not this change). -nonhttp and OWASP unchanged. The
+   nightly's ruff errors on CVE-2025-53908 (`requires-python = "^3.12"` in the scanned app's pyproject.toml) are
+   the app's file, not a rule.
