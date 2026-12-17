@@ -4499,3 +4499,64 @@ def test_a_django_template_loaded_by_name_renders_escaped(tmp_path):
         "    template = jinja2.Template('<p>{{ q }}</p>')\n"
         "    return HttpResponseServerError(template.render(q=request.GET['q']))\n")})
     assert found == {("app/views.py", 25, "xss")}
+
+
+def test_fastapi_redirect_response_with_a_url_keyword(tmp_path):
+    """From gnuboard g6 GHSA-896v-mq35-7wx7: RedirectResponse imported from fastapi.responses (a re-export of
+    Starlette's) and given the URL as url= is an open-redirect sink; a fixed target is not, nor (the fix) a parameter
+    that is Annotated[str, Depends(check)], which is what the dependency returns."""
+    if not Semgrep().available():
+        pytest.skip("semgrep not installed")
+    found = semgrep_findings(tmp_path, {
+        "login.py": (
+            "from typing import Annotated\n\n"
+            "from fastapi import APIRouter, Depends, Form\n"
+            "from fastapi.responses import RedirectResponse\n\n"
+            "router = APIRouter(prefix='/bbs')\n\n\n"
+            "@router.post('/login')\n"
+            "async def login(url: str = Form(default='/')):\n"
+            "    return RedirectResponse(url=url, status_code=302)\n\n\n"
+            "@router.post('/logout')\n"
+            "async def logout(url: str = Form(default='/')):\n"
+            "    return RedirectResponse(url='/', status_code=302)\n\n\n"
+            "@router.get('/go')\n"
+            "async def go(next: str):\n"
+            "    return RedirectResponse(next)\n\n\n"
+            "def validate_login_url(url: str = Form(default='/')):\n"
+            "    if not url.startswith('/') or url.startswith('//'):\n"
+            "        raise ValueError(url)\n"
+            "    return url\n\n\n"
+            "@router.post('/login2')\n"
+            "async def login2(url: Annotated[str, Depends(validate_login_url)]):\n"
+            "    return RedirectResponse(url=url, status_code=302)\n"),
+    })
+    assert found == {
+        ("login.py", 11, "open-redirect", "vulnerability"),
+        ("login.py", 21, "open-redirect", "vulnerability"),
+    }
+
+
+def test_frappe_search_decorator_checks_searchfield(tmp_path):
+    """From ERPNext GHSA-hgxj-8mw3-fx8w's fix: under @frappe.validate_and_sanitize_search_inputs, searchfield must be
+    word characters (frappe.desk.search.sanitize_searchfield) and start/page_len are cint()ed before the body runs,
+    so formatting them into SQL is safe; txt and filters still aren't checked, and without the decorator
+    searchfield is a source as before."""
+    if not Semgrep().available():
+        pytest.skip("semgrep not installed")
+    found = semgrep_findings(tmp_path, {
+        "queries.py": (
+            "import frappe\n\n\n"
+            "@frappe.whitelist()\n"
+            "@frappe.validate_and_sanitize_search_inputs\n"
+            "def checked(doctype, txt, searchfield, start, page_len, filters):\n"
+            "    frappe.db.sql(f\"select name from `tabAccount` where `{searchfield}` like %(txt)s limit {start}, {page_len}\",\n"
+            "                  {'txt': txt})\n"
+            "    return frappe.db.sql(f\"select name from `tabAccount` where disabled = {filters.get('disabled')}\")\n\n\n"
+            "@frappe.whitelist()\n"
+            "def unchecked(doctype, txt, searchfield, start, page_len, filters):\n"
+            "    return frappe.db.sql(f\"select name from `tabAccount` where `{searchfield}` like %(txt)s\", {'txt': txt})\n"),
+    })
+    assert found == {
+        ("queries.py", 9, "sql-injection", "vulnerability"),
+        ("queries.py", 14, "sql-injection", "vulnerability"),
+    }
