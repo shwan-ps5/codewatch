@@ -1,0 +1,136 @@
+{
+  "batch": "gap-notes-2026-12-18-1",
+  "status": "research only: not read yet",
+  "method": "All 8 rows of ~/codewatch-research/gaps/misses.tsv (the file's last nightly run: 2 Python 'missed', 6 PHP 'missed', no still-flagged, recheck, check-quotes, survey or cluster rows, so none of those note kinds). Nothing skipped; 0 rows left. For each case I fetched the fix commit's diff and, where the diff did not show them, the source and sink files at the fix's parent: util/filterspecs.py, frappe/www/login.py, web/ajax/event.php, lib/Report/ProofOfPlay.php, plugins/woocommerce/client/legacy/js/frontend/order-attribution.js, ApiController.php, Classes/Plugin/ListView.php + Navigation.php, section_online_users.tpl.php. I also read the current rules (catalog/codewatch/rules/python-web.yml, php-web.yml, javascript-taint.yml) to name the part that stops each finding: mark_safe and innerHTML are already sinks, $_GET/$_POST/$_REQUEST, strip_tags/json_encode and htmlspecialchars are already sources/sanitizers, while $this->piVars, sbjs.get, frappe's redirect flag, dbNumRows() and the app's response() are not. CVE-2024-41944 is unsure because its request read is in the report controller, outside the diff.",
+  "notes": [
+    {
+      "id": "GHSA-rfxc-64w8-g9pv",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        79
+      ],
+      "category": "functions",
+      "source": "util/filterspecs.py:84 raw_qs = request.META.get('QUERY_STRING', '') and :94 qs[f.name] = self.request.GET[f.name] (Django request, read in FilterBar.__init__)",
+      "sink": "util/filterspecs.py:26-27 new_qs = [f'{k}={v}' for k, v in list(qs.items())] returned as '?' + '&amp;'.join(new_qs), written into the '<a href=\"{get_query_string(qs)}\"' at :61 and :73 and returned from :104 as django.utils.safestring.mark_safe(self.output()) (HTML attribute built by string concatenation)",
+      "between": "FilterBar.__init__ puts the request values in a dict on self.qs (:85-95), FilterBar.output (:97-101) hands a copy to Filter.output, which calls the module-level get_query_string (:25) for the href and returns a plain string; __str__ (:103-104) marks the whole result safe. The request read and mark_safe sit in different methods, and nothing escapes the values (the fix urlencodes and html-escapes them).",
+      "fix": "get_query_string builds the query string with urllib.parse.urlencode and html.escape instead of f-string interpolation, and FilterBar reads request.GET directly",
+      "probe": "from django.http import HttpResponse\nfrom django.utils.safestring import mark_safe\n\n\ndef query_string(params):\n    return '?' + '&'.join(f'{k}={v}' for k, v in params.items())\n\n\nclass FilterBar:\n    def __init__(self, request):\n        self.qs = {k: v for k, v in request.GET.items() if k != 'page'}\n\n    def output(self):\n        return f'<a href=\"{query_string(self.qs)}\">all</a>'\n\n    def __str__(self):\n        return mark_safe(self.output())\n\n\ndef hosts(request):\n    return HttpResponse(str(FilterBar(request)))",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2024-34074",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        601
+      ],
+      "category": "sink",
+      "source": "frappe/www/login.py:21 redirect_to = frappe.local.request.args.get(\"redirect-to\") (Werkzeug request reached through frappe.local)",
+      "sink": "frappe/www/login.py:31-32 frappe.local.flags.redirect_location = redirect_to / raise frappe.Redirect (the framework redirects by flag, not by redirect() or HttpResponseRedirect)",
+      "between": "no check in the parent: the query parameter goes straight into the redirect flag for a logged-in user; the same value is also passed to get_oauth2_authorize_url(provider.name, redirect_to) at :82",
+      "fix": "adds sanitize_redirect(), which compares urlparse(redirect).netloc with the request's own host and drops the target when it is another host",
+      "probe": "import frappe\n\n\ndef get_context(context):\n    target = frappe.local.request.args.get(\"next\")\n    if frappe.session.user != \"Guest\":\n        if target:\n            frappe.local.flags.redirect_location = target\n            raise frappe.Redirect\n    context.no_header = True\n    return context",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2024-51482",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        89
+      ],
+      "category": "sink",
+      "source": "web/ajax/event.php:218 $tagId = $_REQUEST['tid']; (PHP superglobal, action 'removetag')",
+      "sink": "web/ajax/event.php:220-221 $sql = \"SELECT * FROM Events_Tags WHERE TagId = $tagId\"; $rowCount = dbNumRows($sql); (the project's dbNumRows() wrapper executes the interpolated statement)",
+      "between": "nothing between: the request value is interpolated into the SQL string and handed to dbNumRows(); the DELETE one line above is parameterized, the SELECT is not",
+      "fix": "casts the id with validCardinal() and passes it as a placeholder value, dbNumRows('SELECT * FROM Events_Tags WHERE TagId=?', [$tagId])",
+      "probe": "<?php\nfunction remove_tag() {\n    $tagId = $_REQUEST['tid'];\n    dbQuery('DELETE FROM Events_Tags WHERE TagId = ? AND EventId = ?', array($tagId, $_REQUEST['id']));\n    $sql = \"SELECT * FROM Events_Tags WHERE TagId = $tagId\";\n    $rowCount = dbNumRows($sql);\n    return $rowCount;\n}",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2024-41944",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        89
+      ],
+      "category": "functions",
+      "source": "lib/Report/ProofOfPlay.php:400 $sortBy = $this->getSanitizer()->getString('sortBy', $filterCriteria); (the report's filter array, built from the request by the report controller outside the diff)",
+      "sink": "lib/Report/ProofOfPlay.php:833 $order = 'ORDER BY ' . implode(',', $columns); then :840 $sql = $select . $body . $order . $limit; and :843 $this->store->select($sql, $params) (SQL identifier built by concatenation)",
+      "between": "$columns = ($sortBy == '') ? ['widgetId'] : [$sortBy] (:402) is passed as an argument to getProofOfPlayReportMySql(...) (:500-502), where implode(',', $columns) builds the ORDER BY; no check on the column name on the way. The request read itself is not in this file, and the PHP rules are interprocedural: false, so an argument that carries the value is where it stops.",
+      "fix": "allowlists sortBy against the report's eight column names (in_array) and throws InvalidArgumentException otherwise",
+      "probe": "<?php\nclass Report {\n    public function getResults($filters) {\n        $sortBy = $this->getSanitizer()->getString('sortBy', $filters);\n        $columns = ($sortBy == '') ? ['widgetId'] : [$sortBy];\n        return $this->run($columns);\n    }\n\n    private function run($columns) {\n        $order = 'ORDER BY ' . implode(',', $columns);\n        $sql = 'SELECT widgetId, media FROM stat ' . $order;\n        return $this->store->select($sql, []);\n    }\n}",
+      "confidence": "unsure"
+    },
+    {
+      "id": "GHSA-cv23-q6gh-xfrf",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        79,
+        80
+      ],
+      "category": "source",
+      "source": "plugins/woocommerce/client/legacy/js/frontend/order-attribution.js:160 const value = stringifyFalsyInputValue(this.values[fieldName]); this.values is filled by getData() (:22-27), which reads the sourcebuster tracking fields out of sbjs.get (data parsed from the visitor's cookies and URL)",
+      "sink": ":161 inputs += `<input type=\"hidden\" name=\"${params.prefix}${fieldName}\" value=\"${value}\"/>` and :163 this.innerHTML = inputs (HTML assembled from a template literal, then innerHTML)",
+      "between": "getData() (:22-27) → updateFormValues(values) (:34-40) assigns element.values → the values setter (:169-181) keeps this._values → connectedCallback (:157-164) interpolates it. The value originates in a browser-side cookie/global that no HTTP source covers; nothing escapes it on the way.",
+      "fix": "creates the hidden inputs with document.createElement, sets .value, and appends a DocumentFragment instead of building a string for innerHTML",
+      "probe": "function trackingValue(name) {\n  const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));\n  return match ? decodeURIComponent(match[2]) : '';\n}\n\nwindow.customElements.define('attribution-inputs', class extends HTMLElement {\n  connectedCallback() {\n    let inputs = '';\n    for (const fieldName of ['source', 'medium', 'campaign']) {\n      const value = trackingValue('sbjs_' + fieldName);\n      inputs += `<input type=\"hidden\" name=\"prefix_${fieldName}\" value=\"${value}\"/>`;\n    }\n    this.innerHTML = inputs;\n  }\n});",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-cfcg-2qgr-v243",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        79
+      ],
+      "category": "sink",
+      "source": "src/MicroweberPackages/App/Http/Controllers/ApiController.php:921-922 if (($_POST)) { $data = $_POST; } (raw POST; the sanitized copy is left commented out at :919, //$data = $request_data;)",
+      "sink": ":1046 and :1052 $tags .= \"{$k}=\\\"$v\\\" \"; then :1067 $tags = \"<module {$tags} />\"; :1097 $res = $this->app->parser->process($tags, $opts); and :1125 return response($res) (attribute string rendered into the page by the app's own parser)",
+      "between": "module() sanitizes $request_data at :604-642 (str_replace of < > \" ' plus XSSClean::clean), but $data = $_POST at :922 bypasses that array; on the way to the tag only the values pass $this->app->format->clean_html($v) (:1048), the attribute names ($k) pass nothing, and the markup leaves through parser->process()/response(), not an echo.",
+      "fix": "sets $data = $request_data, runs xss_clean($data), and escapes both attribute names and values with a new ModuleManager::format_attr()",
+      "probe": "<?php\nclass Controller {\n    public function module() {\n        $data = $_POST;\n        $tags = '';\n        foreach ($data as $k => $v) {\n            if (is_array($v)) {\n                $tags .= \"{$k}=\\\"\" . base64_encode(json_encode($v)) . \"\\\" \";\n            } else {\n                $v = $this->format->clean_html($v);\n                $tags .= \"{$k}=\\\"$v\\\" \";\n            }\n        }\n        $tags = \"<module {$tags} />\";\n        return response($this->parser->process($tags));\n    }\n}",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-fpqv-x9hm-35j9",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        79
+      ],
+      "category": "source",
+      "source": "Classes/Plugin/ListView.php:269 foreach ($this->piVars as $piVar => $value) — TYPO3's plugin-variable array, filled from the request's prefixId[...] parameters by the plugin base class",
+      "sink": "Classes/Plugin/ListView.php:271 $sorting .= '<input type=\"hidden\" name=\"' . $this->prefixId . '[' . $piVar . ']\" value=\"' . htmlspecialchars($value) . '\" />'; (the array key goes into the name attribute unescaped, only the value is escaped); the same shape at Classes/Plugin/Navigation.php:76",
+      "between": "piVars is the request array the plugin framework fills; getSortingForm() and getPageSelector() escape $value but concatenate the key $piVar raw, and the form string is returned to the plugin, which prints it (no echo inside these functions).",
+      "fix": "strips every character but [A-Za-z0-9_-] from the key with preg_replace before it is written into the attribute, in both files",
+      "probe": "<?php\nclass ListPlugin {\n    protected $prefixId = 'tx_list';\n    protected $piVars = [];\n\n    public function main($content, $conf) {\n        $this->piVars = $_GET[$this->prefixId];\n        $out = '<form action=\"\" method=\"get\">';\n        foreach ($this->piVars as $piVar => $value) {\n            if (!empty($value)) {\n                $out .= '<input type=\"hidden\" name=\"' . $this->prefixId . '[' . $piVar . ']\" value=\"' . htmlspecialchars($value) . '\" />';\n            }\n        }\n        return $out . '</form>';\n    }\n}",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-v4cp-2q7v-hg9q",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        1336
+      ],
+      "category": "check",
+      "source": "lhc_web/design/defaulttheme/tpl/lhchat/onlineusers/section_online_users.tpl.php:23 $_GET['search'] (PHP template of the AngularJS page)",
+      "sink": "same line: ng-init='query=<?php echo json_encode(strip_tags($_GET['search']),JSON_HEX_APOS);?>' — the value is compiled by AngularJS as an expression in the ng-init attribute (client-side template injection)",
+      "between": "strip_tags() removes HTML tags and json_encode(..., JSON_HEX_APOS) escapes JavaScript quotes, so the value passes two things codewatch counts as sanitizers, but neither neutralises Angular's {{ }} interpolation; the same fix also strips {{ }} from the keyword before $tpl->set('keyword', $keywordSearch) at lhc_web/modules/lhfaq/faqwidget.php:140",
+      "fix": "removes {{ and }} from the search string before it reaches the Angular template, in the ng-init attribute and in the FAQ widget's keyword",
+      "probe": "<?php\n$search = isset($_GET['search']) ? $_GET['search'] : '';\n?>\n<input ng-init='query=<?php echo json_encode(strip_tags($search), JSON_HEX_APOS); ?>'\n       ng-model=\"query\" type=\"text\" value=\"\">",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_d78281ba0ffevVhPmg0smqrWDx",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 4,
+    "turns": 55,
+    "tool_calls": 55,
+    "tool_errors": 0,
+    "chars_read": 245853,
+    "tokens": {
+      "input": 135861,
+      "cache_read": 4807424,
+      "output": 37519,
+      "reasoning": 0
+    },
+    "usd": 0.057
+  }
+}
