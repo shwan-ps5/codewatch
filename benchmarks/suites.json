@@ -1947,6 +1947,66 @@
           "scope": [
             "apps/ops/api"
           ]
+        },
+        {
+          "id": "GHSA-pwp5-q92q-2hmm",
+          "repo": "https://github.com/LinuxOSsk/Shakal-NG.git",
+          "fix": "ebd1c2cba59cbac198bf2fd5a10565994d4f02cb",
+          "cwe": [
+            601
+          ],
+          "license": "MIT",
+          "summary": "Shakal-NG open redirect via the next parameter",
+          "scope": [
+            "comments",
+            "common_utils",
+            "polls",
+            "template_dynamicloader"
+          ],
+          "cve": "CVE-2024-8412"
+        },
+        {
+          "id": "GHSA-73cq-4mxr-2h5h",
+          "repo": "https://github.com/stitionai/devika.git",
+          "fix": "6acce21fb08c3d1123ef05df6a33912bf0ee77c2",
+          "cwe": [
+            22
+          ],
+          "license": "MIT",
+          "summary": "devika path traversal in the project files API",
+          "scope": [
+            ".",
+            "src",
+            "src/apis"
+          ],
+          "cve": "CVE-2024-5548"
+        },
+        {
+          "id": "GHSA-fc4f-qggq-6w34",
+          "cve": "CVE-2014-125065",
+          "repo": "https://github.com/john5223/bottle-auth.git",
+          "fix": "99cfbcc0c1429096e3479744223ffb4fda276875",
+          "cwe": [
+            89
+          ],
+          "license": "GPL-2.0",
+          "summary": "SQL injection in bottle-auth",
+          "scope": [
+            "auth/controllers"
+          ]
+        },
+        {
+          "id": "GHSA-rpx7-33j2-xx9x",
+          "repo": "https://github.com/NVIDIA/NeMo.git",
+          "fix": "f7e4ed7e4f7f2fa43765a38c2fafa1b6d1ebd7c0",
+          "cwe": [
+            23
+          ],
+          "license": "Apache-2.0",
+          "summary": "Arbitrary file deletion in NeMo ASR webapp",
+          "scope": [
+            "tools/asr_webapp"
+          ]
         }
       ]
     },
@@ -3593,6 +3653,35 @@
           "scope": [
             "server/utils/agentFlows",
             "server/endpoints"
+          ]
+        },
+        {
+          "id": "GHSA-jw47-jvv7-774w",
+          "cve": "CVE-2026-154829",
+          "repo": "https://github.com/walinejs/waline.git",
+          "fix": "494916be746efeee8a2ecdea4142dff5868a0649",
+          "cwe": [
+            601
+          ],
+          "license": "GPL-2.0",
+          "summary": "Waline @waline/vercel before 1.43.7 contains an open redirect vulnerability in the GET /api/oauth callback handler that allows unauthenticated attackers to redirect users by supplying an unchecked redirect parameter.",
+          "scope": [
+            "packages/server/src"
+          ]
+        },
+        {
+          "id": "CVE-2023-35171",
+          "cve": "CVE-2023-35171",
+          "repo": "https://github.com/nextcloud/server.git",
+          "fix": "68abba8d73612175441221dd60e201dbeb9f694a",
+          "cwe": [
+            601
+          ],
+          "license": "AGPL-3.0",
+          "summary": "Nextcloud Server before 26.0.2: an attacker could supply a URL that redirects an unsuspecting victim from a legitimate domain to an attacker's site.",
+          "scope": [
+            "core/src/views",
+            "dist"
           ]
         }
       ]
@@ -5699,6 +5788,34 @@
           "summary": "flaskBlog: User profile page vulnerable to Cross Site Scripting (XSS)",
           "scope": [
             "templates"
+          ]
+        },
+        {
+          "id": "GHSA-4h72-34j6-j8x7",
+          "repo": "https://github.com/krateng/maloja.git",
+          "fix": "febaff97228b37a192f2630aa331cac5e5c3e98e",
+          "cwe": [
+            79
+          ],
+          "license": "GPL-3.0",
+          "summary": "Maloja error page XSS vulnerability",
+          "scope": [
+            "maloja/web/jinja",
+            "maloja"
+          ]
+        },
+        {
+          "id": "GHSA-rfw2-x9f8-2f6m",
+          "cve": "CVE-2021-26722",
+          "repo": "https://github.com/linkedin/oncall.git",
+          "fix": "843bc106a1c1b1699e9e52b6b0d01c7efe1d6225",
+          "cwe": [
+            79
+          ],
+          "license": "BSD-2-Clause",
+          "summary": "LinkedIn Oncall vulnerable to Cross-Site Scripting",
+          "scope": [
+            "src/oncall/ui/static/js"
           ]
         }
       ]
@@ -14047,6 +14164,329 @@
             "lhc_web/modules/lhfaq",
             "lhc_web/design/defaulttheme/tpl/lhchat/onlineusers"
           ]
+        },
+        {
+          "id": "CVE-2023-46736",
+          "cve": "CVE-2023-46736",
+          "repo": "https://github.com/espocrm/espocrm.git",
+          "fix": "c536cee6375e2088f961af13db7aaa652c983072",
+          "cwe": [
+            918
+          ],
+          "license": "AGPL-3.0",
+          "summary": "EspoCRM SSRF via the upload image from URL API",
+          "scope": [
+            "application/Espo/Core/Utils/Security",
+            "application/Espo/Tools/Attachment"
+          ]
+        },
+        {
+          "id": "GHSA-mv5w-wr5c-575p",
+          "cve": "CVE-2024-31819",
+          "repo": "https://github.com/WWBN/AVideo.git",
+          "fix": "fcb1f79278684f02ee59130dc0304bd063d9d6d7",
+          "cwe": [
+            94
+          ],
+          "license": "NOASSERTION",
+          "summary": "WWBN AVideo Remote Code Execution",
+          "scope": [
+            "install",
+            "plugin/WWBNIndex"
+          ]
+        },
+        {
+          "id": "CVE-2024-28187",
+          "cve": "CVE-2024-28187",
+          "repo": "https://github.com/inunosinsi/soycms.git",
+          "fix": "9b0e452f628df28dec69cd72b6b55db21066cbf8",
+          "cwe": [
+            78
+          ],
+          "license": null,
+          "summary": "SOY CMS OS command injection via file upload",
+          "scope": [
+            "cms/common/action/site/Entry"
+          ]
+        },
+        {
+          "id": "CVE-2023-37270",
+          "cve": "CVE-2023-37270",
+          "repo": "https://github.com/Piwigo/Piwigo.git",
+          "fix": "978425527d6c113887f845d75cf982bbb62d761a",
+          "cwe": [
+            89
+          ],
+          "license": "GPL-2.0",
+          "summary": "Piwigo is open source photo gallery software. Prior to version 13.8.0 there is a SQL injection vulnerability in the administrator login screen; the statement that records the HTTP User-Agent header is vulnerable. Two references point at the same fix commit.",
+          "scope": [
+            "include"
+          ]
+        },
+        {
+          "id": "GHSA-vf7q-g2pv-jxvx",
+          "cve": "CVE-2023-28438",
+          "repo": "https://github.com/pimcore/pimcore.git",
+          "fix": "d1abadb181c88ebaa4bce1916f9077469d4ea2bc",
+          "cwe": [
+            89
+          ],
+          "license": "NOASSERTION",
+          "summary": "Pimcore vulnerable to improper quoting of filters in Custom Reports",
+          "scope": [
+            "models/Tool/CustomReport/Adapter",
+            "bundles/AdminBundle/Controller/Reports"
+          ]
+        },
+        {
+          "id": "GHSA-wv2j-j29v-4252",
+          "cve": "CVE-2022-2731",
+          "repo": "https://github.com/openemr/openemr.git",
+          "fix": "285fb234bd27ea4c46a29f2797edda7f38f1d8db",
+          "cwe": [
+            79
+          ],
+          "license": "GPL-3.0",
+          "summary": "Cross-site Scripting (XSS) - Reflected in GitHub repository openemr/openemr prior to 7.0.0.1.",
+          "scope": [
+            "interface/main"
+          ]
+        },
+        {
+          "id": "GHSA-3x96-m42v-hvh5",
+          "cve": "CVE-2022-2174",
+          "repo": "https://github.com/microweber/microweber.git",
+          "fix": "c51285f791e48e536111cd57a9544ccbf7f33961",
+          "cwe": [
+            79
+          ],
+          "license": "MIT",
+          "summary": "Cross-site Scripting in Microweber",
+          "scope": [
+            "userfiles/modules/microweber/toolbar/editor_tools/module_settings"
+          ]
+        },
+        {
+          "id": "GHSA-f6cm-3rv6-c7qf",
+          "cve": "CVE-2019-17409",
+          "repo": "https://github.com/openemr/openemr.git",
+          "fix": "32a724f47321d1a4a68ca4fcbb517e7eb3a98a19",
+          "cwe": [
+            79
+          ],
+          "license": "GPL-3.0",
+          "summary": "Reflected XSS exists in interface/forms/eye_mag/view.php in OpenEMR 5.x before 5.0.2.1 via the id parameter.",
+          "scope": [
+            "interface/forms/eye_mag"
+          ]
+        },
+        {
+          "id": "GHSA-5q3h-h9wm-jx4g",
+          "suite": "cve-pairs-php",
+          "cve": "CVE-2019-16862",
+          "repo": "https://github.com/openemr/openemr.git",
+          "fix": "34c9b7c106f115914da9dffe925ea2b9fd8044f8",
+          "cwe": [
+            79
+          ],
+          "license": "GPL-3.0",
+          "summary": "Reflected XSS in interface/forms/eye_mag/view.php in OpenEMR 5.x before 5.0.2.1 allows a remote attacker to execute arbitrary code in the context of a user's session via the pid parameter.",
+          "scope": [
+            "interface/forms/eye_mag"
+          ]
+        },
+        {
+          "id": "GHSA-jgj8-6rfv-fv92",
+          "suite": "cve-pairs-php",
+          "cve": "CVE-2017-15215",
+          "repo": "https://github.com/shaarli/Shaarli.git",
+          "fix": "d14555a3dfdc0d16badefcc54054802ae83752a4",
+          "cwe": [
+            79
+          ],
+          "license": "NOASSERTION",
+          "summary": "Reflected XSS vulnerability in Shaarli v0.9.1 allows an unauthenticated attacker to inject JavaScript via the searchtags parameter to index.php. If the victim is an administrator, an attacker can (for example) take over the admin session or change global settings or add/delete links. It is also poss",
+          "scope": [
+            "."
+          ]
+        },
+        {
+          "id": "GHSA-xmcr-x5x3-gjfx",
+          "suite": "cve-pairs-php",
+          "cve": "CVE-2018-1000826",
+          "repo": "https://github.com/microweber/microweber.git",
+          "fix": "5b29bc854bcfbfc5d4df1523ee221c900e7598a9",
+          "cwe": [
+            79
+          ],
+          "license": "MIT",
+          "summary": "Microweber XSS Vulnerability",
+          "scope": [
+            "userfiles/modules/users/login"
+          ]
+        },
+        {
+          "id": "GHSA-5xp2-rv4h-mm2q",
+          "suite": "cve-pairs-php",
+          "cve": "CVE-2019-10133",
+          "repo": "https://github.com/moodle/moodle.git",
+          "fix": "c509d108216524887c7ca08b1c451054d669ea75",
+          "cwe": [
+            601
+          ],
+          "license": "GPL-3.0",
+          "summary": "Moodle Open Redirect Vulnerability",
+          "scope": [
+            "cohort"
+          ]
+        },
+        {
+          "id": "GHSA-w7xj-f8mh-628v",
+          "suite": "cve-pairs-php",
+          "cve": "CVE-2015-5382",
+          "repo": "https://github.com/roundcube/roundcubemail.git",
+          "fix": "6ccd4c54bcc4cb77365defabe8bbe7d10b2620d4",
+          "cwe": [
+            22
+          ],
+          "license": "GPL-3.0",
+          "summary": "program/steps/addressbook/photo.inc in Roundcube Webmail before 1.0.6 and 1.1.x before 1.1.2 allows remote authenticated users to read arbitrary files via the _alt parameter when uploading a vCard.",
+          "scope": [
+            "program/steps/addressbook",
+            "program/steps/mail"
+          ]
+        },
+        {
+          "id": "GHSA-v3fg-x8jw-m974",
+          "suite": "cve-pairs-php",
+          "cve": "CVE-2012-1209",
+          "repo": "https://github.com/forkcms/forkcms.git",
+          "fix": "c8ec9c58a6b3c46cdd924532c1de99bcda6072ed",
+          "cwe": [
+            79
+          ],
+          "license": "MIT",
+          "summary": "Fork CMS XSS via Highlight Parameter",
+          "scope": [
+            "backend/core/engine"
+          ]
+        },
+        {
+          "id": "GHSA-hqqm-h2rx-86ch",
+          "suite": "cve-pairs-php",
+          "cve": "CVE-2017-6797",
+          "repo": "https://github.com/mantisbt/mantisbt.git",
+          "fix": "a2d90ecabf3bcf3aa22ed9dbbecfd3d37902956f",
+          "cwe": [
+            79
+          ],
+          "license": "NOASSERTION",
+          "summary": "A cross-site scripting (XSS) vulnerability in bug_change_status_page.php in MantisBT before 1.3.7 and 2.x before 2.2.1 allows remote attackers to inject arbitrary JavaScript via the 'action_type' parameter.",
+          "scope": [
+            "."
+          ]
+        },
+        {
+          "id": "GHSA-43f8-j7wq-qhwm",
+          "suite": "cve-pairs-php",
+          "cve": "CVE-2018-5249",
+          "repo": "https://github.com/shaarli/Shaarli.git",
+          "fix": "65c002ca1846ff09a6d97c6e3ce521bb6dccb741",
+          "cwe": [
+            79
+          ],
+          "license": "NOASSERTION",
+          "summary": "Cross-site scripting (XSS) vulnerability in Shaarli before 0.8.5 and 0.9.x before 0.9.3 allows remote attackers to inject arbitrary code via the login form's username field (aka the login parameter to the ban_canLogin function in index.php).",
+          "scope": [
+            "."
+          ]
+        },
+        {
+          "id": "GHSA-xmwv-mqh8-4xgw",
+          "suite": "cve-pairs-php",
+          "cve": "CVE-2014-3542",
+          "repo": "https://github.com/moodle/moodle.git",
+          "fix": "78ed99ec7e5e75b283e844adb058140d6ba0ff14",
+          "cwe": [
+            611
+          ],
+          "license": "GPL-3.0",
+          "summary": "Moodle allows remote attackers to read arbitrary files",
+          "scope": [
+            "mod/lti"
+          ]
+        },
+        {
+          "id": "GHSA-6346-5r4h-ff5x",
+          "suite": "cve-pairs-php",
+          "cve": "CVE-2022-1555",
+          "repo": "https://github.com/microweber/microweber.git",
+          "fix": "724e2d186a33c0c27273107dc4f160a09384877f",
+          "cwe": [
+            79
+          ],
+          "license": "MIT",
+          "summary": "Microweber vulnerable to cross-site scripting (XSS)",
+          "scope": [
+            "src/MicroweberPackages/Order/resources/views/admin/orders/partials"
+          ]
+        },
+        {
+          "id": "GHSA-v8m4-3w37-ghxx",
+          "repo": "https://github.com/TYPO3/typo3.git",
+          "fix": "e971b012c837f1e64c1498b567ef6eec304febe5",
+          "cwe": [
+            79
+          ],
+          "license": "GPL-2.0",
+          "summary": "TYPO3 Cross-Site Scripting in Form Framework validation handling",
+          "scope": [
+            "typo3/sysext/form/Resources/Private/Frontend/Partials/Field"
+          ]
+        },
+        {
+          "id": "CVE-2024-30268",
+          "repo": "https://github.com/Cacti/cacti.git",
+          "fix": "a38b9046e9772612fda847b46308f9391a49891e",
+          "cwe": [
+            79
+          ],
+          "license": "GPL-2.0",
+          "summary": "Cacti provides an operational monitoring and fault management framework. A reflected cross-site scripting vulnerability on the 1.3.x DEV branch allows attackers to obtain cookies of administrator and other users and fake their login using obtained cookies. This issue is fixed in commit a38b9046e9772",
+          "scope": [
+            "."
+          ],
+          "cve": "CVE-2024-30268"
+        },
+        {
+          "id": "GHSA-5jrj-gcpg-jg2g",
+          "cve": "CVE-2019-16967",
+          "repo": "https://github.com/FreePBX/manager.git",
+          "fix": "071a50983ca6a373bb2d1d3db68e9eda4667a372",
+          "cwe": [
+            79
+          ],
+          "license": "GPL-2.0",
+          "summary": "FreePBX Manager module: reflected XSS through the managerdisplay URL parameter (CVE-2019-16967)",
+          "scope": [
+            ".",
+            "views"
+          ]
+        },
+        {
+          "id": "GHSA-7hrc-f2hg-5rgj",
+          "cve": "CVE-2022-4875",
+          "repo": "https://github.com/fossology/fossology.git",
+          "fix": "d10d972e507a4810f7e4badd4d173a60a62e225d",
+          "cwe": [
+            79
+          ],
+          "license": "GPL-2.0",
+          "summary": "fossology: reflected XSS in the admin configuration page's validation warning (CVE-2022-4875)",
+          "scope": [
+            "src/www/ui",
+            "src/lib/php"
+          ]
         }
       ]
     },
@@ -19673,6 +20113,288 @@
           "summary": "Microweber vulnerable to Reflected Cross-site Scripting",
           "scope": [
             "userfiles/modules/settings/group"
+          ]
+        },
+        {
+          "id": "CVE-2023-51446",
+          "cve": "CVE-2023-51446",
+          "repo": "https://github.com/glpi-project/glpi.git",
+          "fix": "58c67d78f2e3ad08264213e9aaf56eab3c9ded35",
+          "cwe": [
+            90
+          ],
+          "license": "GPL-3.0",
+          "summary": "GLPI LDAP injection in the authentication form",
+          "scope": [
+            "src"
+          ]
+        },
+        {
+          "id": "GHSA-9fcx-cv56-w58p",
+          "cve": "CVE-2021-27916",
+          "repo": "https://github.com/mautic/mautic.git",
+          "fix": "95e8df3ae6730c725f1848d70e7992da369518f3",
+          "cwe": [
+            22,
+            23
+          ],
+          "license": "NOASSERTION",
+          "summary": "Mautic vulnerable to Relative Path Traversal / Arbitrary File Deletion due to GrapesJS builder",
+          "scope": [
+            "plugins/GrapesJsBuilderBundle/Controller"
+          ]
+        },
+        {
+          "id": "CVE-2023-44393",
+          "cve": "CVE-2023-44393",
+          "repo": "https://github.com/Piwigo/Piwigo.git",
+          "fix": "cc99c0f1e967c5f1722a0cce30ff42374a7bbc23",
+          "cwe": [
+            79
+          ],
+          "license": "GPL-2.0",
+          "summary": "Piwigo reflected cross-site scripting via plugin_id on the plugins admin page",
+          "scope": [
+            "admin"
+          ]
+        },
+        {
+          "id": "GHSA-rqcc-mmff-6m92",
+          "cve": "CVE-2021-34187",
+          "repo": "https://github.com/chamilo/chamilo-lms.git",
+          "fix": "005dc8e9eccc6ea35264064ae09e2e84af8d5b59",
+          "cwe": [
+            89
+          ],
+          "license": "GPL-3.0",
+          "summary": "main/inc/ajax/model.ajax.php in Chamilo through 1.11.14 allows SQL Injection via the searchField, filters, or filters2 parameter.",
+          "scope": [
+            "public/main/inc/ajax",
+            "public/main/inc/lib"
+          ]
+        },
+        {
+          "id": "GHSA-rhvw-j7hf-3g3r",
+          "cve": "CVE-2020-10797",
+          "repo": "https://github.com/pfsense/pfsense.git",
+          "fix": "cc3990a334059018b004c91eeb66c147d8afe83d",
+          "cwe": [
+            79
+          ],
+          "license": "Apache-2.0",
+          "summary": "An XSS vulnerability resides in the hostname field of the diag_ping.php page in pfsense before 2.4.5.",
+          "scope": [
+            "src/usr/local/www"
+          ]
+        },
+        {
+          "id": "GHSA-7w4v-6mh6-gmwg",
+          "suite": "cve-pairs-blind-php-36",
+          "cve": "CVE-2019-14529",
+          "repo": "https://github.com/openemr/openemr.git",
+          "fix": "a8dd3d8a4c4b0d9081ee421e36e15577effa5017",
+          "cwe": [
+            89
+          ],
+          "license": "GPL-3.0",
+          "summary": "OpenEMR before 5.0.2 allows SQL Injection in interface/forms/eye_mag/save.php.",
+          "scope": [
+            "custom",
+            "interface/forms/eye_mag"
+          ]
+        },
+        {
+          "id": "GHSA-g3r5-9xj4-995x",
+          "suite": "cve-pairs-blind-php-36",
+          "cve": "CVE-2014-9571",
+          "repo": "https://github.com/mantisbt/mantisbt.git",
+          "fix": "132cd6d041f8ef5811e4eca8bdb516c893ebb52e",
+          "cwe": [
+            79
+          ],
+          "license": "NOASSERTION",
+          "summary": "Cross-site scripting (XSS) vulnerability in admin/install.php in MantisBT before 1.2.19 and 1.3.x before 1.3.0-beta.2 allows remote attackers to inject arbitrary web script or HTML via the (1) admin_username or (2) admin_password parameter.",
+          "scope": [
+            "admin"
+          ]
+        },
+        {
+          "id": "GHSA-455w-9qq6-wx3j",
+          "suite": "cve-pairs-blind-php-36",
+          "cve": "CVE-2019-17179",
+          "repo": "https://github.com/openemr/openemr.git",
+          "fix": "4a737a155dd82991dac333cbfa1ebb11804d0595",
+          "cwe": [
+            79
+          ],
+          "license": "GPL-3.0",
+          "summary": "XSS in library/custom_template/add_template.php in OpenEMR through 5.0.2 allows a malicious user to execute code in the context of a victim's browser via a crafted list_id query parameter.",
+          "scope": [
+            "library/custom_template"
+          ]
+        },
+        {
+          "id": "GHSA-36vr-6mp8-v579",
+          "suite": "cve-pairs-blind-php-36",
+          "cve": "CVE-2018-7563",
+          "repo": "https://github.com/glpi-project/glpi.git",
+          "fix": "3421ff97909c794839a731e68eb8910a8dea7cc2",
+          "cwe": [
+            79
+          ],
+          "license": "GPL-3.0",
+          "summary": "An issue was discovered in GLPI through 9.2.1. The application is affected by XSS in the query string to front/preference.php. An attacker is able to create a malicious URL that, if opened by an authenticated user with debug privilege, will execute JavaScript code supplied by the attacker.",
+          "scope": [
+            "inc"
+          ]
+        },
+        {
+          "id": "GHSA-vrf6-q7qj-69v5",
+          "suite": "cve-pairs-blind-php-36",
+          "cve": "CVE-2014-7835",
+          "repo": "https://github.com/moodle/moodle.git",
+          "fix": "76ae1f6068f63149acc2d8c362af94067f4a227d",
+          "cwe": [
+            79
+          ],
+          "license": "GPL-3.0",
+          "summary": "Moodle allows attackers to upload files containing JavaScript",
+          "scope": [
+            "webservice"
+          ]
+        },
+        {
+          "id": "GHSA-vhfp-9wvj-gwvg",
+          "suite": "cve-pairs-blind-php-36",
+          "cve": "CVE-2020-25911",
+          "repo": "https://github.com/modxcms/revolution.git",
+          "fix": "1b7ffe02df30f05dbf67dd15e4d8101687c1585a",
+          "cwe": [
+            611
+          ],
+          "license": "GPL-2.0",
+          "summary": "XML External Entity vulnerability in MODX CMS",
+          "scope": [
+            "core/model/modx/rest"
+          ]
+        },
+        {
+          "id": "CVE-2021-32664",
+          "suite": "cve-pairs-blind-php-36",
+          "cve": "CVE-2021-32664",
+          "repo": "https://github.com/Combodo/iTop.git",
+          "fix": "4f5c987d8b1bd12814dc606ea69b6cfb88490704",
+          "cwe": [
+            79
+          ],
+          "license": "AGPL-3.0",
+          "summary": "Combodo iTop is an open source web based IT Service Management tool. In affected versions there is a XSS vulnerability on \"run query\" page when logged as administrator. This has been resolved in versions 2.6.5 and 2.7.5.",
+          "scope": [
+            "pages"
+          ]
+        },
+        {
+          "id": "GHSA-g8jx-66p8-vcm2",
+          "suite": "cve-pairs-blind-php-36",
+          "cve": "CVE-2021-23405",
+          "repo": "https://github.com/pimcore/pimcore.git",
+          "fix": "c54b532cd3779ce36b91ee145dbcfa9c0b745e7f",
+          "cwe": [
+            89
+          ],
+          "license": "NOASSERTION",
+          "summary": "SQL injection in pimcore/pimcore",
+          "scope": [
+            "bundles/AdminBundle/Controller/Admin/DataObject"
+          ]
+        },
+        {
+          "id": "GHSA-8jmh-c6vr-pmvm",
+          "suite": "cve-pairs-blind-php-36",
+          "cve": "CVE-2020-7759",
+          "repo": "https://github.com/pimcore/pimcore.git",
+          "fix": "de423f04704f90f9c770dd9035c76d2a5f02edaf",
+          "cwe": [
+            89
+          ],
+          "license": "NOASSERTION",
+          "summary": "SQL Injection in pimcore",
+          "scope": [
+            "bundles/AdminBundle/Controller/Admin/DataObject"
+          ]
+        },
+        {
+          "id": "CVE-2020-15188",
+          "suite": "cve-pairs-blind-php-36",
+          "cve": "CVE-2020-15188",
+          "repo": "https://github.com/inunosinsi/soycms.git",
+          "fix": "a75642989132dd25f74a13194b27c0986c3de020",
+          "cwe": [
+            502
+          ],
+          "license": "NOASSERTION",
+          "summary": "SOY CMS 3.0.2.327 and earlier is affected by Unauthenticated Remote Code Execution (RCE). The allows remote attackers to execute any arbitrary code when the inquiry form feature is enabled by the service. The vulnerability is caused by unserializing the form without any restrictions. This was fixed ",
+          "scope": [
+            "cms/app/webapp/inquiry"
+          ]
+        },
+        {
+          "id": "GHSA-w8m6-r35w-9xrq",
+          "cve": "CVE-2026-59872",
+          "repo": "https://github.com/baserproject/basercms.git",
+          "fix": "048e095cf9abacfbe5a74a97122e9951109d7595",
+          "cwe": [
+            89
+          ],
+          "license": "NOASSERTION",
+          "summary": "baserCMS Admin API SQL injection via unvalidated query conditions",
+          "scope": [
+            "plugins/baser-core/src/Controller/Admin",
+            "plugins/bc-uploader/src/Controller/Admin",
+            "plugins/bc-uploader/src/Controller/Api/Admin"
+          ]
+        },
+        {
+          "id": "CVE-2024-31456",
+          "repo": "https://github.com/glpi-project/glpi.git",
+          "fix": "730c3db29a1edc32f9b9d1e2a940e90a0211ab26",
+          "cwe": [
+            89
+          ],
+          "license": "GPL-3.0",
+          "summary": "GLPI is a Free Asset and IT Management Software package. Prior to 10.0.15, an authenticated user can exploit a SQL injection vulnerability from map search. This vulnerability is fixed in 10.0.15.",
+          "scope": [
+            "src"
+          ],
+          "cve": "CVE-2024-31456"
+        },
+        {
+          "id": "CVE-2024-29889",
+          "repo": "https://github.com/glpi-project/glpi.git",
+          "fix": "0a6b28be4c0f848106c60b554c703ec2e178d6c7",
+          "cwe": [
+            89
+          ],
+          "license": "GPL-3.0",
+          "summary": "GLPI is a Free Asset and IT Management Software package. Prior to 10.0.15, an authenticated user can exploit a SQL injection vulnerability in the saved searches feature to alter another user account data take control of it. This vulnerability is fixed in 10.0.15.",
+          "scope": [
+            "ajax",
+            "src"
+          ],
+          "cve": "CVE-2024-29889"
+        },
+        {
+          "id": "GHSA-r5gw-2hvf-hr4w",
+          "cve": "CVE-2024-11082",
+          "repo": "https://github.com/tumult/hype-wordpress-plugin.git",
+          "fix": "1702d3d4fd0fae9cb9fc40cdfc3dfb8584d5f04c",
+          "cwe": [
+            434
+          ],
+          "license": "GPL-2.0",
+          "summary": "Tumult Hype Animations: authenticated arbitrary file upload in hypeanimations_panel() (CVE-2024-11082)",
+          "scope": [
+            "includes"
           ]
         }
       ]
