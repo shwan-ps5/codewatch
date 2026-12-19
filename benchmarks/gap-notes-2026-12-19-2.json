@@ -1,0 +1,108 @@
+{
+  "batch": "gap-notes-2026-12-19-2",
+  "status": "read 2026-12-19 (PLAN.md step 195)",
+  "method": "The last six rows of ~/codewatch-research/gaps/misses.tsv at 07:30 on 2026-12-19 (rows 16-21, all task=recheck, all cve-pairs-python-nonhttp; gap-notes-2026-12-19-1 took the first 15). For each I reopened the note named in detail (gap-notes-2026-12-12-2.json) and the notes it corrects (gap-notes-2026-11-23-3.json, 2026-11-25-6.json, 2026-12-02-3.json and 2026-12-02-4.json), then read catalog/codewatch/rules/python-web.yml as it is now: the shared web-sources anchor (22-384, including the MCP tool sources at 157-197 and the *Tool class sources at 198-253), the command-injection sinks (1113-1122), code-injection (1124-1157), path-traversal sinks (1503-1602) and ssrf sinks (2644-2710), and the NoSQL rule's json.loads source (2031). I fetched each fix commit's diff and the files at its parent through GitHub's ordinary API (chirp kenwood_itm.py, mcp-for-stata do.py, UFO mobile_mcp_server.py, misp-modules sourcecache.py, code-graph-rag tools.py, NetLicensing-MCP client.py, tools/products.py and server.py) to confirm the quoted source and sink. docs/plan-log.md's only rules change since 2026-12-12 is step 191 (commit 49329b7: FastAPI/Starlette RedirectResponse sinks and the Frappe validate_and_sanitize_search_inputs source), and it touches none of these cases; steps 180 and 183-193 name none of them either. All six notes still hold. Three probes are corrected: the old probes for misp-modules and NetLicensing-MCP carried a built-in HTTP call the real code does not make, and code-graph-rag's showed a dict key instead of the handler= registration the case uses.",
+  "notes": [
+    {
+      "id": "GHSA-6rmm-3cfr-7939",
+      "suite": "cve-pairs-python-nonhttp",
+      "task": "recheck",
+      "cwe": [
+        95
+      ],
+      "checks": "gap-notes-2026-12-12-2.json",
+      "still_holds": "yes",
+      "explanation": "code-injection (python-web.yml:1124) still takes its sources from the shared *web-sources anchor (1141), which holds HTTP request data, Frappe and the MCP/@mcp.tool and *Tool class forms only: there is still no source for a value read out of a file the user opens, so the TXSIG/RXSIG cells that generic_csv.get_datum_by_header returns from the CSV opened in kenwood_itm.py load() (88-93) are never tainted and the eval() at kenwood_itm.py:66-67 stays an unreached known sink. Step 191's rule change does not add one.",
+      "category": "source",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-4p62-hqp5-g644",
+      "suite": "cve-pairs-python-nonhttp",
+      "task": "recheck",
+      "cwe": [
+        77
+      ],
+      "checks": "gap-notes-2026-12-12-2.json",
+      "still_holds": "yes",
+      "explanation": "command-injection's sinks (python-web.yml:1113-1122) are still subprocess.$FUNC($CMD, ...), os.system, os.popen and os.exec*/os.spawn* with the command as the call's own argument. At the parent the tainted log_file_name only builds `self.log_file_path / f\"{log_name}.log\"` (do.py:82) and is interpolated into the Stata `log using \"...\"` command that _execute_unix_like sends to Stata's stdin with proc.communicate(input=commands) (do.py:178-187), while the Popen call is the fixed argv [self.STATA_CLI] with shell=False (do.py:162-171); no argument of a sink call is tainted. The fix's allowlist (_validate_log_name) is a new check, but no rule sees this flow.",
+      "category": "sink",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-105793",
+      "suite": "cve-pairs-python-nonhttp",
+      "task": "recheck",
+      "cwe": [
+        78
+      ],
+      "checks": "gap-notes-2026-12-12-2.json",
+      "still_holds": "yes",
+      "explanation": "asyncio.create_subprocess_exec (mobile_mcp_server.py:1168-1176 at the parent) is still outside command-injection's sinks (python-web.yml:1113-1122), and key_code is its own argv element handed to adb's shell, which re-parses it, not a shell command string. The @mcp.tool source for key_code: Annotated[str, Field(...)] (1149-1157) is already known, so the sink still explains the miss; step 191 changed only redirects and the Frappe search source.",
+      "category": "sink",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-vmhf-j68f-c7h8",
+      "suite": "cve-pairs-python-nonhttp",
+      "task": "recheck",
+      "cwe": [
+        20,
+        918
+      ],
+      "checks": "gap-notes-2026-12-12-2.json",
+      "still_holds": "yes",
+      "explanation": "Both parts hold. A MISP module's request body is still not a source: handler(q) does `request = json.loads(q)` (sourcecache.py:46 at the parent) and web-sources' bare `request` pattern is excluded by its pattern-not-inside `request = $MAKE(...)` (python-web.yml:25-29); json.loads is a source only in the NoSQL rule (2031). The fetch is url_archiver's `Archive(...).fetch(url=tocache, armor=True)` inside __archiveLink (sourcecache.py:90-92), not one of ssrf's requests/httpx/urllib sinks (2644-2710). The fix's is_safe_url guard is new, but no rule sees the value before it.",
+      "category": "source",
+      "probe": "import json\nfrom url_archiver import url_archiver\n\n\ndef handler(q: str) -> dict:\n    request = json.loads(q)\n    url = request[\"attribute\"][\"value\"]\n    archiver = url_archiver.Archive(archive_path=\"/tmp/\")\n    data = archiver.fetch(url=url, armor=True)\n    return {\"results\": {\"capture\": data.hex()}}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-vvr2-h2jp-838m",
+      "suite": "cve-pairs-python-nonhttp",
+      "task": "recheck",
+      "cwe": [
+        22
+      ],
+      "checks": "gap-notes-2026-12-12-2.json",
+      "still_holds": "yes",
+      "explanation": "read_file is registered at tools.py:227-248 as `ToolMetadata(name=..., handler=self.read_file, input_schema=...)`, a handler= keyword passed to the project's own registration call. web-sources knows @$MCP.tool functions (python-web.yml:160-197) and the run methods of a *Tool class (198-253), and no source pattern takes a handler= registration (nor appears anywhere in the rules). The join `Path(self.project_root) / file_path` and open() at tools.py:562-565 are known path-traversal sinks (1506, 1520-1535), so the source still explains the miss; step 191 is unrelated.",
+      "category": "source",
+      "probe": "import itertools\nfrom dataclasses import dataclass\nfrom pathlib import Path\nfrom typing import Callable\n\nROOT = Path(\"/srv/project\")\n\n\n@dataclass\nclass ToolMetadata:\n    name: str\n    handler: Callable\n\n\nclass Registry:\n    def __init__(self) -> None:\n        self.tools = {\n            \"read_file\": ToolMetadata(name=\"read_file\", handler=self.read_file),\n        }\n\n    def read_file(self, file_path: str, offset: int | None = None) -> str:\n        if offset is not None:\n            full_path = ROOT / file_path\n            with open(full_path, encoding=\"utf-8\") as f:\n                return \"\".join(itertools.islice(f, offset, offset + 10))\n        return \"\"\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-57496",
+      "suite": "cve-pairs-python-nonhttp",
+      "task": "recheck",
+      "cwe": [
+        22
+      ],
+      "checks": "gap-notes-2026-12-12-2.json",
+      "still_holds": "yes",
+      "explanation": "The tainted product number is spliced into a REST path segment, concatenated into `url = f\"{BASE_URL}{path}\"` and sent with `client.get(url)` (client.py:141-145 at the parent), where client comes from the module-level `_get_client()` singleton (client.py:119-127) rather than the `httpx.AsyncClient()` constructor, `with ... as client` or a self-held session the ssrf rule needs (python-web.yml:2666-2710); path-traversal's sinks (1503-1602) are file/open/pathlib/shutil calls only, so httpx's dot-segment removal of /product/../token is never a sink here. The @mcp.tool source (server.py:327-328, netlicensing_get_product) is known, so the sink is what still explains the miss; the value also crosses products.get_product and nl_get, which no propagator follows. Step 191 is unrelated.",
+      "category": "sink",
+      "probe": "import httpx\nfrom mcp.server.fastmcp import FastMCP\n\nmcp = FastMCP(\"licensing\")\nBASE_URL = \"https://api.example.test/rest\"\n_client: httpx.AsyncClient | None = None\n\n\ndef get_client() -> httpx.AsyncClient:\n    global _client\n    if _client is None:\n        _client = httpx.AsyncClient()\n    return _client\n\n\nasync def nl_get(path: str) -> dict:\n    client = get_client()\n    url = f\"{BASE_URL}{path}\"\n    r = await client.get(url)\n    return r.json()\n\n\n@mcp.tool()\nasync def get_product(product_number: str) -> dict:\n    return await nl_get(f\"/product/{product_number}\")\n",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_d72cac529ffe0VOfErXoGLXknE",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 4,
+    "turns": 40,
+    "tool_calls": 49,
+    "tool_errors": 0,
+    "chars_read": 284179,
+    "tokens": {
+      "input": 113081,
+      "cache_read": 3792384,
+      "output": 30925,
+      "reasoning": 0
+    },
+    "usd": 0.047
+  }
+}

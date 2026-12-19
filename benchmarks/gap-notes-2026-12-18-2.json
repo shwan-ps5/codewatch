@@ -1,0 +1,55 @@
+{
+  "batch": "gap-notes-2026-12-18-2",
+  "status": "read 2026-12-19 (PLAN.md step 195)",
+  "method": "Both rows of ~/codewatch-research/gaps/misses.tsv (the file's last nightly run: 2 Python check-quotes rows against gap-notes-2026-12-18-1.json; no missed, still-flagged, recheck, survey or cluster rows). Nothing skipped; 0 rows left. For each case I fetched the fix commit's diff and the source file at the fix's parent: furlongm/patchman util/filterspecs.py at 25548008^ (source :84 and :94, sink :26-27/:61/:73/:104, fix urlencode+escape) and frappe/frappe frappe/www/login.py at 65b3c426^ (source :21, sink :31-32, fix sanitize_redirect added). All quoted files, lines and code match, both categories and probes stand.",
+  "notes": [
+    {
+      "id": "GHSA-rfxc-64w8-g9pv",
+      "suite": "cve-pairs-python",
+      "task": "check-quotes",
+      "cwe": [
+        79
+      ],
+      "checks": "gap-notes-2026-12-18-1.json",
+      "source": "ok",
+      "sink": "ok",
+      "between": "ok",
+      "fix": "ok",
+      "category": "ok",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2024-34074",
+      "suite": "cve-pairs-python",
+      "task": "check-quotes",
+      "cwe": [
+        601
+      ],
+      "checks": "gap-notes-2026-12-18-1.json",
+      "source": "ok",
+      "sink": "ok",
+      "between": "ok",
+      "fix": "ok",
+      "category": "ok",
+      "probe": "ok",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_d77f12c19ffeQPxtlzMmWqnarC",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 1,
+    "turns": 12,
+    "tool_calls": 14,
+    "tool_errors": 0,
+    "chars_read": 36805,
+    "tokens": {
+      "input": 79206,
+      "cache_read": 360286,
+      "output": 7394,
+      "reasoning": 0
+    },
+    "usd": 0.017
+  }
+}
