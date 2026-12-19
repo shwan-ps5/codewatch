@@ -4560,3 +4560,41 @@ def test_frappe_search_decorator_checks_searchfield(tmp_path):
         ("queries.py", 9, "sql-injection", "vulnerability"),
         ("queries.py", 14, "sql-injection", "vulnerability"),
     }
+
+
+def test_frappe_redirect_location_flag(tmp_path):
+    """From Frappe CVE-2024-34074: a page's get_context reads frappe.local.request.args and redirects by setting
+    frappe.local.flags.redirect_location and raising frappe.Redirect, so the flag is a redirect sink and Frappe's
+    request (frappe.request, frappe.local.request) a source. The fix's sanitize_redirect(), which keeps only a
+    path or this site's own host, clears it; a fixed target isn't flagged."""
+    if not Semgrep().available():
+        pytest.skip("semgrep not installed")
+    found = semgrep_findings(tmp_path, {
+        "login.py": (
+            "from urllib.parse import urlparse\n\n"
+            "import frappe\n\n\n"
+            "def get_context(context):\n"
+            "    redirect_to = frappe.local.request.args.get('redirect-to')\n"
+            "    if frappe.session.user != 'Guest':\n"
+            "        frappe.local.flags.redirect_location = redirect_to\n"
+            "        raise frappe.Redirect\n\n\n"
+            "def logout(context):\n"
+            "    frappe.flags.redirect_location = frappe.request.args.get('next')\n"
+            "    raise frappe.Redirect\n\n\n"
+            "def home(context):\n"
+            "    frappe.local.flags.redirect_location = '/app'\n"
+            "    raise frappe.Redirect\n\n\n"
+            "def fixed(context):\n"
+            "    redirect_to = sanitize_redirect(frappe.local.request.args.get('redirect-to'))\n"
+            "    frappe.local.flags.redirect_location = redirect_to\n"
+            "    raise frappe.Redirect\n\n\n"
+            "def sanitize_redirect(redirect):\n"
+            "    parsed = urlparse(redirect)\n"
+            "    if not parsed.netloc or parsed.netloc == urlparse(frappe.local.request.url).netloc:\n"
+            "        return redirect\n"
+            "    return None\n"),
+    })
+    assert found == {
+        ("login.py", 9, "open-redirect", "vulnerability"),
+        ("login.py", 14, "open-redirect", "vulnerability"),
+    }

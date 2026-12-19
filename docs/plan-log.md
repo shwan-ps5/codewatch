@@ -3491,3 +3491,17 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    Recheck leads still open: webapp2's `self.redirect(...)` (bridgy-fed), a project wrapper around subprocess
    (Roxy-WI), CherryPy exposed-method arguments (Tautulli), `add_api_route` routes, tool handlers registered with
    `handler=`. The PHP notes wait until Python reaches its target.
+
+196. **Frappe's redirect flag and request** (2026-12-19). Step 195's lead, Frappe CVE-2024-34074: www/login.py
+   reads `frappe.local.request.args.get("redirect-to")` and redirects by `frappe.local.flags.redirect_location =
+   redirect_to` then `raise frappe.Redirect`. python-web.yml: `frappe.request` and `frappe.local.request` join the
+   shared web sources (the Werkzeug request Frappe keeps on frappe.local), and `frappe.local.flags.redirect_location
+   = $URL` / `frappe.flags.redirect_location = $URL` the redirect sinks. The fix's sanitize_redirect() (a path, or
+   this site's own host) clears it. Test: test_frappe_redirect_location_flag, failing without the change.
+   Bench (cve-pairs-python, -nonhttp, -frontend, OWASP) against nightly 2026-12-19: cve-pairs-python verdict 86 of
+   134 found, 12 still flagged. CVE-2024-34074 found, its fix quiet. The other moves are step 194's new cases on
+   their first scan (devika GHSA-73cq, Shakal-NG GHSA-pwp5 and NeMo GHSA-rpx7 found; bottle-auth GHSA-fc4f missed
+   and its fix still flagged at user_controller.py:44 and group_controller.py:81, where the fix builds an IN list of
+   :name placeholders by string concatenation and binds the values, a still-flagged lead) and GHSA-9f2v's
+   still-flagged fix going quiet again (the flap step 186 records). -nonhttp and OWASP unchanged; -frontend's two
+   new cases (Maloja, Oncall) missed in verdict mode.

@@ -91,6 +91,10 @@ rules:
       # PLAN.md step 128).
       - pattern: frappe.form_dict
       - pattern: frappe.local.form_dict
+      # The Werkzeug request itself, which Frappe keeps on frappe.local (frappe.request is the same object): Frappe
+      # CVE-2024-34074, frappe.local.request.args.get("redirect-to") in www/login.py (PLAN.md step 196).
+      - pattern: frappe.request
+      - pattern: frappe.local.request
       # A script report's filters, which the report page sends (frappe.desk.query_report.run calls the module's
       # execute(filters)): HRMS CVE-2026-55796. Only in a module that imports frappe.
       - patterns:
@@ -2233,6 +2237,10 @@ rules:
               - pattern: fastapi.responses.RedirectResponse($URL, ...)
               - pattern: starlette.responses.RedirectResponse(..., url=$URL, ...)
               - pattern: fastapi.responses.RedirectResponse(..., url=$URL, ...)
+              # Frappe redirects a page by a flag and an exception: `frappe.local.flags.redirect_location = url`
+              # then `raise frappe.Redirect` (Frappe CVE-2024-34074, www/login.py; PLAN.md step 196).
+              - pattern: frappe.local.flags.redirect_location = $URL
+              - pattern: frappe.flags.redirect_location = $URL
           - focus-metavariable: $URL
       - patterns:
           - pattern-either:
