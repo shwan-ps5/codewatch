@@ -3454,3 +3454,27 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    - Galaxy (still flagged): the fix's normpath plus startswith containment check isn't taken as a sanitizer.
    All three are small rule-session leads. The PHP notes (function boundaries, page-object output calls) wait until
    Python reaches its target.
+
+194. **Research batches 2026-12-17 new-8 to new-18 and 2026-12-18 new reviewed** (2026-12-19, PR #53). Nightlies
+   2026-12-18 and -19 (both 6adfb76): Python 82 of 130, 12 still flagged, the same both nights. Step 191 found
+   gnuboard GHSA-896v and quieted ERPNext GHSA-hgxj's fix as the bench said; of step 192's Python cases JumpServer
+   CVE-2023-42819 is found, patchman GHSA-rfxc and Frappe CVE-2024-34074 missed. SecurityEval went from 50 to 49 on
+   the 19th with no change: CWE-379/sonar_1.py is still reported by insecure-temp-file, whose CWE-377 isn't related
+   to 379 in the catalog (379's parent is 668), so it counted only on the 18th, when another tool's report merged
+   into the finding carried a related CWE. Registry drift, as in step 186. netbox's dcim/views.py findings came back
+   on the 18th (Semgrep giving up on that file, step 189).
+   57 candidates: 19 blind (all cve-pairs-blind-php-36, added unread) and 38 open, each fix commit read on GitHub
+   and within step 22's limits with one parent.
+   Accepted, 30: cve-pairs-python +4 (Shakal-NG GHSA-pwp5-q92q-2hmm, devika GHSA-73cq-4mxr-2h5h, bottle-auth
+   GHSA-fc4f-qggq-6w34, NeMo ASR webapp GHSA-rpx7-33j2-xx9x), cve-pairs-python-frontend +2 (Maloja
+   GHSA-4h72-34j6-j8x7, Oncall GHSA-rfw2-x9f8-2f6m), cve-pairs-javascript +2 (Waline GHSA-jw47-jvv7-774w, and
+   Nextcloud CVE-2023-35171, proposed for cve-pairs-php but fixed in a Vue view), cve-pairs-php +22.
+   Rejected, 8:
+   - an existing check or escape made stricter: FusionPBX GHSA-7mp9-3x86-fjqf (the name already had to start
+     "freeswitch.log"), Microweber GHSA-gmh3-x5w7-jg5m (GHSA-3x96's xss_clean() already applied), Admidio
+     CVE-2021-43810 (url already validated as a string), AVideo GHSA-34hv-f45p-4qfq (site-URL prefix check);
+   - stored data: GLPI CVE-2023-43813 (itemtype kept in the session's pinned searches), OpenEMR GHSA-q238-m8fr-mjrj
+     (a clinical rule's saved filter);
+   - no listed sink: GLPI CVE-2023-46727 (criteria for GLPI's array query builder);
+   - outside the list: phpIPAM GHSA-w44p-h466-6wfq (LDAP in PHP).
+   cve-pairs-python is 134 cases, 94 for 70%.
