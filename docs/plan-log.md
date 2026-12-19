@@ -3536,3 +3536,10 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    Tests: test_lockfile_parsers_cover_composer, test_lockfile_parsers_cover_nuget_formats,
    test_osv_lockfiles_asks_each_files_own_ecosystem,
    test_lockfiles_reach_the_dependency_audit_past_the_default_exclusions.
+
+199. **Baseline misconfiguration probe** (2026-12-19). The maintainer: other attack toolkits are mostly
+   one-command scanners, and codewatch shouldn't miss what one of those would find. A probe app with the classic
+   findings (Django and Flask settings, a seeded default superuser, PHP phpinfo/display_errors, web.config, an
+   appsettings connection string, .env, a private key, nginx config, a database dump under static/, a
+   Dockerfile), run with `codewatch check --all`: what it catches and misses is listed in PLAN.md's open items,
+   with the plan. No rule changed yet.

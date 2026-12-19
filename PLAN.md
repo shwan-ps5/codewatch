@@ -68,6 +68,20 @@ exhausted.
 
 ## Open items (2026-11-21; keep current, name the step that closes each)
 
+Baseline misconfigurations (step 199): the things a one-line scanner (nikto, nuclei, nmap's http scripts) finds
+on a deployed site should never be missed in its source. A probe app (step 199) found codewatch missing: Django
+`DEBUG = True`; `SESSION_COOKIE_SECURE`/`CSRF_COOKIE_SECURE = False`; `X_FRAME_OPTIONS = "ALLOW"`; MD5 or empty
+password hashing and validators; Flask `SESSION_COOKIE_SECURE = False`; a seeded superuser with a default password;
+PHP `display_errors` on and a root database login with an empty password; web.config `debug="true"`,
+`customErrors mode="Off"` and `trace enabled`; a password in an appsettings connection string; nginx
+`autoindex on`/`server_tokens on` (no analyzer reads web-server config); a database dump or backup file under a
+served static folder; `ENV DEBUG=1` in a Dockerfile. Already caught: committed private keys and `.env` URLs with
+passwords, Flask `debug=True` and hard-coded `SECRET_KEY`, `ALLOWED_HOSTS = ["*"]`, CORS any-origin with
+credentials, `phpinfo()`, HttpOnly off, a container running as root or exposing port 22. Plan: one
+misconfiguration rule per item, each a hotspot unless it's certain (a development-only settings module, such as
+settings/dev.py, local.py or test.py, is left out), with the probe as the test fixture, then the nightly apps for
+false alarms.
+
 Detection gaps, by cases reached (from the sort of the 81 Python misses, step 108):
 - Front-end XSS, 27 of 31 missed. Shipped JS writing data as HTML: 12 (step 42 I: step 131 added a review-mode
   hotspot for fields of a fetched answer reaching an HTML sink, 2 found; whole HTML answers, callbacks passed by
