@@ -152,8 +152,9 @@ Every push runs [a workflow](.github/workflows/codewatch.yml) that installs the 
 | **C / C++** | cppcheck, lizard, semgrep |
 | **Dockerfile, Terraform, Kubernetes, GitHub Actions** | checkov |
 | **Any file** | detect-secrets (hard-coded secrets), jscpd (duplication) |
-| **PHP** | semgrep registry rules, lizard, and codewatch taint rules (request data from superglobals and the common frameworks' request objects into SQL, OS commands, eval, file paths, HTML, redirects, outgoing URLs and `unserialize`, within one function); views in .phtml, CakePHP .ctp, Drupal .module/.theme and PHP .tpl files are scanned as PHP, and Twig, Blade, Latte and Smarty templates are read for values printed unescaped |
-| **Java, Go, Ruby, Kotlin, Rust, C#…** | semgrep registry rules and lizard complexity only, for now |
+| **PHP** | semgrep registry rules, lizard, and codewatch taint rules (request data from superglobals and the common frameworks' request objects into SQL, OS commands, eval, file paths, HTML, redirects, outgoing URLs and `unserialize`, within one function); views in .phtml, CakePHP .ctp, Drupal .module/.theme and PHP .tpl files are scanned as PHP, and Twig, Blade, Latte and Smarty templates are read for values printed unescaped; known advisories for the versions composer.lock pins (OSV; `packages-dev` ones are hotspots) |
+| **C# / .NET** | semgrep registry rules and lizard complexity; known advisories for the NuGet packages pinned in packages.lock.json, project files (.csproj, .fsproj, .vbproj), Directory.Packages.props and packages.config (OSV; a project file lists only direct packages, so a lockfile is the complete answer). ASP.NET taint rules are next (`PLAN.md` step 198) |
+| **Java, Go, Ruby, Kotlin, Rust…** | semgrep registry rules and lizard complexity only, for now |
 
 codewatch's own checks (Python and JS/TS): **string literals repeated more than N times** in a file (default 3), and **regexes vulnerable to catastrophic backtracking (ReDoS)**, analysed with recheck. Complexity is checked two ways: cyclomatic complexity (radon for Python, lizard for other languages) is flagged above 10 and cognitive complexity (complexipy) above 15; either is critical above twice its threshold. Thresholds are per project.
 

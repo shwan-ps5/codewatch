@@ -122,9 +122,10 @@ limit itself to collecting cases and probe files for the local session to use.
 Working rules for a cloud session:
 - Branch from `detection-gaps` (the session's own branch name, such as `claude/<topic>-<id>`, is fine) and open the
   pull request against `detection-gaps`. Never push to `main` or `detection-gaps` directly.
-- Priorities, in order: Python (Django, Flask, FastAPI) and the JavaScript those apps ship; then Node and other JS
-  frameworks; then PHP, Ruby, Rust, C/C++ and C#. Always detection of real issues with false alarms as close to
-  zero as possible.
+- Priorities (since 2026-12-19, PLAN.md step 198): web apps in Python (Django, Flask, FastAPI, and the JavaScript
+  they ship), JavaScript/TypeScript (Node and front-end frameworks), PHP and C# (ASP.NET), with none waiting for
+  another; then Ruby, Rust and C/C++. Always detection of real issues with false alarms as close to zero as
+  possible.
 - One topic per session, for example "more Python front-end CVE pairs" or "score template-only fixes".
 - New sinks, sources or sanitizers for a weakness that already has a rule go into that rule, in its existing file
   (e.g. more Node file APIs into `javascript-taint.yml`'s `codewatch.js.path-traversal`): no copied sources, no

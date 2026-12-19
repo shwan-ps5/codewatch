@@ -3510,3 +3510,29 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    115, PHP 105 of 456, non-HTTP 7 of 61; SecurityEval (tuned) 49 of 121 with step 194's drift noted; blind
    inventory 60 Python and JS/TS suites with 257 cases and 36 PHP suites with 326. Step 196 (Frappe) and step 194's
    new cases show from tonight's nightly.
+
+198. **Languages side by side; Composer and NuGet in the dependency audit; a lockfile fix** (2026-12-19). The
+   maintainer: AI-assisted attack tools are finding bugs in PHP and .NET stacks faster than before (several at
+   work in the last month), and working Python alone at its pace leaves the other languages at low detection or
+   none. So:
+   - Priorities: Python, JavaScript/TypeScript, PHP and C# (ASP.NET) web apps side by side (AGENTS.md section 2,
+     CLAUDE.md, PLAN.md); rule sessions take whichever language has the cheapest open leads. The Python 70% target
+     stays Python's measure but no longer holds the others back. Topic 16 reads the languages interleaved, newest
+     first, and takes C# repositories; new topic 18 collects C# web app cases (ASP.NET sources and sinks listed)
+     into `cve-pairs-csharp` (deferred until there are C# rules) and `cve-pairs-blind-csharp-1`.
+   - The research runner may queue 36 batches for review (systemd override on the runner machine, was 12).
+   - Dependency audit (core/analyzers/dependencies.py, OsvLockfiles): composer.lock (Packagist; `packages-dev` as
+     hotspots, `v` prefixes dropped, branch versions skipped) and NuGet: packages.lock.json, .csproj/.fsproj/
+     .vbproj PackageReference, Directory.Packages.props PackageVersion and packages.config, exact versions only
+     (floating, ranged and `$(Property)` versions skipped; a project with a lockfile beside it read from the
+     lockfile). Each file's packages are looked up in its own OSV ecosystem; NuGet names compared without case.
+     Checked live: guzzlehttp/guzzle 7.4.4, Newtonsoft.Json 12.0.1 and lodash 4.17.20 return their advisories.
+   - Fix: the default exclusions have listed package-lock.json and yarn.lock since 2026-10-28 (lockfile hashes
+     read as secrets and duplication), so with default settings the npm audit added on 2026-10-30 was never given
+     a lockfile and reported nothing; its test handed it one directly. Lockfiles (composer.lock and
+     packages.lock.json now among them, LOCKFILE_EXCLUSIONS) stay out of the per-file analyzers and go to the
+     audits through Context.dependency_files, with every other exclusion (vendor, node_modules, the project's own)
+     still applied.
+   Tests: test_lockfile_parsers_cover_composer, test_lockfile_parsers_cover_nuget_formats,
+   test_osv_lockfiles_asks_each_files_own_ecosystem,
+   test_lockfiles_reach_the_dependency_audit_past_the_default_exclusions.

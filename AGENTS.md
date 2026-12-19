@@ -43,10 +43,14 @@ the candidate has: the same advisory under its other id is not new.
 
 ## 2. What to look for
 
-Priorities, in order:
-1. Python web apps (Django, Flask, FastAPI) and the JavaScript/templates those apps ship.
-2. Node and other JavaScript frameworks (Express, Next, Nest, Koa, Fastify, Vue/React front ends).
-3. PHP, Ruby, Rust, C/C++, C#.
+Priorities (changed 2026-12-19, PLAN.md step 198): web applications in every language codewatch covers or is
+about to, with none waiting for another:
+- Python web apps (Django, Flask, FastAPI) and the JavaScript/templates those apps ship;
+- Node and other JavaScript frameworks (Express, Next, Nest, Koa, Fastify, Vue/React front ends);
+- PHP apps and CMSs;
+- C# web apps (ASP.NET Core, ASP.NET MVC, Razor Pages, Blazor Server, Web Forms; topic 18).
+Ruby, Rust and C/C++ come after these. Where a topic says "Python first", that order is history: read the
+languages interleaved, newest first, unless the topic is about one language.
 
 Weaknesses (CWE): 22 path traversal, 78/77 command injection, 79 XSS, 89 SQL injection, 94 code injection,
 502 deserialization, 601 open redirect, 611 XXE, 918 SSRF, 1336 template injection, 73 external file path.
@@ -371,16 +375,18 @@ npm advisories (step 29). Those pools are nearly used up.
    a CWE from section 2 (or none but a description naming one, as topic 6's "cwe by text") and references in one
    repository: one commit URL, one pull request or several commits, resolved as in topic 5. Drop anything
    `reviewed.py` knows by id or fix SHA. Get each repository's language with GraphQL as topic 1 does and keep
-   non-archived repositories whose primary language is Python, JavaScript, TypeScript, Vue, Svelte, HTML, CSS or
-   PHP. Then judge each by the topic that owns its kind, with that topic's rules, suites and blind suites:
+   non-archived repositories whose primary language is Python, JavaScript, TypeScript, Vue, Svelte, HTML, CSS,
+   PHP or C# (since 2026-12-19). Then judge each by the topic that owns its kind, with that topic's rules, suites
+   and blind suites:
    - Python apps (a framework from topic 8 declared anywhere in the tree), and JS/TS/HTML repositories that
      declare one: topic 13 (`cve-pairs-python`, `cve-pairs-python-frontend`, `cve-pairs-python-nonhttp`; blind in
      the next unused `cve-pairs-blind-python-N`);
    - JS/TS apps: topic 12 (`cve-pairs-javascript`, `cve-pairs-javascript-nonhttp`; blind in the next unused
      `cve-pairs-blind-javascript-N`);
-   - PHP apps: topic 10 (`cve-pairs-php`; blind in the next unused `cve-pairs-blind-php-N`).
-   One blind suite per language per batch. Read Python first, then JS/TS, then PHP; within each, newest first; at
-   most about 60, as any batch. Say in the TSV which language group each came from and in the JSON's `method`
+   - PHP apps: topic 10 (`cve-pairs-php`; blind in the next unused `cve-pairs-blind-php-N`);
+   - C# web apps: topic 18 (`cve-pairs-csharp`; blind in the next unused `cve-pairs-blind-csharp-N`).
+   One blind suite per language per batch. Read the languages interleaved, newest first (since 2026-12-19; it was
+   Python first), so that none waits behind another; at most about 60, as any batch. Say in the TSV which language group each came from and in the JSON's `method`
    the window's dates and how many candidates were left per language. Files:
    `benchmarks/cve-candidates-YYYY-MM-DD-new.{tsv,json}`.
 
@@ -430,6 +436,28 @@ npm advisories (step 29). Those pools are nearly used up.
    after about an hour, or as soon as about 60 unread candidates pass the filters, and read what is there: a batch
    from already-collected months is a full batch. If a run collects but reads nothing, commit nothing; the next run
    carries on from the store.
+
+18. **C# web apps (ASP.NET).** (queued 2026-12-19, PLAN.md step 198) codewatch has no C# rules yet: this is
+   ground truth for that work, as topic 4 was for PHP, so no scans. Source: GitHub advisories, reviewed and
+   unreviewed (as topic 1), and `CVEProject/cvelistV5` (as topic 11), all dates, newest first, whose one fix commit
+   (or pull request, resolved as in topic 5) is in a non-archived repository with C# as its primary language. Keep
+   applications: a project file referencing `Microsoft.AspNetCore.*` or `Microsoft.NET.Sdk.Web`, or classic ASP.NET
+   (`System.Web`, `.aspx`/`.cshtml`/`.ascx` pages, `Global.asax`). Reject libraries (a NuGet package whose
+   advisory is in library code; the repository publishes it as a package and the fix is in the package's code),
+   desktop and game code, and fixes in vendored code. Request input: action method parameters of a `Controller`/
+   `ControllerBase` class (with or without `[FromQuery]`, `[FromBody]`, `[FromForm]`, `[FromRoute]`,
+   `[FromHeader]`), Razor Pages handler parameters and `[BindProperty]` properties, minimal-API handler parameters
+   (`app.MapGet("/x", (string q) => ...)`), `Request.Query`, `Request.Form`, `Request.Cookies`, `Request.Headers`,
+   `Request.RouteValues`, `HttpContext.Request`, and classic `Request.QueryString`, `Request.Form`, `Request["x"]`
+   and Web Forms control values (`TextBox.Text`). Sinks: `SqlCommand`/`ExecuteSqlRaw`/`FromSqlRaw`/Dapper with a
+   built string, `Process.Start`, `File.*`/`Path.Combine`/`FileStream`, `@Html.Raw`/`HtmlString`/`MarkupString`,
+   `Redirect(...)` (not `LocalRedirect`), `HttpClient` URLs, `XmlDocument`/`XmlReader` with a resolver,
+   `BinaryFormatter`/`TypeNameHandling` deserialization, Razor compiled from a string. Weaknesses: section 2's.
+   Size: the limit for other languages (3 source files, 120 lines; `reviewed.py size` without `--python`); C# test
+   projects are usually named `*.Tests`/`*.UnitTests`, which the size check doesn't recognise, so leave their files
+   out of the count by hand and say so. Suites: `cve-pairs-csharp`; blind ones in `cve-pairs-blind-csharp-N`, one per
+   batch, numbered on from the highest already in `suites.json` (1 on 2026-12-19). Files:
+   `benchmarks/cve-candidates-YYYY-MM-DD-csharp.{tsv,json}`. When the list is used up, mark this topic done.
 
 A batch is at most about 60 advisories read. Stop there, or when the maintainer gives a time, even mid-topic.
 

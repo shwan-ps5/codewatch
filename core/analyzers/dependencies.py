@@ -7,9 +7,13 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import yaml
+from defusedxml import ElementTree
+from defusedxml.common import DefusedXmlException
 
 from .base import MAJOR, Analyzer, Finding, Result, ToolError
 
+# JSON keys the lockfile formats share.
+DEPENDENCIES, PACKAGES, VERSION = "dependencies", "packages", "version"
 OSV_URL = "https://api.osv.dev/v1/vulns/{}"
 OSV_SEVERITY = {"CRITICAL": "blocker", "HIGH": "critical", "MODERATE": MAJOR, "MEDIUM": MAJOR, "LOW": "minor"}
 REQUIREMENTS_GLOB = "requirements*.txt"
@@ -19,18 +23,19 @@ def normalize(name):
     return re.sub(r"[-_.]+", "-", name).lower()
 
 
-def manifests(files, root):
+def manifests(files, root, names_only=False):
+    """The Python manifests pip-audit reads; names_only matches by name without reading a pyproject.toml."""
     found = []
     for f in files:
         name = Path(f).name
-        if fnmatch.fnmatch(name, REQUIREMENTS_GLOB):
+        if fnmatch.fnmatch(name, REQUIREMENTS_GLOB) or (names_only and name == "pyproject.toml"):
             found.append(f)
         elif name == "pyproject.toml":
             try:
                 data = tomllib.loads((root / f).read_text())
             except (OSError, tomllib.TOMLDecodeError):
                 continue
-            if data.get("project", {}).get("dependencies"):
+            if data.get("project", {}).get(DEPENDENCIES):
                 found.append(f)
     return found
 
@@ -71,7 +76,7 @@ class PipAudit(Analyzer):
         for attempt in ([*args], *(["--path", str(p)] for p in project_site_packages(ctx.root))):
             try:
                 out = self.exec([*attempt, "--format", "json", "--progress-spinner", "off"], ctx, ok_codes=(0, 1))
-                return json.loads(out)["dependencies"]
+                return json.loads(out)[DEPENDENCIES]
             except (ToolError, ValueError, KeyError):
                 continue
         return None
@@ -141,11 +146,10 @@ def declaration_line(text, package):
     return None
 
 
-# --- JavaScript lockfiles, checked against OSV directly ------------------------------------------------------
+# --- Lockfiles and manifests (npm, Composer, NuGet), checked against OSV directly -----------------------------
 
 OSV_BATCH_URL = "https://api.osv.dev/v1/querybatch"
 OSV_BATCH_SIZE = 1000
-LOCKFILES = ("package-lock.json", "npm-shrinkwrap.json", "yarn.lock", "pnpm-lock.yaml")
 YARN_VERSION_RE = re.compile(r"""^\s+version:?\s+"?([^"\s]+)"?\s*$""")
 
 
@@ -157,9 +161,9 @@ def mark(found, package, dev):
 def lockfile_v2_packages(found, packages):
     """Lockfile versions 2 and 3: `packages`, keyed by node_modules path."""
     for key, entry in packages.items():
-        if "node_modules/" in key and not entry.get("link") and entry.get("version"):
+        if "node_modules/" in key and not entry.get("link") and entry.get(VERSION):
             name = entry.get("name") or key.rsplit("node_modules/", 1)[1]
-            mark(found, (name, entry["version"]), entry.get("dev") or entry.get("devOptional"))
+            mark(found, (name, entry[VERSION]), entry.get("dev") or entry.get("devOptional"))
 
 
 def lockfile_v1_packages(found, dependencies):
@@ -167,18 +171,18 @@ def lockfile_v1_packages(found, dependencies):
     stack = list(dependencies.items())
     while stack:
         name, entry = stack.pop()
-        if isinstance(entry, dict) and entry.get("version") and not str(entry["version"]).startswith("file:"):
-            mark(found, (name, entry["version"]), entry.get("dev"))
-            stack.extend((entry.get("dependencies") or {}).items())
+        if isinstance(entry, dict) and entry.get(VERSION) and not str(entry[VERSION]).startswith("file:"):
+            mark(found, (name, entry[VERSION]), entry.get("dev"))
+            stack.extend((entry.get(DEPENDENCIES) or {}).items())
 
 
 def package_lock_packages(text):
     """{(name, version): development only} from package-lock.json / npm-shrinkwrap.json, lockfile versions 1-3."""
     data = json.loads(text)
     found = {}
-    lockfile_v2_packages(found, data.get("packages") or {})
-    if not data.get("packages"):
-        lockfile_v1_packages(found, data.get("dependencies") or {})
+    lockfile_v2_packages(found, data.get(PACKAGES) or {})
+    if not data.get(PACKAGES):
+        lockfile_v1_packages(found, data.get(DEPENDENCIES) or {})
     return found
 
 
@@ -216,7 +220,7 @@ def pnpm_lock_packages(text):
     `name@1.2.3` (v9, which no longer marks dev packages)."""
     data = yaml.safe_load(text) or {}
     found = {}
-    for raw, entry in (data.get("packages") or {}).items():
+    for raw, entry in (data.get(PACKAGES) or {}).items():
         key = re.split(r"[(_]", str(raw).lstrip("/"), maxsplit=1)[0]  # without the peer suffix
         at = key.rfind("@")
         if at > 0:
@@ -228,8 +232,93 @@ def pnpm_lock_packages(text):
     return found
 
 
-LOCKFILE_PARSERS = {"package-lock.json": package_lock_packages, "npm-shrinkwrap.json": package_lock_packages,
-                    "yarn.lock": yarn_lock_packages, "pnpm-lock.yaml": pnpm_lock_packages}
+def composer_version(version):
+    """composer.lock's `v5.4.0` is OSV's `5.4.0`; a branch checkout (`dev-main`, `1.x-dev`) has no release."""
+    version = str(version or "")
+    version = version[1:] if re.match(r"v\d", version) else version
+    return version if re.match(r"\d+(\.\d+)*([-+][\w.]+)?$", version) else None
+
+
+def composer_lock_packages(text):
+    """{(name, version): development only} from composer.lock: `packages` and `packages-dev`."""
+    data = json.loads(text)
+    found = {}
+    for key, dev in ((PACKAGES, False), ("packages-dev", True)):
+        for entry in data.get(key) or []:
+            if isinstance(entry, dict) and entry.get("name") and (version := composer_version(entry.get(VERSION))):
+                mark(found, (entry["name"], version), dev)
+    return found
+
+
+def nuget_lock_packages(text):
+    """{(name, version): False} from NuGet's packages.lock.json: every target framework's direct and transitive
+    packages, not the solution's own projects."""
+    found = {}
+    for framework in (json.loads(text).get(DEPENDENCIES) or {}).values():
+        for name, entry in (framework or {}).items():
+            if isinstance(entry, dict) and entry.get("type") != "Project" and entry.get("resolved"):
+                mark(found, (name, entry["resolved"]), False)
+    return found
+
+
+NUGET_VERSION_RE = re.compile(r"^\[?\s*(\d+(?:\.\d+){1,3}(?:-[\w.]+)?)\s*\]?$")
+
+
+def xml_local(tag):
+    """An element's name without the MSBuild namespace old-style project files declare."""
+    return tag.rsplit("}", 1)[-1]
+
+
+def nuget_xml_packages(text):
+    """{(name, version): False} for the packages an MSBuild file (.csproj, .fsproj, .vbproj, Directory.Packages.props)
+    or a legacy packages.config pins to one version: PackageReference/PackageVersion with Include (or Update) and a
+    Version attribute or element, and packages.config's <package id version>. A floating or ranged version
+    (`6.*`, `[6,7)`) or an MSBuild property (`$(EfVersion)`) isn't one version, so it's left out; so are the
+    packages these pull in, which only a lockfile lists."""
+    found = {}
+    for element in ElementTree.fromstring(text.encode()).iter():
+        name, version = nuget_element_package(element)
+        match = NUGET_VERSION_RE.match((version or "").strip())
+        if name and match:
+            mark(found, (name, match[1]), element.get("developmentDependency") == "true")
+    return found
+
+
+def nuget_element_package(element):
+    """(name, version as written) for a package reference element, else (None, None)."""
+    kind = xml_local(element.tag)
+    if kind in ("PackageReference", "PackageVersion"):
+        version = element.get("Version") or next(
+            (child.text for child in element if xml_local(child.tag) == "Version"), None)
+        return element.get("Include") or element.get("Update"), version
+    if kind == "package":
+        return element.get("id"), element.get(VERSION)
+    return None, None
+
+
+NUGET = "NuGet"
+# File name (lower case) -> (OSV ecosystem, parser).
+LOCKFILE_PARSERS = {"package-lock.json": ("npm", package_lock_packages),
+                    "npm-shrinkwrap.json": ("npm", package_lock_packages),
+                    "yarn.lock": ("npm", yarn_lock_packages), "pnpm-lock.yaml": ("npm", pnpm_lock_packages),
+                    "composer.lock": ("Packagist", composer_lock_packages),
+                    "packages.lock.json": (NUGET, nuget_lock_packages),
+                    "directory.packages.props": (NUGET, nuget_xml_packages),
+                    "packages.config": (NUGET, nuget_xml_packages)}
+PROJECT_FILE_SUFFIXES = (".csproj", ".fsproj", ".vbproj")
+
+
+def lockfile_parser(path):
+    """(ecosystem, parser) for a lockfile or manifest the OSV audit reads, else None."""
+    name = Path(path).name.lower()
+    if name in LOCKFILE_PARSERS:
+        return LOCKFILE_PARSERS[name]
+    return (NUGET, nuget_xml_packages) if name.endswith(PROJECT_FILE_SUFFIXES) else None
+
+
+def dependency_file(path):
+    """A file either dependency audit reads (collect passes these past the lockfile exclusions)."""
+    return lockfile_parser(path) is not None or bool(manifests([path], None, names_only=True))
 
 
 def osv_post(url, body):
@@ -244,12 +333,12 @@ def osv_get(vuln_id):
 
 
 def osv_advisories(packages):
-    """{(name, version): [vulnerability id]} for npm packages, in batches."""
+    """{(ecosystem, name, version): [vulnerability id]}, in batches."""
     packages = sorted(packages)
     hits = {}
     for start in range(0, len(packages), OSV_BATCH_SIZE):
         chunk = packages[start:start + OSV_BATCH_SIZE]
-        body = {"queries": [{"package": {"name": n, "ecosystem": "npm"}, "version": v} for n, v in chunk]}
+        body = {"queries": [{"package": {"name": n, "ecosystem": e}, VERSION: v} for e, n, v in chunk]}
         for pkg, result in zip(chunk, osv_post(OSV_BATCH_URL, body).get("results", []), strict=False):
             ids = [v["id"] for v in result.get("vulns") or []]
             if ids:
@@ -258,14 +347,16 @@ def osv_advisories(packages):
 
 
 def fixed_versions(vuln, name):
+    # NuGet names are case-insensitive: the advisory may spell one differently from the project file.
     return sorted({event["fixed"] for affected in vuln.get("affected", [])
-                   if affected.get("package", {}).get("name") == name
+                   if str(affected.get("package", {}).get("name", "")).lower() == name.lower()
                    for rng in affected.get("ranges", []) for event in rng.get("events", []) if "fixed" in event})
 
 
 def lockfile_line(text, name):
     """Line where the lockfile lists the package, or None."""
-    needles = (f'"node_modules/{name}"', f'"{name}@', f"{name}@", f"/{name}@", f"/{name}/", f'"{name}": {{')
+    needles = (f'"node_modules/{name}"', f'"{name}@', f"{name}@", f"/{name}@", f"/{name}/", f'"{name}": {{',
+               f'"name": "{name}"', f'Include="{name}"', f'Update="{name}"', f'id="{name}"')
     for i, line in enumerate(text.splitlines(), 1):
         if any(n in line for n in needles):
             return i
@@ -273,35 +364,45 @@ def lockfile_line(text, name):
 
 
 def dependency_metrics(locked, advisories, findings):
-    return {"vulnerable_dependencies": len({pkg for _, packages in locked.values() for pkg in packages
-                                            if pkg in advisories}),
+    return {"vulnerable_dependencies": len({(ecosystem, *pkg) for _, ecosystem, packages in locked.values()
+                                            for pkg in packages if (ecosystem, *pkg) in advisories}),
             "dependency_vulnerabilities": len(findings),
             "dependency_critical_vulnerabilities": sum(f.severity in ("blocker", "critical") for f in findings)}
 
 
 class OsvLockfiles(Analyzer):
-    """Known advisories in the exact package versions an npm, yarn or pnpm lockfile pins, looked up in OSV."""
+    """Known advisories in the exact package versions a lockfile or manifest pins, looked up in OSV: npm, yarn and
+    pnpm lockfiles, composer.lock (PHP), and NuGet's packages.lock.json, project files, Directory.Packages.props
+    and packages.config (.NET)."""
 
     name = "osv"
 
+    @staticmethod
+    def candidates(ctx):
+        files = ctx.files if ctx.dependency_files is None else ctx.dependency_files
+        return [f for f in files if lockfile_parser(f)]
+
     def applies(self, ctx):
-        return any(Path(f).name in LOCKFILES for f in ctx.files)
+        return bool(self.candidates(ctx))
 
     def available(self):
         return True
 
     @staticmethod
     def locked(ctx):
-        """{lockfile: (its text, {(name, version): development only})} for the lockfiles that parse."""
+        """{lockfile: (its text, ecosystem, {(name, version): development only})} for the files that parse. A .NET
+        project with a packages.lock.json beside it is read from the lockfile, which also has the transitive
+        packages, not from its project file as well."""
+        candidates = {f: parser for f in OsvLockfiles.candidates(ctx) if (parser := lockfile_parser(f))}
+        locked_dirs = {Path(f).parent for f in candidates if Path(f).name.lower() == "packages.lock.json"}
         locked = {}
-        for f in ctx.files:
-            parse = LOCKFILE_PARSERS.get(Path(f).name)
-            if not parse:
+        for f, (ecosystem, parse) in candidates.items():
+            if f.lower().endswith(PROJECT_FILE_SUFFIXES) and Path(f).parent in locked_dirs:
                 continue
             try:
                 text = (ctx.root / f).read_text(errors="replace")
-                locked[f] = (text, parse(text))
-            except (OSError, ValueError, yaml.YAMLError):
+                locked[f] = (text, ecosystem, parse(text))
+            except (OSError, ValueError, yaml.YAMLError, ElementTree.ParseError, DefusedXmlException):
                 continue
         return locked
 
@@ -313,15 +414,16 @@ class OsvLockfiles(Analyzer):
     def run(self, ctx):
         locked = self.locked(ctx)
         try:
-            advisories = osv_advisories({pkg for _, packages in locked.values() for pkg in packages})
+            advisories = osv_advisories({(ecosystem, *pkg) for _, ecosystem, packages in locked.values()
+                                         for pkg in packages})
         except (OSError, ValueError) as exc:
             raise ToolError(f"OSV query failed: {exc}") from exc
         details = self.all_details(advisories)
         result = Result()
-        for path, (text, packages) in sorted(locked.items()):
+        for path, (text, ecosystem, packages) in sorted(locked.items()):
             result.findings += [self.finding(path, text, (name, version, dev), details.get(vid) or {"id": vid})
                                 for (name, version), dev in sorted(packages.items())
-                                for vid in advisories.get((name, version), [])]
+                                for vid in advisories.get((ecosystem, name, version), [])]
         result.metrics |= dependency_metrics(locked, advisories, result.findings)
         return result
 

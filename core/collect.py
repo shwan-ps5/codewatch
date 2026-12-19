@@ -13,6 +13,7 @@ from pathlib import Path
 
 from .analyzers import ANALYZERS
 from .analyzers.base import CODE, Context, Result
+from .analyzers.dependencies import dependency_file
 from .duplicates import dedupe
 from .fingerprint import assign_fingerprints
 
@@ -24,6 +25,15 @@ DAYS_RE = re.compile(r"^(\d{1,4})d$")
 REF_RE = re.compile(r"^\w[\w./~^@{}-]{0,199}$")
 
 
+# Lockfiles: excluded from the per-file analyzers, read only by the dependency audits (dependency_files).
+LOCKFILE_EXCLUSIONS = [
+    "**/package-lock.json",
+    "**/yarn.lock",
+    "**/poetry.lock",
+    "**/uv.lock",
+    "**/composer.lock",
+    "**/packages.lock.json",
+]
 DEFAULT_EXCLUSIONS = [
     "**/node_modules/**",
     # A virtualenv committed with the project (one of the maintainer's has 9,773 files of it).
@@ -34,11 +44,10 @@ DEFAULT_EXCLUSIONS = [
     "**/dist/**",
     "**/build/**",
     "**/*.min.js",
-    "**/package-lock.json",
-    "**/yarn.lock",
-    "**/poetry.lock",
-    "**/uv.lock",
+    *LOCKFILE_EXCLUSIONS,
 ]
+
+
 @dataclass
 class ScanConfig:
     main_branch: str = ""
@@ -460,10 +469,20 @@ class ScanInput:
     local: bool = False
 
 
+def dependency_files(cfg, scan):
+    """The project's lockfiles and package manifests for the dependency audits: kept out of the other analyzers by
+    the default exclusions (LOCKFILE_EXCLUSIONS) but not from these; any other exclusion (node_modules, vendor, the
+    project's own patterns) still applies, so a vendored library's lockfile isn't audited as the project's."""
+    others = [p for p in cfg.exclusions if p not in LOCKFILE_EXCLUSIONS]
+    return [f for f in scan.files
+            if dependency_file(f) and not excluded(f, others) and inside(scan.root, f)]
+
+
 def make_context(cfg, scan, files):
     return Context(
         root=Path(scan.root),
         files=files,
+        dependency_files=dependency_files(cfg, scan),
         complexity_threshold=cfg.complexity_threshold,
         semgrep_config=cfg.semgrep_config,
         exclusions=cfg.exclusions,

@@ -14491,6 +14491,23 @@
       ]
     },
     {
+      "name": "cve-pairs-csharp",
+      "language": "csharp",
+      "kind": "cve-pairs",
+      "deferred": true,
+      "about": "C# CVE fix pairs: reviewed advisories with one fix commit of at most 3 source files and 120 lines in ASP.NET application code (ASP.NET Core MVC, Razor Pages, minimal APIs, Blazor Server, classic ASP.NET MVC and Web Forms), request input reaching a sink in the product's own code. Not held out. Deferred (skipped by the nightly run) until codewatch has C# rules: collected from 2026-12-19 (PLAN.md step 198, AGENTS.md topic 18) as ground truth for that work.",
+      "cases": []
+    },
+    {
+      "name": "cve-pairs-blind-csharp-1",
+      "language": "csharp",
+      "kind": "cve-pairs",
+      "held_out": true,
+      "blind": true,
+      "about": "Blind set of C# CVE fix pairs, split from the research batches of AGENTS.md topics 16 and 18 (PLAN.md step 198) before any scan (a case is blind when int(sha256(id), 16) % 3 == 0). Scanned only when named, at the end of a round; never used to write or tune rules.",
+      "cases": []
+    },
+    {
       "name": "cve-pairs-blind-php-1",
       "language": "php",
       "kind": "cve-pairs",
