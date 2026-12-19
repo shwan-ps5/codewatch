@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2026-12-18-1",
-  "status": "research only: not read yet",
+  "status": "read 2026-12-19 (PLAN.md step 195)",
   "method": "All 8 rows of ~/codewatch-research/gaps/misses.tsv (the file's last nightly run: 2 Python 'missed', 6 PHP 'missed', no still-flagged, recheck, check-quotes, survey or cluster rows, so none of those note kinds). Nothing skipped; 0 rows left. For each case I fetched the fix commit's diff and, where the diff did not show them, the source and sink files at the fix's parent: util/filterspecs.py, frappe/www/login.py, web/ajax/event.php, lib/Report/ProofOfPlay.php, plugins/woocommerce/client/legacy/js/frontend/order-attribution.js, ApiController.php, Classes/Plugin/ListView.php + Navigation.php, section_online_users.tpl.php. I also read the current rules (catalog/codewatch/rules/python-web.yml, php-web.yml, javascript-taint.yml) to name the part that stops each finding: mark_safe and innerHTML are already sinks, $_GET/$_POST/$_REQUEST, strip_tags/json_encode and htmlspecialchars are already sources/sanitizers, while $this->piVars, sbjs.get, frappe's redirect flag, dbNumRows() and the app's response() are not. CVE-2024-41944 is unsure because its request read is in the report controller, outside the diff.",
   "notes": [
     {

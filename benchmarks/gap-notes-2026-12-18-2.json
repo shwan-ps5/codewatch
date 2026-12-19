@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2026-12-18-2",
-  "status": "research only: not read yet",
+  "status": "read 2026-12-19 (PLAN.md step 195)",
   "method": "Both rows of ~/codewatch-research/gaps/misses.tsv (the file's last nightly run: 2 Python check-quotes rows against gap-notes-2026-12-18-1.json; no missed, still-flagged, recheck, survey or cluster rows). Nothing skipped; 0 rows left. For each case I fetched the fix commit's diff and the source file at the fix's parent: furlongm/patchman util/filterspecs.py at 25548008^ (source :84 and :94, sink :26-27/:61/:73/:104, fix urlencode+escape) and frappe/frappe frappe/www/login.py at 65b3c426^ (source :21, sink :31-32, fix sanitize_redirect added). All quoted files, lines and code match, both categories and probes stand.",
   "notes": [
     {
