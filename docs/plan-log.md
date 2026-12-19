@@ -3505,3 +3505,8 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    :name placeholders by string concatenation and binds the values, a still-flagged lead) and GHSA-9f2v's
    still-flagged fix going quiet again (the flap step 186 records). -nonhttp and OWASP unchanged; -frontend's two
    new cases (Maloja, Oncall) missed in verdict mode.
+
+197. **README and rule-trust.md refreshed from the 2026-12-19 nightly** (2026-12-19). Python 82 of 130, JS/TS 23 of
+   115, PHP 105 of 456, non-HTTP 7 of 61; SecurityEval (tuned) 49 of 121 with step 194's drift noted; blind
+   inventory 60 Python and JS/TS suites with 257 cases and 36 PHP suites with 326. Step 196 (Frappe) and step 194's
+   new cases show from tonight's nightly.
