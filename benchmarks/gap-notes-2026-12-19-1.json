@@ -1,0 +1,235 @@
+{
+  "batch": "gap-notes-2026-12-19-1",
+  "status": "read 2026-12-19 (PLAN.md step 195)",
+  "method": "The first 15 rows of ~/codewatch-research/gaps/misses.tsv at 06:40 on 2026-12-19, taken in file order (all task=recheck: 10 cve-pairs-python, then 5 cve-pairs-python-nonhttp). Rows 16-21, the other six cve-pairs-python-nonhttp rechecks, are left for the next run. For each row I opened the note named in detail (gap-notes-2026-12-12-1.json) and the earlier notes it corrects (gap-notes-2026-11-23-2/-3/-4, 2026-12-02-2/-3, 2026-12-05-1/-2), then checked each blamed source, sink, sanitizer or step against catalog/codewatch/rules/python-web.yml as it is now (shared web-sources 22-384, validated-guard 396ff, its endswith branch 525-535, prefix-guard 939, checked-inside 954, lookup-result 1036-1083, command-injection sinks 1113-1121, sql sinks 1226-1236, path sinks 1503ff, redirect sinks 2219-2250, ssrf sinks 2644ff) and core/analyzers/body_models.py (TEXT_RE), stored_fields.py and multi_tools.py (find_returners). docs/plan-log.md since 2026-12-12 has steps 183-193; only step 191 changed rules (FastAPI RedirectResponse url= keyword, Frappe search decorator, Annotated Depends routes) and it names one of these cases (clawmetry). All 15 explanations still hold. Spot-checked two fix commits on GitHub (zulip b7c87a4: the guard and the join both move into zerver/lib/thumbnail.py, so the value still crosses into the helper; roxy-wi f040d33: only the checkAjaxInput denylist widened, and the command still goes to server_mod.subprocess_execute at app/modules/roxywi/logs.py:139).",
+  "notes": [
+    {
+      "id": "CVE-2026-22265",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        78
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-12-1.json",
+      "still_holds": "yes",
+      "category": "sink",
+      "explanation": "Still the sink: the built command goes to the project wrapper server_mod.subprocess_execute(cmd) (app/modules/roxywi/logs.py:139 at the fix's parent), and command-injection's sinks are still only subprocess.$FUNC($CMD, ...), os.system, os.popen and os.exec*/os.spawn* (python-web.yml:1113-1121), so the wrapper call itself never matches. Step 191 changed only the redirect sinks and the FastAPI/Frappe sources; the fix is still just the wider checkAjaxInput denylist step 171 records.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-63502",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        22
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-12-1.json",
+      "still_holds": "yes",
+      "category": "stored",
+      "explanation": "Still stored: the export name saved on the ExportTask row by POST /tasks/export/new is read back by the task runner and only then joined in LocalStorage (local_storage.py:17-18) and written. The one stored-value pass, core/analyzers/stored_fields.py, adds XSS sources for Django model text fields only, and path-traversal (python-web.yml:1258-1601) has no stored source, so nothing follows a value through the database.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2019-19775",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        601
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-12-1.json",
+      "still_holds": "yes",
+      "category": "functions",
+      "explanation": "Still functions: the request's url reaches the redirect only through generate_thumbnail_url() (zerver/lib/thumbnail.py:35-37 at the parent), whose parameter is not itself a source, so the returner pass (core/analyzers/multi_tools.py:450 find_returners) never summarises it and the prefix guards inside that helper are never the deciding step. Step 191 added fastapi.responses.RedirectResponse and the url= keyword (python-web.yml:2229-2236) but left Django's redirect() as it was; the case is still the helper-boundary lead step 171 names as Zulip's thumbnail helper.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-52835",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        22,
+        434
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-12-1.json",
+      "still_holds": "yes",
+      "category": "framework",
+      "explanation": "Still framework: the upload arrives as an argument of a CherryPy exposed method (the database_file/config_file arguments under scope/plexpy), and web-sources (python-web.yml:22-384) still names only Flask/Starlette request objects, req.form|args|values|files, self.request, View/ViewSet kwargs, decorator route parameters, frappe form_dict/whitelist arguments, MCP tool parameters, agent *Tool methods, DRF serializers, UploadFile names and @expose arguments. CherryPy's dispatcher appears nowhere in the file, so no source starts the flow. No step since 2026-12-12 mentions CherryPy.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-130156",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        22
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-12-1.json",
+      "still_holds": "yes",
+      "category": "check",
+      "explanation": "Still the check: `if not path.casefold().endswith(SUBTITLE_EXTENSIONS): return` (bazarr/api/subtitles/subtitles_contents.py:86) is cleared by validated-guard's endswith-in-an-if-that-returns branch, now python-web.yml:525-535, so a path ending .srt/.ass/.vtt anywhere is taken as checked although the fix's stored-subtitle lookup is what makes it safe. Step 191 did not touch validated-guard; the path-traversal sanitizers added for Bazarr (python-web.yml:1279-1285, the realpath startswith guard) are a startswith form and don't apply to this endswith check.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "FIX-dataelement-bisheng-f4905b6dcb7b",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        918
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-12-1.json",
+      "still_holds": "yes",
+      "category": "source",
+      "explanation": "Still the source: the callback body is `data: dict = Body(...)`, which the untyped route-parameter source (python-web.yml:315-352) excludes by its pattern-not-inside for any annotation, while the text-typed one (70-87) takes only str/Optional[str]/list[str]/Any; body_models.py's TEXT_RE (core/analyzers/body_models.py:19) still matches only those and model_named follows Pydantic model classes, so a bare `dict` never starts a flow. Step 179's survey left this as one of the three 'partly' union-body cases and step 191 did not change the sources.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "FIX-CounterpartyXCP-counterparty-core-fde3545ddaa0",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        89
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-12-1.json",
+      "still_holds": "yes",
+      "category": "source",
+      "explanation": "Still the source: filters is a JSON-RPC method argument (get_method(**kwargs) -> get_rows), not a request object, route parameter, Frappe argument or Pydantic model, and web-sources (python-web.yml:22-384) still has no JSON-RPC method form (no jsonrpc, no `method`/`params` dispatch source). cursor.execute($SQL, ...) is still a sink (python-web.yml:1226-1236), so the missing source is what stops the flow; no step since 2026-12-12 mentions this case.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "FIX-vivekchand-clawmetry-da1d1d8fd021",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        22
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-12-1.json",
+      "still_holds": "yes",
+      "category": "functions",
+      "explanation": "Still functions: request.args['session'] is read in api_reasoning (routes/reasoning.py:387) and passed to _parse_session_reasoning, whose os.path.join/isfile/open sit in the same file but another function; taint stays within a function and the returner pass summarises only functions that return request data, so the parameter never taints its body. Step 191's bench found this case once, but records it as Semgrep giving up on both sides in both runs (a flap), not as a rule covering it, so the miss stands.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "FIX-snarfed-bridgy-fed-1f977a7d5c0d",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        601
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-12-1.json",
+      "still_holds": "yes",
+      "category": "sink",
+      "explanation": "Still the sink: webapp2's self.redirect(to, permanent=True) is a method on the handler, and redirect-sinks (python-web.yml:2219-2250) now add fastapi.responses.RedirectResponse and the url= keyword for Starlette/FastAPI (step 191) but still list no framework's handler-method form; `self.redirect` appears nowhere in the rule file, so the 301 is never seen.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-96p7-33vc-xgf2",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        89
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-12-1.json",
+      "still_holds": "yes",
+      "category": "functions",
+      "explanation": "Still functions, with the source a second gap: the value travels from a route registered by self.router.add_api_route(...) (not a decorator; python-web.yml has no add_api_route form) through service.py's query_spans/query_spans_or_traces/query_span_dtos/query into the DAO and utils.filter -> _handle_fts_field, five calls no taint follows, and Condition.value is typed Optional[Union[str, int, float, bool, list, dict]] which body_models.py's TEXT_RE (core/analyzers/body_models.py:19) does not take as text. Steps 179 and 191 leave both leads (route-by-call, union body fields) open.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-xq87-v97r-jw5g",
+      "suite": "cve-pairs-python-nonhttp",
+      "cwe": [
+        22
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-12-1.json",
+      "still_holds": "yes",
+      "category": "source",
+      "explanation": "Still the source: the agent-tool sources (python-web.yml:157-253) cover @$MCP.tool parameters and the methods of a class based on a *Tool class with a description/args_schema/parameters attribute, and `handler=` appears nowhere in python-web.yml, so skill_view — a plain module function registered through registry.register(handler=...) — is never taken as tool input. The Path join and read_text/read_bytes are known path-traversal sinks, so the source is what still explains the miss.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-2xj7-6vvg-p9hp",
+      "suite": "cve-pairs-python-nonhttp",
+      "cwe": [
+        918
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-12-1.json",
+      "still_holds": "yes",
+      "category": "functions",
+      "explanation": "Still functions: the *Tool class anchor makes execute()'s args a source, but the value crosses _build_image_content() and then the static _download_to_data_url(), where requests.get() is called (ssrf's sinks, python-web.yml:2644ff, list requests.$METHOD($URL, ...)), and no pass follows two project helper hops. Step 191 did not change ssrf.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-3j25-mjx3-pwg4",
+      "suite": "cve-pairs-python-nonhttp",
+      "cwe": [
+        22
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-12-1.json",
+      "still_holds": "yes",
+      "category": "functions",
+      "explanation": "Still functions: the tool-argument source now names this very class (python-web.yml:198-253, RememberTool.execute's kwargs), and path.write_text() is a sink (python-web.yml:1503ff), but the value goes into PersistentMemory.add() in another file and is joined there, which no rule follows. Step 171's correction still stands: the miss is the hop into add(), not the compiled pattern escaping the literal re.sub sanitizer.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-m54h-vhf9-3w3m",
+      "suite": "cve-pairs-python-nonhttp",
+      "cwe": [
+        22,
+        73
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-12-1.json",
+      "still_holds": "yes",
+      "category": "source",
+      "explanation": "Still the source: the workspace name is read from the Postman API's JSON reply, and lookup-result (python-web.yml:1036-1083) still makes an outbound request's result the remote server's data rather than request data; the module has no HTTP-request source. The nosql rule's json.loads(<... request ...>) source (python-web.yml:2031-2032) doesn't apply either, since the argument is the module's own q. No step since 2026-12-12 names this case.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-3mp7-vp6j-2mxx",
+      "suite": "cve-pairs-python-nonhttp",
+      "cwe": [
+        918
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-12-1.json",
+      "still_holds": "yes",
+      "category": "source",
+      "explanation": "Still the source: the realm comes from the registry's 401 www-authenticate response header, i.e. remote data cleared by lookup-result (python-web.yml:1036-1083), and no request value reaches self.helpers.request(auth_url). ssrf's sinks (python-web.yml:2644ff) are unchanged by step 191, so the source is still the deciding gap.",
+      "probe": "ok",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_d7301bd0cffenos1D0m8fM2Ft1",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 2,
+    "turns": 38,
+    "tool_calls": 45,
+    "tool_errors": 0,
+    "chars_read": 222634,
+    "tokens": {
+      "input": 223600,
+      "cache_read": 3057100,
+      "output": 26495,
+      "reasoning": 0
+    },
+    "usd": 0.059
+  }
+}

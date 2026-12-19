@@ -3478,3 +3478,16 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    - no listed sink: GLPI CVE-2023-46727 (criteria for GLPI's array query builder);
    - outside the list: phpIPAM GHSA-w44p-h466-6wfq (LDAP in PHP).
    cve-pairs-python is 134 cases, 94 for 70%.
+
+195. **Gap notes 2026-12-18-1 to 2026-12-19-2 read** (2026-12-19, PR #54). Notes on step 192's eight missed cases
+   with a quote check of the two Python ones, and 21 week-old rechecks (10 cve-pairs-python, 11 -nonhttp), every
+   one saying the earlier note still holds against the rules after step 191. Python leads, quotes checked against
+   the fix diffs:
+   - Frappe CVE-2024-34074 (sink): `frappe.local.flags.redirect_location = redirect_to` then `raise frappe.Redirect`
+     is Frappe's redirect, and `frappe.local.request.args.get(...)` the request; neither is in the rules. A small
+     source-and-sink change for a rule session.
+   - patchman GHSA-rfxc (functions): the query values pass from FilterBar.__init__ through self.qs to a module
+     helper and come out of __str__ under mark_safe; a cross-method flow, not a small change.
+   Recheck leads still open: webapp2's `self.redirect(...)` (bridgy-fed), a project wrapper around subprocess
+   (Roxy-WI), CherryPy exposed-method arguments (Tautulli), `add_api_route` routes, tool handlers registered with
+   `handler=`. The PHP notes wait until Python reaches its target.
