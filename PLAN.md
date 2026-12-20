@@ -1,7 +1,9 @@
 # Detection plan
 
 Goal: an open-source scanner with high detection and false alarms as close to zero as possible, without hiding
-real issues, measured against published ground truth. Python first, JavaScript/TypeScript close behind.
+real issues, measured against published ground truth. Web apps in Python, JavaScript/TypeScript, PHP and C# (ASP.NET) are
+worked on side by side (since 2026-12-19, step 198; it was Python first), and the dependency audit covers each
+one's package ecosystem.
 
 ## Ground rules
 
@@ -65,6 +67,20 @@ new advisories (topic 16), changes to the standards, and a verification run. Res
 exhausted.
 
 ## Open items (2026-11-21; keep current, name the step that closes each)
+
+Baseline misconfigurations (step 199): the things a one-line scanner (nikto, nuclei, nmap's http scripts) finds
+on a deployed site should never be missed in its source. A probe app (step 199) found codewatch missing: Django
+`DEBUG = True`; `SESSION_COOKIE_SECURE`/`CSRF_COOKIE_SECURE = False`; `X_FRAME_OPTIONS = "ALLOW"`; MD5 or empty
+password hashing and validators; Flask `SESSION_COOKIE_SECURE = False`; a seeded superuser with a default password;
+PHP `display_errors` on and a root database login with an empty password; web.config `debug="true"`,
+`customErrors mode="Off"` and `trace enabled`; a password in an appsettings connection string; nginx
+`autoindex on`/`server_tokens on` (no analyzer reads web-server config); a database dump or backup file under a
+served static folder; `ENV DEBUG=1` in a Dockerfile. Already caught: committed private keys and `.env` URLs with
+passwords, Flask `debug=True` and hard-coded `SECRET_KEY`, `ALLOWED_HOSTS = ["*"]`, CORS any-origin with
+credentials, `phpinfo()`, HttpOnly off, a container running as root or exposing port 22. Plan: one
+misconfiguration rule per item, each a hotspot unless it's certain (a development-only settings module, such as
+settings/dev.py, local.py or test.py, is left out), with the probe as the test fixture, then the nightly apps for
+false alarms.
 
 Detection gaps, by cases reached (from the sort of the 81 Python misses, step 108):
 - Front-end XSS, 27 of 31 missed. Shipped JS writing data as HTML: 12 (step 42 I: step 131 added a review-mode
@@ -141,10 +157,16 @@ Housekeeping:
 
 ## Next steps
 
+Languages side by side (the maintainer, 2026-12-19, step 198): AI-assisted attack tools are finding and exploiting
+bugs in PHP and .NET stacks faster than before, and Python-only work left the others at low detection or none.
+Rule sessions now take whichever language has the cheapest open leads (gap notes, missed cases), and C# gets
+ground truth (AGENTS.md topic 18, `cve-pairs-csharp`, deferred) and then a first rule file as PHP did (step 70).
+The Python target below stays the measure for Python; it no longer holds the other languages back.
+
 Target (agreed 2026-11-23): Python first until `cve-pairs-python` verdict detection passes 70% (64 of 109, 59%, on
 2026-11-23; 66 of 110, 60%, on 2026-11-24; 67 of 110, 61%, on 2026-11-25; 67 of 107, 63%, after step 143 dropped three cases no rule should fix; 108 cases after step 145; 69 of 108, 64%, on 2026-11-26; 69 of 109, 63%, on 2026-11-27; 70 of 109, 64%, on 2026-11-28; 72 of 112, 64%, on 2026-12-05 and still on 2026-12-12; 73 of 115, 63%, on 2026-12-14; 74 of 118, 63%, on 2026-12-15; 79 of 124, 64%, on 2026-12-16; 80 of 127, 63%, on 2026-12-17; 82 of 130, 63%, on 2026-12-18 and 2026-12-19; 134 cases after step 194, so 94 needed), with still-flagged fixes not rising. Measure by misses
 and the miss rate, not finds: the suites grew faster than the finds (Python misses 22 to 45 from 2026-11-06 to 2026-11-23), and with topic 17 done they now grow
-by about one case a day. JavaScript and PHP rule work waits until then; their gap notes keep coming as leads.
+by about one case a day. JavaScript and PHP rule work waited for this until step 198; their gap notes are leads now.
 
 Step 160's blind run says the tuned figure doesn't carry over: 28% (11 of 40) on unseen Python advisories against
 64% on the tuned suite. Reaching 70% on `cve-pairs-python` alone would mostly measure tuning. Prefer changes that

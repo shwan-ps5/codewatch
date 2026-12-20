@@ -1669,6 +1669,125 @@ def test_osv_lockfiles_reports_advisories_for_pinned_versions(tmp_path, monkeypa
     assert result.metrics["vulnerable_dependencies"] == 2
 
 
+def test_lockfile_parsers_cover_composer():
+    """composer.lock (PHP): `v` prefixes dropped, branch checkouts skipped, packages-dev marked development only."""
+    from core.analyzers import dependencies as deps
+
+    composer = json.dumps({"packages": [{"name": "symfony/http-kernel", "version": "v5.4.0"},
+                                        {"name": "acme/fork", "version": "dev-main"},
+                                        {"name": "guzzlehttp/guzzle", "version": "7.4.4"}],
+                           "packages-dev": [{"name": "phpunit/phpunit", "version": "9.5.10"},
+                                            {"name": "acme/branch", "version": "1.x-dev"}]})
+    assert deps.composer_lock_packages(composer) == {("symfony/http-kernel", "5.4.0"): False,
+                                                     ("guzzlehttp/guzzle", "7.4.4"): False,
+                                                     ("phpunit/phpunit", "9.5.10"): True}
+    assert deps.lockfile_parser("composer.lock")[0] == "Packagist"
+    assert deps.lockfile_parser("composer.json") is None
+
+
+def test_lockfile_parsers_cover_nuget_formats():
+    """NuGet's lockfile, project files (SDK and old-style), central versions and packages.config: only versions a
+    release can be looked up by, without the solution's own projects or MSBuild properties."""
+    from core.analyzers import dependencies as deps
+
+    lock = json.dumps({"version": 1, "dependencies": {
+        "net8.0": {"Newtonsoft.Json": {"type": "Direct", "requested": "[13.0.1, )", "resolved": "13.0.1"},
+                   "System.Text.Encodings.Web": {"type": "Transitive", "resolved": "4.7.1"},
+                   "MyApp.Core": {"type": "Project"}},
+        "net6.0": {"Newtonsoft.Json": {"type": "Direct", "resolved": "13.0.1"}}}})
+    assert deps.nuget_lock_packages(lock) == {("Newtonsoft.Json", "13.0.1"): False,
+                                              ("System.Text.Encodings.Web", "4.7.1"): False}
+    csproj = ('<Project Sdk="Microsoft.NET.Sdk"><ItemGroup>'
+              '<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="6.0.0" />'
+              '<PackageReference Include="Serilog"><Version>2.10.0</Version></PackageReference>'
+              '<PackageReference Include="Pinned" Version="[1.2.3]" />'
+              '<PackageReference Include="Floating" Version="6.*" />'
+              '<PackageReference Include="Ranged" Version="[6.0,7.0)" />'
+              '<PackageReference Include="FromProperty" Version="$(EfVersion)" />'
+              '<PackageReference Include="Central" />'
+              '<ProjectReference Include="../Core/Core.csproj" />'
+              '</ItemGroup></Project>')
+    assert set(deps.nuget_xml_packages(csproj)) == {("Microsoft.AspNetCore.Authentication.JwtBearer", "6.0.0"),
+                                                   ("Serilog", "2.10.0"), ("Pinned", "1.2.3")}
+    old_style = ('<?xml version="1.0" encoding="utf-8"?><Project ToolsVersion="15.0" '
+                 'xmlns="http://schemas.microsoft.com/developer/msbuild/2003"><ItemGroup>'
+                 '<PackageReference Include="log4net"><Version>2.0.8</Version></PackageReference>'
+                 '</ItemGroup></Project>')
+    assert set(deps.nuget_xml_packages(old_style)) == {("log4net", "2.0.8")}
+    props = ('<Project><ItemGroup><PackageVersion Include="System.Text.Json" Version="8.0.3" />'
+             '</ItemGroup></Project>')
+    assert set(deps.nuget_xml_packages(props)) == {("System.Text.Json", "8.0.3")}
+    config = ('<?xml version="1.0" encoding="utf-8"?><packages>'
+              '<package id="jQuery" version="1.8.2" targetFramework="net45" />'
+              '<package id="StyleCop" version="1.0.0" developmentDependency="true" /></packages>')
+    assert deps.nuget_xml_packages(config) == {("jQuery", "1.8.2"): False, ("StyleCop", "1.0.0"): True}
+    assert deps.lockfile_parser("src/Web/Web.csproj")[0] == "NuGet"
+    assert deps.lockfile_parser("Directory.Packages.props")[0] == "NuGet"
+
+
+def test_osv_lockfiles_asks_each_files_own_ecosystem(tmp_path, monkeypatch):
+    """Each lockfile's packages are looked up in its own OSV ecosystem, and a .NET project with a packages.lock.json
+    beside it is read from the lockfile only (which has its transitive packages too), not twice."""
+    from core.analyzers import dependencies as deps
+
+    (tmp_path / "composer.lock").write_text(json.dumps(
+        {"packages": [{"name": "guzzlehttp/guzzle", "version": "7.4.4"}]}, indent=4))
+    (tmp_path / "Web").mkdir()
+    (tmp_path / "Web/Web.csproj").write_text(
+        '<Project Sdk="Microsoft.NET.Sdk"><ItemGroup>'
+        '<PackageReference Include="Newtonsoft.Json" Version="12.0.1" /></ItemGroup></Project>')
+    (tmp_path / "Web/packages.lock.json").write_text(json.dumps({"version": 1, "dependencies": {"net8.0": {
+        "Newtonsoft.Json": {"type": "Direct", "resolved": "12.0.1"}}}}, indent=2))
+    (tmp_path / "Api").mkdir()
+    (tmp_path / "Api/Api.csproj").write_text(
+        '<Project Sdk="Microsoft.NET.Sdk"><ItemGroup>'
+        '<PackageReference Include="newtonsoft.json" Version="12.0.1" /></ItemGroup></Project>')
+    asked = []
+
+    def fake_post(url, body):
+        asked.extend((q["package"]["ecosystem"], q["package"]["name"]) for q in body["queries"])
+        return {"results": [{"vulns": [{"id": "GHSA-" + q["package"]["ecosystem"]}]} for q in body["queries"]]}
+
+    monkeypatch.setattr(deps, "osv_post", fake_post)
+    monkeypatch.setattr(deps, "osv_get", lambda vid: {
+        "id": vid, "aliases": [], "summary": "Bad", "database_specific": {"severity": "CRITICAL"},
+        "affected": [{"package": {"name": "Newtonsoft.Json"}, "ranges": [{"events": [{"fixed": "13.0.1"}]}]}]})
+    files = ["composer.lock", "Web/Web.csproj", "Web/packages.lock.json", "Api/Api.csproj"]
+    ctx = Context(root=tmp_path, files=[], dependency_files=files)
+    analyzer = deps.OsvLockfiles()
+    assert analyzer.applies(ctx)
+    result = analyzer.run(ctx)
+    assert sorted(asked) == [("NuGet", "Newtonsoft.Json"), ("NuGet", "newtonsoft.json"),
+                             ("Packagist", "guzzlehttp/guzzle")]
+    assert sorted((f.path, f.line, f.rule, f.severity) for f in result.findings) == [
+        ("Api/Api.csproj", 1, "GHSA-NuGet", "blocker"),
+        ("Web/packages.lock.json", 5, "GHSA-NuGet", "blocker"),
+        ("composer.lock", 4, "GHSA-Packagist", "blocker")]
+    assert "newtonsoft.json 12.0.1: GHSA-NuGet \u2014 fixed in 13.0.1" in next(
+        f.message for f in result.findings if f.path == "Api/Api.csproj")
+
+
+def test_lockfiles_reach_the_dependency_audit_past_the_default_exclusions(tmp_path):
+    """The default exclusions keep lockfiles from the per-file analyzers, but the audit still gets them (it got
+    none from 2026-10-30, when it was added, to 2026-12-19); a vendored library's lockfile and the project's own
+    exclusions still don't count."""
+    from core import collect
+
+    for name in ("package-lock.json", "composer.lock", "vendor/acme/lib/composer.lock", "app/App.csproj",
+                 "requirements.txt", "skip/package-lock.json", "main.py"):
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text("{}\n")
+    cfg = collect.ScanConfig()
+    cfg.exclusions = [*cfg.exclusions, "skip/**"]
+    scan = collect.ScanInput(root=str(tmp_path), files=["package-lock.json", "composer.lock",
+                                                        "vendor/acme/lib/composer.lock", "app/App.csproj",
+                                                        "requirements.txt", "skip/package-lock.json", "main.py"],
+                             branch="main")
+    assert sorted(collect.dependency_files(cfg, scan)) == ["app/App.csproj", "composer.lock", "package-lock.json",
+                                                         "requirements.txt"]
+    assert collect.excluded("composer.lock", cfg.exclusions)
+
+
 def test_dependency_counts_from_both_audits_add_up(monkeypatch, tmp_path):
     from core import collect
     from core.analyzers.base import Result

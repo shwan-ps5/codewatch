@@ -74,6 +74,10 @@ class Context:
     # The developer's own working copy (codewatch-scan): its virtualenv may be run and its packages built. Never
     # for a server-side scan, where the repository is anyone's: both run the repository's code.
     local: bool = False
+    # Lockfiles and package manifests for the dependency audits. The default exclusions keep lockfiles from the
+    # per-file analyzers (their hashes look like secrets and their entries like duplication), but the audits need
+    # them; None means use files (a Context built by hand).
+    dependency_files: list[str] | None = None
 
     def files_with(self, extensions):
         return [f for f in self.files if Path(f).suffix.lower() in extensions]
