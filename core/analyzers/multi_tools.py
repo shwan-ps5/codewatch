@@ -56,6 +56,10 @@ from .starred_targets import unstar_targets
 from .stored_fields import with_stored_sources
 from .template_sinks import TEMPLATE_EXTENSIONS, with_template_sinks
 
+# Registry rules for files Checkov already reads (Dockerfiles): Semgrep is given Dockerfiles only for codewatch's
+# docker-config.yml, and its registry's missing-user would repeat Checkov's CKV_DOCKER_3 as a blocker (step 204). A
+# rule loaded from a local file has its path in front of the ID, so the prefix is matched as a segment.
+CHECKOV_COVERS_RE = re.compile(r"(^|\.)dockerfile\.")
 SEMGREP_SEVERITY = {"ERROR": CRITICAL, "WARNING": MAJOR, "INFO": MINOR}
 JS_SUFFIXES = {".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx"}
 RETURNER_MAX_JS_BYTES = 200_000
@@ -114,13 +118,24 @@ class Semgrep(Analyzer):
     # extensions); the Python render calls are scanned by the generated taint rule. ASP.NET's .config files are read
     # by the generic config rules (dotnet-config.yml).
     extensions = CODE | {".yml", ".yaml", ".config"} | TEMPLATE_EXTENSIONS | PHP_VIEWS
-    # ASP.NET Core's settings files, by name: every .json would cost every project's package and data files a scan.
-    CONFIG_NAME_RE = re.compile(r"(?i)^appsettings(\.[\w-]+)?\.json$")
+    # Config files read by the generic config rules, by name (every .json or .conf would cost every project's data
+    # files a scan): ASP.NET Core's appsettings*.json, PHP's php.ini and .user.ini, Apache's .htaccess and httpd or
+    # apache2 configs, nginx configs (named for nginx, or any .conf in an nginx, apache2, httpd, conf.d or
+    # sites-* directory), and Dockerfiles (webserver-config.yml, php-config.yml, docker-config.yml).
+    CONFIG_NAME_RE = re.compile(r"(?i)^(appsettings(\.[\w-]+)?\.json|php\.ini|\.user\.ini|\.htaccess|httpd\.conf"
+                                r"|apache2?\.conf|nginx[\w.-]*\.conf|[\w.-]*\.nginx|(Dockerfile|Containerfile)([.-][\w.-]+)?"
+                                r"|[\w.-]+\.(dockerfile|containerfile))$")
+    CONFIG_DIRS = {"nginx", "apache", "apache2", "httpd", "conf.d", "sites-available", "sites-enabled"}
 
     def targets(self, ctx):
-        """The files Semgrep scans: its extensions, and appsettings*.json for the config rules."""
+        """The files Semgrep scans: its extensions, and the config files named above."""
         return [f for f in ctx.files
-                if Path(f).suffix.lower() in (self.extensions or set()) or self.CONFIG_NAME_RE.match(Path(f).name)]
+                if Path(f).suffix.lower() in (self.extensions or set()) or self.CONFIG_NAME_RE.match(Path(f).name)
+                or self.web_server_conf(f)]
+
+    def web_server_conf(self, path):
+        p = Path(path)
+        return p.suffix.lower() == ".conf" and bool(self.CONFIG_DIRS & {part.lower() for part in p.parts[:-1]})
 
     def applies(self, ctx):
         return bool(self.targets(ctx))
@@ -262,6 +277,8 @@ class Semgrep(Analyzer):
         if custom_id == PHP_TEMPLATE_RULE:
             message = tidy_php_template_message(message)
         if not self.result_visible(reading, item, check, (custom_id, message, callee, keyword)):
+            return None
+        if not custom_id and CHECKOV_COVERS_RE.search(check[0]):
             return None
         kind = result_kind(reading, item, check[0], custom_id)
         return Finding("codewatch" if custom_id else "semgrep", custom_id or check[0],

@@ -83,3 +83,46 @@ rules:
       owasp: ["A04:2025 - Cryptographic Failures"]
       references:
         - https://docs.djangoproject.com/en/stable/topics/auth/passwords/#using-argon2-with-django
+
+  # PLAN.md step 205: the rest of step 199's Django settings probe.
+  - id: codewatch.django.framing-allowed
+    languages: [python]
+    severity: WARNING
+    message: >-
+      X_FRAME_OPTIONS is set to something other than DENY or SAMEORIGIN, which browsers ignore, so any site can
+      load these pages in a frame and trick a logged-in user into clicking on them (clickjacking). Use "DENY", or
+      "SAMEORIGIN" if the site frames its own pages, and a CSP frame-ancestors list for anything more.
+    patterns:
+      - pattern: X_FRAME_OPTIONS = $VALUE
+      - metavariable-regex:
+          metavariable: $VALUE
+          regex: '^(?![''"](DENY|SAMEORIGIN)[''"]$)[''"]'
+    paths:
+      include: ["**/settings*.py", "**/settings/*.py"]
+    metadata:
+      category: security
+      cwe: ["CWE-1021: Improper Restriction of Rendered UI Layers or Frames"]
+      owasp: ["A02:2025 - Security Misconfiguration"]
+      references:
+        - https://docs.djangoproject.com/en/stable/ref/clickjacking/
+        - https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Frame-Options
+
+  - id: codewatch.django.password-validators-off
+    languages: [python]
+    severity: INFO
+    message: >-
+      AUTH_PASSWORD_VALIDATORS is empty, so users can sign up with "a" or "password". Keep Django's defaults
+      (length, common-password list, similarity to the username, all-numeric) unless sign-in goes through an
+      outside identity provider.
+    pattern: AUTH_PASSWORD_VALIDATORS = []
+    paths:
+      include: ["**/settings*.py", "**/settings/*.py"]
+      exclude: ["**/settings/dev*.py", "**/settings/local*.py", "**/settings/test*.py", "**/settings/ci*.py",
+                "**/settings_dev*.py", "**/settings_local*.py", "**/settings_test*.py", "**/test_settings*.py",
+                "**/tests/**"]
+    metadata:
+      category: security
+      cwe: ["CWE-521: Weak Password Requirements"]
+      owasp: ["A07:2025 - Authentication Failures"]
+      references:
+        - https://docs.djangoproject.com/en/stable/topics/auth/passwords/#module-django.contrib.auth.password_validation

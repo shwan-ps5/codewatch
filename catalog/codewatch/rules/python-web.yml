@@ -3449,27 +3449,36 @@ rules:
       Cookie protection is switched off here: without HttpOnly any injected script can read the cookie, without
       Secure it travels over plain HTTP, and SameSite=None sends it on cross-site requests. Keep the defaults
       (HttpOnly, Secure in production, SameSite=Lax) for session and CSRF cookies.
-    # For review: Secure off is common in development settings; SameSite=None is needed for some embeds.
+    # For review: SameSite=None is needed for some embeds. Secure off is common in development settings, which are
+    # left out by name; in a settings file production loads it sends the session cookie over plain HTTP (PLAN.md
+    # step 205, the baseline misconfiguration probe).
     metadata:
       category: security
       subcategory: [audit]
       type: security_hotspot
       title: Cookie protection switched off
-      cwe: ["CWE-1004: Sensitive Cookie Without 'HttpOnly' Flag", "CWE-1275: Sensitive Cookie with Improper SameSite Attribute"]
+      cwe: ["CWE-1004: Sensitive Cookie Without 'HttpOnly' Flag", "CWE-1275: Sensitive Cookie with Improper SameSite Attribute",
+            "CWE-614: Sensitive Cookie in HTTPS Session Without 'Secure' Attribute"]
       owasp: ["A02:2025 - Security Misconfiguration"]
       references:
         - https://docs.djangoproject.com/en/stable/ref/settings/#session-cookie-httponly
         - https://flask.palletsprojects.com/en/stable/config/#SESSION_COOKIE_HTTPONLY
+    paths:
+      exclude: ["**/settings/dev*.py", "**/settings/local*.py", "**/settings/test*.py", "**/settings/ci*.py",
+                "**/settings_dev*.py", "**/settings_local*.py", "**/settings_test*.py", "**/test_settings*.py",
+                "**/tests/**"]
     pattern-either:
       - pattern: $RESP.set_cookie(..., httponly=False, ...)
       - pattern: $RESP.set_cookie(..., samesite="None", ...)
       - pattern: $RESP.set_cookie(..., samesite=None, ...)
       - patterns:
           - pattern: $SETTING = False
-          - metavariable-regex: {metavariable: $SETTING, regex: '^SESSION_COOKIE_HTTPONLY$'}
+          - metavariable-regex: {metavariable: $SETTING, regex: '^(SESSION_COOKIE_HTTPONLY|(SESSION|CSRF|REMEMBER)_COOKIE_SECURE)$'}
       - patterns:
           - pattern: $SETTING = "None"
           - metavariable-regex: {metavariable: $SETTING, regex: '^(SESSION_COOKIE_SAMESITE|CSRF_COOKIE_SAMESITE)$'}
       - patterns:
           - pattern: $CONFIG[$SETTING] = False
-          - metavariable-regex: {metavariable: $SETTING, regex: '^[''"]SESSION_COOKIE_HTTPONLY[''"]$'}
+          - metavariable-regex: {metavariable: $SETTING, regex: '^[''"](SESSION_COOKIE_HTTPONLY|(SESSION|CSRF|REMEMBER)_COOKIE_SECURE)[''"]$'}
+      - pattern: $APP.config.update(..., SESSION_COOKIE_SECURE=False, ...)
+      - pattern: $APP.config.update(..., REMEMBER_COOKIE_SECURE=False, ...)

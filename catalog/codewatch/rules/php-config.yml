@@ -1,0 +1,77 @@
+# PHP baseline misconfigurations a one-line scanner finds on the deployed site (PLAN.md step 204).
+rules:
+  - id: codewatch.php.display-errors-on
+    languages: [php]
+    severity: WARNING
+    message: >-
+      PHP is told to print its errors into the page, so any warning shows file paths, queries and sometimes
+      credentials to the visitor who caused it. Log errors instead (display_errors off, log_errors on) and switch
+      display on only in a development environment.
+    metadata:
+      category: security
+      subcategory: [audit]
+      type: security_hotspot
+      title: PHP errors shown to visitors
+      cwe: ["CWE-209: Generation of Error Message Containing Sensitive Information"]
+      owasp: ["A02:2025 - Security Misconfiguration"]
+      references:
+        - https://www.php.net/manual/en/errorfunc.configuration.php#ini.display-errors
+        - https://cheatsheetseries.owasp.org/cheatsheets/PHP_Configuration_Cheat_Sheet.html
+    paths:
+      exclude: ["*/tests/*", "*/test/*", "*Test.php"]
+    patterns:
+      - pattern: ini_set($NAME, $VALUE)
+      - metavariable-regex: {metavariable: $NAME, regex: '^[''"]display_(startup_)?errors[''"]$'}
+      - metavariable-regex: {metavariable: $VALUE, regex: '(?i)^(1|true|[''"](1|on|true|yes|stdout|stderr)[''"])$'}
+      # Behind a debug or environment check the setting is development-only.
+      - pattern-not-inside: |
+          if (<... $DEBUG ...>) { ... }
+      - pattern-not-inside: |
+          if (<... $DEBUG ...>) { ... } else { ... }
+
+  - id: codewatch.php.display-errors-in-ini
+    languages: [generic]
+    severity: WARNING
+    message: >-
+      This PHP configuration prints errors into the page, so any warning shows file paths, queries and sometimes
+      credentials to the visitor who caused it. Set display_errors Off and log_errors On for production.
+    metadata:
+      category: security
+      subcategory: [audit]
+      type: security_hotspot
+      title: PHP errors shown to visitors (ini or .htaccess)
+      cwe: ["CWE-209: Generation of Error Message Containing Sensitive Information"]
+      owasp: ["A02:2025 - Security Misconfiguration"]
+      references:
+        - https://www.php.net/manual/en/errorfunc.configuration.php#ini.display-errors
+    paths:
+      include: ["php.ini", ".user.ini", ".htaccess"]
+    pattern-either:
+      - pattern-regex: '(?im)^[ \t]*display_(startup_)?errors\s{0,5}=\s{0,5}["'']?(1|on|true|yes|stdout|stderr)\b'
+      - pattern-regex: '(?im)^[ \t]*php_(admin_)?(flag|value)\s{1,10}display_(startup_)?errors\s{1,10}["'']?(1|on|true)\b'
+
+  - id: codewatch.php.root-database-login-without-password
+    languages: [php]
+    severity: WARNING
+    message: >-
+      The app connects to the database as root with an empty password. Wherever this runs, the database's
+      all-powerful account has no password, and an SQL injection anywhere in the app owns every database on the
+      server. Create an account with only this app's rights, give it a password from the environment, and set a
+      root password.
+    metadata:
+      category: security
+      subcategory: [audit]
+      type: security_hotspot
+      title: Database login as root with an empty password
+      cwe: ["CWE-521: Weak Password Requirements", "CWE-250: Execution with Unnecessary Privileges"]
+      owasp: ["A07:2025 - Authentication Failures"]
+      references:
+        - https://dev.mysql.com/doc/refman/8.4/en/default-privileges.html
+    paths:
+      exclude: ["*/tests/*", "*/test/*", "*Test.php"]
+    pattern-either:
+      - pattern: new mysqli($HOST, "root", "", ...)
+      - pattern: mysqli_connect($HOST, "root", "", ...)
+      - pattern: mysql_connect($HOST, "root", "", ...)
+      - pattern: new PDO($DSN, "root", "", ...)
+      - pattern: new \PDO($DSN, "root", "", ...)

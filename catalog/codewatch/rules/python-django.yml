@@ -265,3 +265,32 @@ rules:
           - metavariable-regex: {metavariable: $SOURCE, regex: '^''unsafe-(inline|eval)''$'}
           - pattern-not: '$SETTING = [..., "=~/^.(nonce-|sha(256|384|512)-|strict-dynamic)/", ...]'
           - pattern-not: '{..., $SETTING: [..., "=~/^.(nonce-|sha(256|384|512)-|strict-dynamic)/", ...], ...}'
+
+  - id: codewatch.django.seeded-admin-password
+    languages: [python]
+    severity: ERROR
+    message: >-
+      This creates an admin (or sets a password) with a password written in the code. Wherever it has run, anyone
+      who reads the repository can log in as that account, and "admin"/"admin" is the first thing a scanner tries.
+      Take the password from the environment or a prompt (createsuperuser --noinput reads
+      DJANGO_SUPERUSER_PASSWORD), or set an unusable password and send a reset link.
+    # PLAN.md step 205. Tests, fixtures and end-to-end setups are left out by path; a demo-data command is not:
+    # it is how a demo admin ends up on a public server.
+    metadata:
+      category: security
+      subcategory: [audit]
+      type: security_hotspot
+      title: Admin account created with a password in the code
+      cwe: ["CWE-798: Use of Hard-coded Credentials", "CWE-1392: Use of Default Credentials"]
+      owasp: ["A07:2025 - Authentication Failures"]
+      references:
+        - https://docs.djangoproject.com/en/stable/ref/django-admin/#createsuperuser
+    paths:
+      exclude: ["**/tests/**", "**/test/**", "**/test_*.py", "**/*_test.py", "**/tests.py", "**/conftest.py",
+                "**/e2e/**", "**/fixtures/**", "**/testing/**"]
+    pattern-either:
+      - pattern: $M.create_superuser($USER, $EMAIL, "...", ...)
+      - pattern: $M.create_superuser(..., password="...", ...)
+      - patterns:
+          - pattern: $USER.set_password("...")
+          - pattern-not: $USER.set_password("")

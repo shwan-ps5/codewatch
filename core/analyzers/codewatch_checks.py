@@ -84,6 +84,17 @@ RULES = [
         ],
         "cwe": [1333],
     },
+    {
+        "code": "served-backup-file", "title": "Database dump or backup file in a served directory",
+        "languages": ["generic"], "type": HOTSPOT, "severity": CRITICAL,
+        "summary": "A database dump, database file, .env file, backup or editor copy sits in a directory the web "
+                   "server serves as-is (static, public, wwwroot, uploads...), so anyone who guesses its name can "
+                   "download it; scanners ask for /backup.sql and /config.php.bak first. Move it out of the web root "
+                   "and out of the repository, and change any secret it held.",
+        "references": [{"label": "OWASP WSTG: Review old backup and unreferenced files",
+                        "url": "https://owasp.org/www-project-web-security-testing-guide/stable/4-Web_Application_Security_Testing/02-Configuration_and_Deployment_Management_Testing/04-Review_Old_Backup_and_Unreferenced_Files_for_Sensitive_Information"}],
+        "cwe": [530],
+    },
 ]
 
 
