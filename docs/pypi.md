@@ -1,8 +1,11 @@
 # codewatch-scan
 
-Security and quality checks for Python web apps (Django, Flask, FastAPI) and the JavaScript they ship, built on
-open-source analyzers (Semgrep with codewatch's own taint rules, ruff, bandit, ESLint, checkov, detect-secrets,
-pip-audit and more). It runs locally and uploads nothing.
+Security and quality checks for web apps in Python (Django, Flask, FastAPI), JavaScript/TypeScript, PHP and
+C# (ASP.NET), built on open-source analyzers (Semgrep with codewatch's own taint rules, ruff, bandit, ESLint,
+checkov, detect-secrets, pip-audit and more). It also reads the dependency lockfiles (pip, npm, Composer, NuGet)
+for known-vulnerable versions, and flags the misconfigurations a one-line scanner finds on a deployed site: debug
+mode on, committed machine keys and connection-string passwords, directory listing, cookies without Secure,
+default admin passwords, database dumps in a served folder. It runs locally and uploads nothing.
 
 **Alpha.** The rules are still being written, and the commands and output may change. On real Python CVE fixes it
 was never tuned on, it finds about 28% (11 of 40, in verdict mode). Benchmarks, method and caveats are at
@@ -18,6 +21,10 @@ codewatch setup                 # Semgrep and checkov (each in its own venv) and
 `codewatch setup` installs every analyzer at the version and hash codewatch is tested with, into
 `~/.local/share/codewatch/tools` (`CODEWATCH_TOOLS` moves it). The Node analyzers need Node.js 20 or later.
 Linux and macOS; on Windows, use the Docker image from the repository.
+
+Updating: `pipx upgrade codewatch-scan` (then `codewatch setup` again, in case an analyzer's pinned version moved).
+New rules come with each release, every week or two; known-vulnerable dependency versions are looked up live on
+every check.
 
 ## Use
 
