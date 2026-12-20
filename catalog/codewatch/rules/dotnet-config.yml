@@ -79,3 +79,31 @@ rules:
     # The key ends in the secret's kind (SmtpPassword, Payments.SecretKey, ApiKey, AuthToken); not a setting about
     # one (RequirePassword, PasswordLength, TokenLifetime). A placeholder, empty or boolean value isn't a secret.
     pattern-regex: '(?i)<add\s{1,5}key\s{0,5}=\s{0,5}"[^"]{0,100}?(password|passwd|pwd|secret|secretkey|apikey|api[._-]key|accesskey|token|clientsecret)"\s{1,5}value\s{0,5}=\s{0,5}"(?![\s"{$#%_]|true"|false")[^"]{4,}"'
+
+  - id: codewatch.dotnet.debug-or-errors-shown
+    languages: [generic]
+    severity: ERROR
+    message: >-
+      This config shows the site's internals to anyone: detailed error pages with stack traces and source
+      (customErrors Off), the request trace viewer (trace.axd), or a debug build in production (compilation
+      debug="true"). Error pages are the first thing a scanner asks for. Use customErrors mode="RemoteOnly" or "On",
+      switch tracing off, and set debug="false" (a Web.Release.config transform usually does it; make sure the
+      deployed file has it).
+    metadata:
+      category: security
+      subcategory: [audit]
+      type: security_hotspot
+      title: ASP.NET debug, trace or detailed errors switched on
+      cwe: ["CWE-489: Active Debug Code"]
+      owasp: ["A02:2025 - Security Misconfiguration"]
+      references:
+        - https://learn.microsoft.com/en-us/aspnet/web-forms/overview/older-versions-getting-started/deploying-web-site-projects/displaying-a-custom-error-page-cs
+        - https://cheatsheetseries.owasp.org/cheatsheets/DotNet_Security_Cheat_Sheet.html
+    # web.config itself, not Web.Debug.config (development by name) or a transform that only removes them.
+    paths:
+      include: ["web.config", "Web.config", "Web.Release.config", "web.release.config"]
+    pattern-either:
+      - pattern-regex: '(?i)<customErrors\b[^>]{0,500}?\bmode\s{0,5}=\s{0,5}["'']Off["'']'
+      - pattern-regex: '(?i)<trace\b[^>]{0,500}?\benabled\s{0,5}=\s{0,5}["'']true["'']'
+      - pattern-regex: '(?i)<compilation\b[^>]{0,500}?\bdebug\s{0,5}=\s{0,5}["'']true["'']'
+      - pattern-regex: '(?i)<httpErrors\b[^>]{0,500}?\berrorMode\s{0,5}=\s{0,5}["'']Detailed["'']'

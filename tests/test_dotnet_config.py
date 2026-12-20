@@ -108,3 +108,32 @@ def test_secret_in_app_settings_is_a_hotspot(tmp_path):
         ("web.config", 3, "secret-in-app-settings", "security_hotspot"),
         ("web.config", 4, "secret-in-app-settings", "security_hotspot"),
     }
+
+
+def test_debug_trace_and_detailed_errors_in_web_config(tmp_path):
+    """customErrors Off, tracing on, compilation debug and IIS detailed errors in web.config (or the release
+    transform) are hotspots; Web.Debug.config, RemoteOnly, debug="false" and trace off aren't."""
+    if not Semgrep().available():
+        pytest.skip("semgrep not installed")
+    files = {
+        "Site/Web.config": (
+            '<configuration>\n  <system.web>\n    <compilation debug="true" targetFramework="4.8" />\n'
+            '    <customErrors mode="Off" />\n    <trace enabled="true" pageOutput="true" />\n  </system.web>\n'
+            '  <system.webServer>\n    <httpErrors errorMode="Detailed" />\n  </system.webServer>\n'
+            '</configuration>\n'),
+        "Safe/Web.config": (
+            '<configuration>\n  <system.web>\n    <compilation debug="false" />\n'
+            '    <customErrors mode="RemoteOnly" defaultRedirect="~/Error" />\n    <trace enabled="false" />\n'
+            '  </system.web>\n</configuration>\n'),
+        "Safe/Web.Debug.config": (
+            '<configuration>\n  <system.web>\n    <compilation debug="true" />\n    <customErrors mode="Off" />\n'
+            '  </system.web>\n</configuration>\n'),
+    }
+    for name, text in files.items():
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text(text)
+    ctx = Context(root=tmp_path, files=list(files), semgrep_config="", custom_rules=catalog.custom_semgrep_rules())
+    found = {(f.path, f.line, f.type) for f in Semgrep().run(ctx).findings
+             if f.rule == "codewatch.dotnet.debug-or-errors-shown"}
+    assert found == {("Site/Web.config", 3, "security_hotspot"), ("Site/Web.config", 4, "security_hotspot"),
+                     ("Site/Web.config", 5, "security_hotspot"), ("Site/Web.config", 8, "security_hotspot")}

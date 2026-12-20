@@ -3581,3 +3581,9 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    list as new app findings, correctly. Two false alarms found that way and fixed: bakerydemo's settings/base.py
    (production.py sets DEBUG = False) and wger's settings/ci.py (MD5 for speed). Tests:
    tests/test_django_settings.py, each failing without its rule.
+
+203. **web.config debug, trace and detailed errors** (2026-12-20). `codewatch.dotnet.debug-or-errors-shown`
+   (hotspot, critical) in dotnet-config.yml: `<customErrors mode="Off">`, `<trace enabled="true">`,
+   `<compilation debug="true">` and IIS `<httpErrors errorMode="Detailed">`, in web.config and Web.Release.config;
+   Web.Debug.config, RemoteOnly, debug="false" and tracing off are not. ASP.NET's counterpart of step 202's DEBUG.
+   Test: test_debug_trace_and_detailed_errors_in_web_config, failing without the rule.
