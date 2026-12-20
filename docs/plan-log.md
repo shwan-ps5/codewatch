@@ -3543,3 +3543,87 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    appsettings connection string, .env, a private key, nginx config, a database dump under static/, a
    Dockerfile), run with `codewatch check --all`: what it catches and misses is listed in PLAN.md's open items,
    with the plan. No rule changed yet.
+
+200. **web.config secrets probe** (2026-12-20). The maintainer asked about web.configs holding secrets. A probe
+   web.config: detect-secrets flags a long API key and a hex key by entropy and a forms-authentication
+   `<credentials>` password by keyword, but not the `<machineKey>` validation and decryption keys, the password in
+   a `<connectionStrings>` entry, or `<add key="SmtpPassword" value="...">`. Added to PLAN.md's baseline
+   misconfiguration item; the machineKey one first, as a blocker. No rule changed yet.
+
+201. **ASP.NET config secrets: machineKey, connection strings, appSettings** (2026-12-20). Step 200's gaps, in a
+   new rule file catalog/codewatch/rules/dotnet-config.yml (generic rules on the files' text):
+   - `codewatch.dotnet.machinekey-in-config` (vulnerability, critical): a `<machineKey>` with a hex validationKey
+     or decryptionKey in any .config file, commented out or in a transform too; AutoGenerate, IsolateApps and
+     deployment placeholders are not keys. The message says to rotate it: a published key forges ViewState
+     (code execution on Web Forms) and auth cookies.
+   - `codewatch.dotnet.password-in-connection-string` (vulnerability, critical): `Password=`/`Pwd=` with a value
+     in a .config connectionString or a string in appsettings*.json; Integrated Security, empty and placeholder
+     values (#{x}, $(x), ${x}, {0}, %x%, __x__) are not, and appsettings.Development.json and *.Debug.config are
+     left out (a local throwaway database, as Django's dev settings will be).
+   - `codewatch.dotnet.secret-in-app-settings` (hotspot): an `<add key="...Password|Secret|ApiKey|Token">` with a
+     value of 4 characters or more, not a placeholder or boolean.
+   Semgrep now gets .config files (Semgrep.extensions) and appsettings*.json by name (Semgrep.targets; not every
+   .json). That also lets Semgrep's own registry secret rules read .config files: the probe's Stripe key is now
+   named as one. Tests: tests/test_dotnet_config.py, each failing without its rule (the machineKey test also
+   without the .config target). The nightly apps have no ASP.NET project, so the false-alarm check there is
+   only that nothing else moves; the C# cases of topic 18 will be the measure.
+
+202. **Django DEBUG on and weak password hashers** (2026-12-20). Two of step 199's gaps, in
+   catalog/custom/rules/django-settings.yml beside ALLOWED_HOSTS (hotspots, critical):
+   - `codewatch.django.debug-enabled`: `DEBUG = True`, or a default of True production inherits when its variable
+     is missing (`env.bool(..., default=True)`, `env(..., default=True)`, `os.environ.get(..., True)`,
+     `os.getenv(..., True)`, `config(..., default=True)`), in settings*.py or a settings package; dev, local, test
+     and CI modules left out, and a settings package's base or common module too (production overrides it).
+   - `codewatch.django.weak-password-hasher`: MD5, unsalted MD5/SHA-1, SHA-1 or crypt as PASSWORD_HASHERS' first
+     entry; later entries (kept to upgrade old hashes) and test or CI settings are not.
+   Run over the nightly's Django apps before committing: pygoat (deliberately vulnerable) and several of the
+   maintainer's own projects have DEBUG = True in the one settings.py they deploy, which tonight's nightly will
+   list as new app findings, correctly. Two false alarms found that way and fixed: bakerydemo's settings/base.py
+   (production.py sets DEBUG = False) and wger's settings/ci.py (MD5 for speed). Tests:
+   tests/test_django_settings.py, each failing without its rule.
+
+203. **web.config debug, trace and detailed errors** (2026-12-20). `codewatch.dotnet.debug-or-errors-shown`
+   (hotspot, critical) in dotnet-config.yml: `<customErrors mode="Off">`, `<trace enabled="true">`,
+   `<compilation debug="true">` and IIS `<httpErrors errorMode="Detailed">`, in web.config and Web.Release.config;
+   Web.Debug.config, RemoteOnly, debug="false" and tracing off are not. ASP.NET's counterpart of step 202's DEBUG.
+   Test: test_debug_trace_and_detailed_errors_in_web_config, failing without the rule.
+
+204. **Web server configs, Dockerfile debug and PHP baseline settings** (2026-12-20). The rest of step 199's
+   probe outside Python, as hotspots:
+   - catalog/codewatch/rules/webserver-config.yml: `codewatch.webserver.directory-listing` (nginx `autoindex on`,
+     Apache `Options Indexes`/`+Indexes`, not `-Indexes`) and `codewatch.webserver.version-disclosed`
+     (`server_tokens on|build`, `ServerTokens Full|OS|...`, `ServerSignature On|EMail`); commented lines are not.
+   - catalog/codewatch/rules/docker-config.yml: `codewatch.docker.debug-mode-in-image`, `ENV *DEBUG=1|true|on|yes`
+     or `FLASK_ENV|NODE_ENV|APP_ENV|RAILS_ENV|ASPNETCORE_ENVIRONMENT|DOTNET_ENVIRONMENT=development|dev`; a
+     development Dockerfile by name or place (Dockerfile.dev, .devcontainer/, *test*, *local*) is not.
+   - catalog/codewatch/rules/php-config.yml: `codewatch.php.display-errors-on` (`ini_set('display_errors', 1|'On'
+     ...)` outside an `if`), `codewatch.php.display-errors-in-ini` (php.ini, .user.ini, .htaccess `php_flag`) and
+     `codewatch.php.root-database-login-without-password` (mysqli, mysqli_connect, mysql_connect, PDO as root with
+     '').
+   Semgrep now gets these files by name (Semgrep.CONFIG_NAME_RE: php.ini, .user.ini, .htaccess, httpd/apache2
+   .conf, nginx*.conf, *.nginx, Dockerfile*/Containerfile*/*.dockerfile; Semgrep.web_server_conf: a .conf in an
+   nginx, apache2, httpd, conf.d or sites-* directory). Registry rules on Dockerfiles (`dockerfile.*`) are dropped
+   (CHECKOV_COVERS_RE): Checkov reads Dockerfiles already, and the registry's missing-user would repeat its
+   CKV_DOCKER_3 as a blocker. False-alarm sweep over the nightly apps and the maintainer's projects: pygoat's two
+   lab Dockerfiles (FLASK_ENV=development, correct); one bug found and fixed before committing (the web server
+   rules had no paths.include and read code files too).
+
+205. **Django cookies, framing, password validators and seeded admin passwords** (2026-12-20).
+   - `codewatch.python.cookie-protection-off` (python-web.yml) also takes `SESSION_/CSRF_/REMEMBER_COOKIE_SECURE =
+     False` (settings and Flask `app.config[...]`/`app.config.update(...)`), with CWE-614 added and the dev, local,
+     test and CI settings modules now left out by path (as the DEBUG rule does).
+   - django-settings.yml: `codewatch.django.framing-allowed` (X_FRAME_OPTIONS other than DENY/SAMEORIGIN) and
+     `codewatch.django.password-validators-off` (`AUTH_PASSWORD_VALIDATORS = []`, development settings left out).
+   - python-django.yml: `codewatch.django.seeded-admin-password` (hotspot, critical): `create_superuser(u, e,
+     "literal")`, `create_superuser(..., password="literal")`, `set_password("literal")`; tests, fixtures and e2e
+     left out. Sweep: recipes' and taiga's sample-data commands (`set_password('test')`, `'123123'`) and one of the
+     maintainer's projects (a bootstrap admin) are flagged, all known logins a demo command would put on a server.
+
+206. **Database dumps and backups in served directories** (2026-12-20). A new analyzer,
+   core/analyzers/served_files.py (`codewatch:served-backup-file`, hotspot, critical, catalogued in
+   codewatch_checks.RULES): by name only, a .sql/.dump/.sqlite/.db/.bak/.old/.orig/.swp/~ file, a `.env`, or an
+   archive named as a backup or site copy, under static, public, public_html, www, wwwroot, htdocs, html, web,
+   media or uploads; .env.example and test paths are not. No hits in any nightly app or the maintainer's projects.
+   The probe app (steps 199-200) is now caught in full: every item of step 199's list reports.
+   Tests for 204-206: tests/test_baseline_config.py, each failing without its rule (checked with the rule files
+   and the analyzer removed); the Dockerfile registry filter has its own test.

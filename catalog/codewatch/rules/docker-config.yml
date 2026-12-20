@@ -1,0 +1,31 @@
+# Dockerfiles: a production image built with the framework's debug or development mode on (PLAN.md step 204).
+# Checkov reads Dockerfiles for their build hygiene; this reads what the app runs with.
+rules:
+  - id: codewatch.docker.debug-mode-in-image
+    languages: [generic]
+    severity: WARNING
+    message: >-
+      This image sets the app's debug or development mode, so a container started from it shows stack traces,
+      settings and sometimes an interactive debugger to anyone who triggers an error. Leave debug off in the image
+      and switch it on only in a development compose file or override.
+    metadata:
+      category: security
+      subcategory: [audit]
+      type: security_hotspot
+      title: Debug or development mode set in a Dockerfile
+      cwe: ["CWE-489: Active Debug Code"]
+      owasp: ["A02:2025 - Security Misconfiguration"]
+      references:
+        - https://docs.docker.com/reference/dockerfile/#env
+        - https://docs.djangoproject.com/en/stable/howto/deployment/checklist/#debug
+        - https://flask.palletsprojects.com/en/stable/config/#DEBUG
+    # A development image by its name or place (Dockerfile.dev, dev.Dockerfile, .devcontainer/) is left out.
+    paths:
+      include: ["Dockerfile", "Dockerfile.*", "Dockerfile-*", "*.dockerfile", "*.Dockerfile", "Containerfile",
+                "Containerfile.*"]
+      exclude: ["*dev*", "*Dev*", "*.devcontainer/**", "*test*", "*Test*", "*local*", "*debug*", "*Debug*"]
+    pattern-either:
+      # ENV DEBUG=1, ENV FLASK_DEBUG true, ENV DJANGO_DEBUG=True, ENV APP_DEBUG=true (also inside a multi-variable ENV).
+      - pattern-regex: '(?im)^[ \t]*ENV\b[^\n]*?\b([A-Z][A-Z0-9]*_)?DEBUG(=|\s+)["'']?(1|true|on|yes)\b'
+      # ENV FLASK_ENV=development, ENV NODE_ENV=development, ENV ASPNETCORE_ENVIRONMENT=Development, ENV APP_ENV=dev.
+      - pattern-regex: '(?im)^[ \t]*ENV\b[^\n]*?\b(FLASK_ENV|NODE_ENV|APP_ENV|RAILS_ENV|ASPNETCORE_ENVIRONMENT|DOTNET_ENVIRONMENT)(=|\s+)["'']?(development|dev)\b'

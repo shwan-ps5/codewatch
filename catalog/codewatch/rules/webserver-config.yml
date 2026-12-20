@@ -1,0 +1,53 @@
+# Web server configuration (nginx, Apache): settings a one-line scanner finds on the deployed site, read from the
+# config committed with the app (PLAN.md open items, "Baseline misconfigurations", step 204). Semgrep is given these
+# files by name (Semgrep.CONFIG_NAME_RE and CONFIG_DIR_RE).
+rules:
+  - id: codewatch.webserver.directory-listing
+    languages: [generic]
+    severity: WARNING
+    message: >-
+      Directory listing is switched on here, so anyone can browse every file under this location: backups,
+      uploads, old copies and config files nobody linked to. Switch it off (nginx: remove `autoindex on`; Apache:
+      `Options -Indexes`) and serve a listing only where one is meant to be public.
+    metadata:
+      category: security
+      subcategory: [audit]
+      type: security_hotspot
+      title: Web server directory listing switched on
+      cwe: ["CWE-548: Exposure of Information Through Directory Listing"]
+      owasp: ["A02:2025 - Security Misconfiguration"]
+      references:
+        - https://nginx.org/en/docs/http/ngx_http_autoindex_module.html
+        - https://httpd.apache.org/docs/current/mod/core.html#options
+    # Only web server configs (Semgrep is given these by name); the generic regexes would otherwise read code.
+    paths:
+      include: ["*.conf", ".htaccess", "*.nginx"]
+    pattern-either:
+      - pattern-regex: '(?im)^[ \t]*[^#\n]*?\bautoindex\s{1,10}on\s{0,5};'
+      # Options Indexes or +Indexes, not -Indexes.
+      - pattern-regex: '(?im)^[ \t]*Options\b[^#\n]*?(?<![-\w])\+?Indexes\b'
+
+  - id: codewatch.webserver.version-disclosed
+    languages: [generic]
+    severity: INFO
+    message: >-
+      The server is told to name its version (and on Apache its OS and modules) in headers and error pages, which
+      lets a scanner pick exploits for that exact version. Set `server_tokens off;` (nginx) or `ServerTokens Prod`
+      and `ServerSignature Off` (Apache).
+    metadata:
+      category: security
+      subcategory: [audit]
+      type: security_hotspot
+      title: Web server version shown in headers and error pages
+      cwe: ["CWE-200: Exposure of Sensitive Information to an Unauthorized Actor"]
+      owasp: ["A02:2025 - Security Misconfiguration"]
+      references:
+        - https://nginx.org/en/docs/http/ngx_http_core_module.html#server_tokens
+        - https://httpd.apache.org/docs/current/mod/core.html#servertokens
+    # Only web server configs (Semgrep is given these by name); the generic regexes would otherwise read code.
+    paths:
+      include: ["*.conf", ".htaccess", "*.nginx"]
+    pattern-either:
+      - pattern-regex: '(?im)^[ \t]*[^#\n]*?\bserver_tokens\s{1,10}(on|build)\s{0,5};'
+      - pattern-regex: '(?im)^[ \t]*ServerTokens\s{1,10}(Full|OS|Minimal|Minor|Major)\b'
+      - pattern-regex: '(?im)^[ \t]*ServerSignature\s{1,10}(On|EMail)\b'
