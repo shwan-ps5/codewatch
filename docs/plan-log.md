@@ -3567,3 +3567,17 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    named as one. Tests: tests/test_dotnet_config.py, each failing without its rule (the machineKey test also
    without the .config target). The nightly apps have no ASP.NET project, so the false-alarm check there is
    only that nothing else moves; the C# cases of topic 18 will be the measure.
+
+202. **Django DEBUG on and weak password hashers** (2026-12-20). Two of step 199's gaps, in
+   catalog/custom/rules/django-settings.yml beside ALLOWED_HOSTS (hotspots, critical):
+   - `codewatch.django.debug-enabled`: `DEBUG = True`, or a default of True production inherits when its variable
+     is missing (`env.bool(..., default=True)`, `env(..., default=True)`, `os.environ.get(..., True)`,
+     `os.getenv(..., True)`, `config(..., default=True)`), in settings*.py or a settings package; dev, local, test
+     and CI modules left out, and a settings package's base or common module too (production overrides it).
+   - `codewatch.django.weak-password-hasher`: MD5, unsalted MD5/SHA-1, SHA-1 or crypt as PASSWORD_HASHERS' first
+     entry; later entries (kept to upgrade old hashes) and test or CI settings are not.
+   Run over the nightly's Django apps before committing: pygoat (deliberately vulnerable) and several of the
+   maintainer's own projects have DEBUG = True in the one settings.py they deploy, which tonight's nightly will
+   list as new app findings, correctly. Two false alarms found that way and fixed: bakerydemo's settings/base.py
+   (production.py sets DEBUG = False) and wger's settings/ci.py (MD5 for speed). Tests:
+   tests/test_django_settings.py, each failing without its rule.

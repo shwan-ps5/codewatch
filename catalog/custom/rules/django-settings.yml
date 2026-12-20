@@ -17,3 +17,69 @@ rules:
       references:
         - https://docs.djangoproject.com/en/stable/ref/settings/#allowed-hosts
         - https://docs.djangoproject.com/en/stable/topics/security/#host-header-validation
+
+  # PLAN.md step 202 (baseline misconfigurations): the first thing a scanner tries on a Django site is an error
+  # page, and DEBUG shows settings, SQL and source with it. A development settings module (dev, local, test, ci)
+  # is left out, and so is a settings package's base or common module: there production sets its own DEBUG
+  # (bakerydemo's base.py has DEBUG = True, its production.py DEBUG = False), which one file's rule can't see. A
+  # single settings.py, or a production module whose default of True applies whenever its variable is missing,
+  # is flagged.
+  - id: codewatch.django.debug-enabled
+    languages: [python]
+    severity: ERROR
+    message: >-
+      DEBUG is on in these settings (or on unless an environment variable says otherwise). A Django site running
+      with DEBUG shows its settings, the SQL it ran and its source on every error page, which is the first thing a
+      scanner looks for. Default it to False and switch it on only in development settings.
+    pattern-either:
+      - pattern: DEBUG = True
+      - pattern: DEBUG = $ENV.bool($NAME, default=True, ...)
+      - pattern: DEBUG = $ENV($NAME, ..., default=True, ...)
+      - pattern: DEBUG = os.environ.get($NAME, True)
+      - pattern: DEBUG = os.getenv($NAME, True)
+      - pattern: DEBUG = config($NAME, default=True, ...)
+    paths:
+      include: ["**/settings*.py", "**/settings/*.py"]
+      exclude:
+        - "**/settings/dev*.py"
+        - "**/settings/local*.py"
+        - "**/settings/test*.py"
+        - "**/settings/ci*.py"
+        - "**/settings/base*.py"
+        - "**/settings/common*.py"
+        - "**/settings_dev*.py"
+        - "**/settings_local*.py"
+        - "**/settings_test*.py"
+        - "**/test_settings*.py"
+        - "**/tests/**"
+    metadata:
+      category: security
+      cwe: ["CWE-489: Active Debug Code"]
+      owasp: ["A02:2025 - Security Misconfiguration"]
+      references:
+        - https://docs.djangoproject.com/en/stable/ref/settings/#debug
+        - https://docs.djangoproject.com/en/stable/howto/deployment/checklist/#debug
+
+  - id: codewatch.django.weak-password-hasher
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Passwords are hashed with a fast, unsalted or broken hasher (MD5, SHA-1, crypt or plain), so a leaked user
+      table gives up most passwords in hours. Use Django's default (PBKDF2) or Argon2/bcrypt, keeping the old
+      hasher after them only to upgrade existing hashes at login.
+    patterns:
+      - pattern: PASSWORD_HASHERS = [$FIRST, ...]
+      - metavariable-regex:
+          metavariable: $FIRST
+          regex: '^[''"]django\.contrib\.auth\.hashers\.(MD5|UnsaltedMD5|UnsaltedSHA1|SHA1|Crypt)PasswordHasher[''"]$'
+    paths:
+      include: ["**/settings*.py", "**/settings/*.py"]
+      # Test and CI settings hash with MD5 on purpose, for speed (wger's settings/ci.py).
+      exclude: ["**/settings/test*.py", "**/settings/ci*.py", "**/settings_test*.py", "**/test_settings*.py",
+                "**/tests/**"]
+    metadata:
+      category: security
+      cwe: ["CWE-916: Use of Password Hash With Insufficient Computational Effort"]
+      owasp: ["A04:2025 - Cryptographic Failures"]
+      references:
+        - https://docs.djangoproject.com/en/stable/topics/auth/passwords/#using-argon2-with-django
