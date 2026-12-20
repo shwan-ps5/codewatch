@@ -3,17 +3,12 @@ would find on the deployed site (PLAN.md steps 199 and 202)."""
 
 import pytest
 
-from core import catalog
-from core.analyzers.base import Context
 from core.analyzers.multi_tools import Semgrep
+from tests.test_baseline_config import findings
 
 
 def settings_findings(tmp_path, files):
-    for name, text in files.items():
-        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
-        (tmp_path / name).write_text(text)
-    ctx = Context(root=tmp_path, files=list(files), semgrep_config="", custom_rules=catalog.custom_semgrep_rules())
-    return {(f.path, f.line, f.rule) for f in Semgrep().run(ctx).findings if f.rule.startswith("codewatch.django")}
+    return {(path, line, f"codewatch.django.{rule}") for path, line, rule in findings(tmp_path, files, "codewatch.django")}
 
 
 def test_debug_enabled_in_settings(tmp_path):

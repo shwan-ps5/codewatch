@@ -115,13 +115,13 @@ def test_seeded_admin_password(tmp_path):
     found = findings(tmp_path, {
         "seed.py": ("from django.contrib.auth.models import User\n"
                     "User.objects.create_superuser('admin', 'admin@example.com', 'admin')\n"
-                    "User.objects.create_superuser(username='ops', email='', password='changeme')\n"
+                    "User.objects.create_superuser(username='ops', email='', password='changeme')\n"  # pragma: allowlist secret (the rule's example)
                     "User.objects.create_superuser('env', '', os.environ['ADMIN_PASSWORD'])\n"),
         "shop/management/commands/demo.py": ("def handle(self):\n    u = User.objects.get(username='demo')\n"
                                              "    u.set_password('demo')\n    u.set_password(password)\n"
                                              "    u.set_password('')\n"),
         "shop/tests/test_admin.py": "User.objects.create_superuser('admin', 'a@b.c', 'admin')\n",
-        "e2e/backend.py": "User.objects.create_superuser(username='pw', password='pw')\n",
+        "e2e/backend.py": "User.objects.create_superuser(username='pw', password='pw')\n",  # pragma: allowlist secret (example)
     }, "codewatch.django")
     assert found == {
         ("seed.py", 2, "seeded-admin-password"),
