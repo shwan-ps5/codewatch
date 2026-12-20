@@ -3615,7 +3615,7 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    - django-settings.yml: `codewatch.django.framing-allowed` (X_FRAME_OPTIONS other than DENY/SAMEORIGIN) and
      `codewatch.django.password-validators-off` (`AUTH_PASSWORD_VALIDATORS = []`, development settings left out).
    - python-django.yml: `codewatch.django.seeded-admin-password` (hotspot, critical): `create_superuser(u, e,
-     "literal")`, `create_superuser(..., password="literal")`, `set_password("literal")`; tests, fixtures and e2e
+     "literal")`, `create_superuser` with the password keyword given as a string, `set_password("literal")`; tests, fixtures and e2e
      left out. Sweep: recipes' and taiga's sample-data commands (`set_password('test')`, `'123123'`) and one of the
      maintainer's projects (a bootstrap admin) are flagged, all known logins a demo command would put on a server.
 
@@ -3627,3 +3627,10 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    The probe app (steps 199-200) is now caught in full: every item of step 199's list reports.
    Tests for 204-206: tests/test_baseline_config.py, each failing without its rule (checked with the rule files
    and the analyzer removed); the Dockerfile registry filter has its own test.
+
+207. **Release cadence** (2026-12-20). Only v0.1.0 (2026-11-29) is on PyPI, 277 commits behind, and pipx installs
+   get codewatch's own rules only through a release (OSV advisory and Semgrep registry lookups are live). Agreed
+   with the maintainer: v0.2.0 on 2026-12-21, after the nightly that first measures steps 204-206, then a release
+   every week or two from the Monday routine (CLAUDE.md "Releases"). The 2026-12-20 nightly (148b9e8, steps
+   196-203) was clean: 419 tests passed, the suites moved only by added cases (cve-pairs-python 85/134 verdict,
+   cve-pairs-php 112/478), and the apps' vulnerability findings were unchanged from 2026-12-19.
