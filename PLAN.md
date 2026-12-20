@@ -79,7 +79,8 @@ served static folder; `ENV DEBUG=1` in a Dockerfile. In a web.config (step 200):
 (with it anyone can forge ViewState and forms-authentication cookies, which on ASP.NET Web Forms means remote code
 execution; it must be treated as a blocker and rotated), a password in `<connectionStrings>`, and an
 `<appSettings>` value under a key that names a password; caught only by entropy or keyword (a long API key, a
-forms-authentication `<credentials>` password). Already caught: committed private keys and `.env` URLs with
+forms-authentication `<credentials>` password); step 201 covers the machineKey, connection-string and appSettings
+ones. Already caught: committed private keys and `.env` URLs with
 passwords, Flask `debug=True` and hard-coded `SECRET_KEY`, `ALLOWED_HOSTS = ["*"]`, CORS any-origin with
 credentials, `phpinfo()`, HttpOnly off, a container running as root or exposing port 22. Plan: one
 misconfiguration rule per item, each a hotspot unless it's certain (a development-only settings module, such as

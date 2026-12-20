@@ -1,0 +1,81 @@
+# ASP.NET configuration files (web.config and its transforms): settings a one-line scanner would find on the
+# deployed site, read from the source instead (PLAN.md open items, "Baseline misconfigurations", steps 199-201).
+rules:
+  - id: codewatch.dotnet.machinekey-in-config
+    languages: [generic]
+    severity: ERROR
+    message: >-
+      This config file holds a fixed ASP.NET machine key. Anyone who has read the repository can sign and encrypt
+      ViewState and forms-authentication cookies as the site does: log in as any user, and on Web Forms run code
+      on the server through a forged ViewState. Treat the key as leaked: generate a new one, keep it out of the
+      repository (the server's own machine.config, an encrypted config section, or AutoGenerate), and rotate it
+      wherever it was deployed.
+    metadata:
+      category: security
+      subcategory: [vuln]
+      type: vulnerability
+      title: ASP.NET machine key committed in a config file
+      cwe: ["CWE-321: Use of Hard-coded Cryptographic Key"]
+      owasp: ["A04:2025 - Cryptographic Failures"]
+      references:
+        - https://learn.microsoft.com/en-us/aspnet/whitepapers/aspnet-machinekey-validation
+        - https://www.microsoft.com/en-us/security/blog/2025/02/06/code-injection-attacks-using-publicly-disclosed-asp-net-machine-keys/
+        - https://cheatsheetseries.owasp.org/cheatsheets/DotNet_Security_Cheat_Sheet.html
+    paths:
+      include: ["*.config"]
+    # A key written out in hex. AutoGenerate (the default), IsolateApps and a deployment placeholder
+    # (#{MachineKey}, $(ValidationKey), __KEY__) aren't keys. A commented-out element still counts: the key is in
+    # the repository either way.
+    pattern-regex: '(?i)<machineKey\b[^>]{0,2000}?\b(validationKey|decryptionKey)\s{0,5}=\s{0,5}["''][0-9a-f]{16,}["'']'
+
+  - id: codewatch.dotnet.password-in-connection-string
+    languages: [generic]
+    severity: ERROR
+    message: >-
+      A database connection string here carries its password, so everyone who can read the repository (and every
+      copy of it) has the database login. Move the password out of source control: user secrets or environment
+      variables in development, a secret store or the host's configuration in production, or Integrated Security
+      where the database allows it. Then change the password.
+    metadata:
+      category: security
+      subcategory: [vuln]
+      type: vulnerability
+      title: Password in a committed connection string
+      cwe: ["CWE-798: Use of Hard-coded Credentials"]
+      owasp: ["A07:2025 - Authentication Failures"]
+      references:
+        - https://learn.microsoft.com/en-us/aspnet/core/security/app-secrets
+        - https://learn.microsoft.com/en-us/dotnet/framework/data/adonet/protecting-connection-information
+    # The development settings (appsettings.Development.json, Web.Debug.config) usually point at a local
+    # throwaway database and are left out, as Django's dev settings are. A placeholder for the deployment
+    # (#{DbPassword}, $(DbPassword), {0}, __DB_PASSWORD__, %DB_PASSWORD%, ${DB_PASSWORD}) or an empty value isn't
+    # a password.
+    paths:
+      include: ["*.config", "appsettings*.json"]
+      exclude: ["appsettings.Development.json", "*.Debug.config"]
+    pattern-either:
+      - pattern-regex: '(?i)\bconnectionString\s{0,5}=\s{0,5}"[^"]{0,500}?\b(password|pwd)\s{0,5}=\s{0,5}(?![;"\s{$#%_])[^;"]'
+      - pattern-regex: '(?i)"[^"\n]{0,500}?\b(password|pwd)\s{0,5}=\s{0,5}(?![;"\s{$#%_])[^;"\n]'
+
+  - id: codewatch.dotnet.secret-in-app-settings
+    languages: [generic]
+    severity: WARNING
+    message: >-
+      An appSettings entry named as a password, secret, key or token has a value written into the config file, so
+      it is in the repository. If it is a real credential, move it out of source control (user secrets,
+      environment variables, a secret store or an encrypted config section) and change it.
+    metadata:
+      category: security
+      subcategory: [audit]
+      type: security_hotspot
+      title: Secret-looking value in web.config appSettings
+      cwe: ["CWE-798: Use of Hard-coded Credentials"]
+      owasp: ["A07:2025 - Authentication Failures"]
+      references:
+        - https://learn.microsoft.com/en-us/aspnet/identity/overview/features-api/best-practices-for-deploying-passwords-and-other-sensitive-data-to-aspnet-and-azure
+    paths:
+      include: ["*.config"]
+      exclude: ["*.Debug.config"]
+    # The key ends in the secret's kind (SmtpPassword, Payments.SecretKey, ApiKey, AuthToken); not a setting about
+    # one (RequirePassword, PasswordLength, TokenLifetime). A placeholder, empty or boolean value isn't a secret.
+    pattern-regex: '(?i)<add\s{1,5}key\s{0,5}=\s{0,5}"[^"]{0,100}?(password|passwd|pwd|secret|secretkey|apikey|api[._-]key|accesskey|token|clientsecret)"\s{1,5}value\s{0,5}=\s{0,5}"(?![\s"{$#%_]|true"|false")[^"]{4,}"'

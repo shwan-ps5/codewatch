@@ -111,8 +111,19 @@ class Lizard(Analyzer):
 class Semgrep(Analyzer):
     name = executable = "semgrep"
     # Templates are scanned as text by the generic template rules (|safe/autoescape off and Flask's non-autoescaped
-    # extensions); the Python render calls are scanned by the generated taint rule.
-    extensions = CODE | {".yml", ".yaml"} | TEMPLATE_EXTENSIONS | PHP_VIEWS
+    # extensions); the Python render calls are scanned by the generated taint rule. ASP.NET's .config files are read
+    # by the generic config rules (dotnet-config.yml).
+    extensions = CODE | {".yml", ".yaml", ".config"} | TEMPLATE_EXTENSIONS | PHP_VIEWS
+    # ASP.NET Core's settings files, by name: every .json would cost every project's package and data files a scan.
+    CONFIG_NAME_RE = re.compile(r"(?i)^appsettings(\.[\w-]+)?\.json$")
+
+    def targets(self, ctx):
+        """The files Semgrep scans: its extensions, and appsettings*.json for the config rules."""
+        return [f for f in ctx.files
+                if Path(f).suffix.lower() in (self.extensions or set()) or self.CONFIG_NAME_RE.match(Path(f).name)]
+
+    def applies(self, ctx):
+        return bool(self.targets(ctx))
 
     def __init__(self):
         self.timeouts = set()
@@ -206,7 +217,7 @@ class Semgrep(Analyzer):
         custom_rules = self.project_rules(ctx, rules_for_copies(custom_rules))
         self.timeouts, self.first_found = set(), []
         with tempfile.TemporaryDirectory() as work:
-            targets, originals = analysis_copies(ctx, ctx.files_with(self.extensions), Path(work) / "copies")
+            targets, originals = analysis_copies(ctx, self.targets(ctx), Path(work) / "copies")
             copies = (targets, originals, Path(work))
             known = self.learn(ctx, custom_rules, copies)
             data = self.main_scan(ctx, self.final_rules(custom_rules, known), copies)

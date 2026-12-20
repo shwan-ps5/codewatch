@@ -3549,3 +3549,21 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    `<credentials>` password by keyword, but not the `<machineKey>` validation and decryption keys, the password in
    a `<connectionStrings>` entry, or `<add key="SmtpPassword" value="...">`. Added to PLAN.md's baseline
    misconfiguration item; the machineKey one first, as a blocker. No rule changed yet.
+
+201. **ASP.NET config secrets: machineKey, connection strings, appSettings** (2026-12-20). Step 200's gaps, in a
+   new rule file catalog/codewatch/rules/dotnet-config.yml (generic rules on the files' text):
+   - `codewatch.dotnet.machinekey-in-config` (vulnerability, critical): a `<machineKey>` with a hex validationKey
+     or decryptionKey in any .config file, commented out or in a transform too; AutoGenerate, IsolateApps and
+     deployment placeholders are not keys. The message says to rotate it: a published key forges ViewState
+     (code execution on Web Forms) and auth cookies.
+   - `codewatch.dotnet.password-in-connection-string` (vulnerability, critical): `Password=`/`Pwd=` with a value
+     in a .config connectionString or a string in appsettings*.json; Integrated Security, empty and placeholder
+     values (#{x}, $(x), ${x}, {0}, %x%, __x__) are not, and appsettings.Development.json and *.Debug.config are
+     left out (a local throwaway database, as Django's dev settings will be).
+   - `codewatch.dotnet.secret-in-app-settings` (hotspot): an `<add key="...Password|Secret|ApiKey|Token">` with a
+     value of 4 characters or more, not a placeholder or boolean.
+   Semgrep now gets .config files (Semgrep.extensions) and appsettings*.json by name (Semgrep.targets; not every
+   .json). That also lets Semgrep's own registry secret rules read .config files: the probe's Stripe key is now
+   named as one. Tests: tests/test_dotnet_config.py, each failing without its rule (the machineKey test also
+   without the .config target). The nightly apps have no ASP.NET project, so the false-alarm check there is
+   only that nothing else moves; the C# cases of topic 18 will be the measure.
