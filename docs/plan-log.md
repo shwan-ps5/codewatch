@@ -3543,3 +3543,9 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    appsettings connection string, .env, a private key, nginx config, a database dump under static/, a
    Dockerfile), run with `codewatch check --all`: what it catches and misses is listed in PLAN.md's open items,
    with the plan. No rule changed yet.
+
+200. **web.config secrets probe** (2026-12-20). The maintainer asked about web.configs holding secrets. A probe
+   web.config: detect-secrets flags a long API key and a hex key by entropy and a forms-authentication
+   `<credentials>` password by keyword, but not the `<machineKey>` validation and decryption keys, the password in
+   a `<connectionStrings>` entry, or `<add key="SmtpPassword" value="...">`. Added to PLAN.md's baseline
+   misconfiguration item; the machineKey one first, as a blocker. No rule changed yet.
