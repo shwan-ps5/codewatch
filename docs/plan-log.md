@@ -3615,7 +3615,7 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    - django-settings.yml: `codewatch.django.framing-allowed` (X_FRAME_OPTIONS other than DENY/SAMEORIGIN) and
      `codewatch.django.password-validators-off` (`AUTH_PASSWORD_VALIDATORS = []`, development settings left out).
    - python-django.yml: `codewatch.django.seeded-admin-password` (hotspot, critical): `create_superuser(u, e,
-     "literal")`, `create_superuser(..., password="literal")`, `set_password("literal")`; tests, fixtures and e2e
+     "literal")`, `create_superuser` with the password keyword given as a string, `set_password("literal")`; tests, fixtures and e2e
      left out. Sweep: recipes' and taiga's sample-data commands (`set_password('test')`, `'123123'`) and one of the
      maintainer's projects (a bootstrap admin) are flagged, all known logins a demo command would put on a server.
 
