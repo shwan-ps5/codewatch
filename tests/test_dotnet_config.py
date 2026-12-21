@@ -8,9 +8,12 @@ from core.analyzers.base import Context
 from core.analyzers.multi_tools import Semgrep
 from tests.test_detection import semgrep_vulnerabilities
 
-MACHINE_KEY = ('<machineKey validationKey="C50B3C89CB21F4F1422FF158A5B42D0E8DB8CB5CDA1742572A487D9401E3400267682B'
-               '202B746511891C1BAF47F8D25C07F6C39A104696DB51F17C529AD3CABE" '
-               'decryptionKey="8A9BE8FD67AF6979E7D20198CFEA50DD3D3799C77AF2B72F" validation="SHA1" decryption="AES" />')
+# Made-up keys in the shape of a machineKey, for the rule to find (not credentials).
+VALIDATION_KEY = ("C50B3C89CB21F4F1422FF158A5B42D0E8DB8CB5CDA1742572A487D9401E3400267682B"  # pragma: allowlist secret
+                  "202B746511891C1BAF47F8D25C07F6C39A104696DB51F17C529AD3CABE")  # pragma: allowlist secret
+DECRYPTION_KEY = "8A9BE8FD67AF6979E7D20198CFEA50DD3D3799C77AF2B72F"  # pragma: allowlist secret
+MACHINE_KEY = (f'<machineKey validationKey="{VALIDATION_KEY}" decryptionKey="{DECRYPTION_KEY}" validation="SHA1" '
+               'decryption="AES" />')
 
 
 def test_machine_key_committed_in_a_config_file(tmp_path):
@@ -26,7 +29,7 @@ def test_machine_key_committed_in_a_config_file(tmp_path):
         "Site/Web.Release.config": (
             '<configuration xmlns:xdt="http://schemas.microsoft.com/XML-Document-Transform">\n  <system.web>\n'
             '    <machineKey\n      decryption="AES"\n'
-            '      decryptionKey="8A9BE8FD67AF6979E7D20198CFEA50DD3D3799C77AF2B72F"\n'
+            f'      decryptionKey="{DECRYPTION_KEY}"\n'
             '      xdt:Transform="Replace" />\n  </system.web>\n</configuration>\n'),
         "Old/web.config": f'<configuration>\n  <!-- {MACHINE_KEY} -->\n</configuration>\n',
         "Auto/web.config": (
@@ -39,7 +42,7 @@ def test_machine_key_committed_in_a_config_file(tmp_path):
             '  </system.web>\n</configuration>\n'),
         "Other/app.config": (
             '<configuration>\n  <appSettings>\n'
-            '    <add key="BuildHash" value="8A9BE8FD67AF6979E7D20198CFEA50DD3D3799C77AF2B72F" />\n'
+            f'    <add key="BuildHash" value="{DECRYPTION_KEY}" />\n'
             '  </appSettings>\n</configuration>\n'),
     })
     assert found == {
