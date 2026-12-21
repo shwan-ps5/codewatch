@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 # "codewatch" on PyPI is someone else's project; the commands are still codewatch and codewatch-scan.
 name = "codewatch-scan"
-version = "0.1.0"
+version = "0.2.0"
 description = "Security and quality checks for Python web apps (Django, Flask, FastAPI) and the JavaScript they ship"
 readme = "docs/pypi.md"
 requires-python = ">=3.12"

@@ -3668,3 +3668,19 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    - already in a suite, and an existing check made stricter: bolt GHSA-3xjf.
    cve-pairs-python is 137 cases, 96 for 70%. cve-pairs-csharp (11) and cve-pairs-blind-csharp-1 (6) stay
    deferred until there are C# rules.
+
+210. **Gap notes 2026-12-20-1 and -2 read** (2026-12-21, PR #56). Leads, none acted on yet: bottle-auth
+   GHSA-fc4f is missed because dataset's `db.query()` isn't an SQL sink, and its fix stays flagged because the
+   bound query's placeholder names are built by concatenation (step 196's lead); Shakal-NG GHSA-pwp5's fix is
+   still flagged by Semgrep's registry open-redirect rule, which can't see the project's check_redirect_url();
+   the rechecks of GHSA-r25m, -6x95 and -wwxm still hold (functions, an OGR filter sink, a thread pool), and
+   GHSA-pr97's now blames the sink (a subprocess call with the command as a list), not the source; Maloja
+   GHSA-4h72 (an error body into a non-autoescaped Jinja template) and Oncall GHSA-rfw2 (typeahead templates)
+   are front-end leads; the PHP and JS notes are template and sink leads for their rule sessions.
+
+211. **v0.2.0 released** (2026-12-21). The first release since v0.1.0 (2026-11-29), by the cadence of step 207,
+   after the 2026-12-21 nightly (915bca5, steps 196-206: tests passed, no suite regressions) and both runner pull
+   requests merged. In it: the ASP.NET, Django, PHP, web server, Dockerfile and served-file misconfiguration rules
+   (steps 199-206); Composer and NuGet advisories, and the fix that let npm lockfiles reach the audit again (step
+   198); Frappe and FastAPI redirect sources and sinks (steps 191, 196); the raising-validator check (step 172);
+   and the upkeep between.
