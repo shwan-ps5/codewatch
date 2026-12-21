@@ -2007,6 +2007,48 @@
           "scope": [
             "tools/asr_webapp"
           ]
+        },
+        {
+          "id": "CVE-2024-31451",
+          "cve": "CVE-2024-31451",
+          "repo": "https://github.com/arc53/DocsGPT.git",
+          "fix": "d36f58230a326ecacb9c32a4ae8eac65666044f2",
+          "cwe": [
+            22
+          ],
+          "license": "MIT",
+          "summary": "DocsGPT is a GPT-powered chat for documentation. DocsGPT is vulnerable to unauthenticated limited file write in routes.py. This vulnerability is fixed in 0.8.1.",
+          "scope": [
+            "application/api/user"
+          ]
+        },
+        {
+          "id": "CVE-2022-31501",
+          "cve": "CVE-2022-31501",
+          "repo": "https://github.com/ChaoticOnyx/OnyxForum.git",
+          "fix": "f25543dfc62a9694d7e4f67eebfa45e3de916053",
+          "cwe": [
+            22
+          ],
+          "license": "NOASSERTION",
+          "summary": "The ChaoticOnyx/OnyxForum repository before 2022-05-04 on GitHub allows absolute path traversal because the Flask send_file function is used unsafely.",
+          "scope": [
+            "modules/hub/hub"
+          ]
+        },
+        {
+          "id": "GHSA-vm26-7r3v-mq7q",
+          "cve": "CVE-2026-145789",
+          "repo": "https://github.com/pgadmin-org/pgadmin4.git",
+          "fix": "d3023e37588f97d62a92b5085802797b64460c56",
+          "cwe": [
+            1333
+          ],
+          "license": "PostgreSQL",
+          "summary": "pgAdmin 4 server-mode autocomplete ReDoS from unterminated dollar-quote tags in query text",
+          "scope": [
+            "web"
+          ]
         }
       ]
     },
@@ -3683,6 +3725,65 @@
             "core/src/views",
             "dist"
           ]
+        },
+        {
+          "id": "CVE-2026-155382",
+          "cve": "CVE-2026-155382",
+          "repo": "https://github.com/jo-duchan/tapflow.git",
+          "fix": "1b3f024b4944d451742a9716d43b3c8fc4c8240d",
+          "cwe": [
+            22,
+            200
+          ],
+          "license": "MIT",
+          "summary": "Path traversal in Tapflow's relay serveStatic let an unauthenticated client read files outside the dashboard directory",
+          "scope": [
+            "packages/relay/src"
+          ]
+        },
+        {
+          "id": "CVE-2024-30264",
+          "cve": "CVE-2024-30264",
+          "repo": "https://github.com/baptisteArno/typebot.io.git",
+          "fix": "d0be29e25732c410b561cbc3c5607c3c1d4b6c8e",
+          "cwe": [
+            601
+          ],
+          "license": "NOASSERTION",
+          "summary": "Typebot is an open-source chatbot builder. A reflected cross-site scripting (XSS) in the sign-in page of typebot.io prior to version 2.24.0 may allow an attacker to hijack a user's account.",
+          "scope": [
+            "apps/builder/src/features/auth/components"
+          ]
+        },
+        {
+          "id": "CVE-2024-41813",
+          "cve": "CVE-2024-41813",
+          "repo": "https://github.com/TxtDot/txtdot.git",
+          "fix": "f241a46e05b148a39b84bf956051b5aaa489949e",
+          "cwe": [
+            918
+          ],
+          "license": "MIT",
+          "summary": "SSRF in the /proxy route of txtdot: remote attackers can use the server as a proxy to reach internal addresses.",
+          "scope": [
+            "src/routes/browser"
+          ]
+        },
+        {
+          "id": "CVE-2026-155993",
+          "cve": "CVE-2026-155993",
+          "repo": "https://github.com/ExpressLRS/ExpressLRS-Configurator.git",
+          "fix": "3d8bd5f487be662949dabba4bf19a5ef28c872da",
+          "cwe": [
+            77,
+            78
+          ],
+          "license": "GPL-3.0",
+          "summary": "ExpressLRS ExpressLRS-Configurator API Server index.ts build os command injection",
+          "scope": [
+            "src/api/src/graphql/resolvers",
+            "src/api/src/library"
+          ]
         }
       ]
     },
@@ -4305,6 +4406,20 @@
           "summary": "wire-webapp: insufficient escaping in markdown code highlighting allows injecting and executing arbitrary HTML and JavaScript.",
           "scope": [
             "src/script/util"
+          ]
+        },
+        {
+          "id": "GHSA-fvpf-8r3m-v627",
+          "cve": "CVE-2026-150240",
+          "repo": "https://github.com/jo-duchan/tapflow.git",
+          "fix": "f7fdf51a88d9b509bd9735b9989870e4b3cafd1f",
+          "cwe": [
+            78
+          ],
+          "license": "MIT",
+          "summary": "Tapflow @tapflowio/android-agent versions prior to 0.35.0 contain an OS command injection vulnerability in the Android agent's adb wrapper.",
+          "scope": [
+            "packages/android-agent/src"
           ]
         }
       ]
@@ -5190,6 +5305,20 @@
           "summary": "awwaiid mcp-server-taskwarrior vulnerable to command injection",
           "scope": [
             "."
+          ]
+        },
+        {
+          "id": "GHSA-f74x-hgwm-2849",
+          "cve": "CVE-2026-156093",
+          "repo": "https://github.com/jupyterlab/jupyterlab.git",
+          "fix": "8413ad7558acfe225d1ccbc4aeb8e6bdea0b8db3",
+          "cwe": [
+            23
+          ],
+          "license": "BSD-3-Clause",
+          "summary": "Path traversal in JupyterLab's HTML viewer let one click in a crafted file trust a notebook",
+          "scope": [
+            "packages/htmlviewer/src"
           ]
         }
       ]
@@ -6084,6 +6213,20 @@
             "src"
           ],
           "cve": "CVE-2026-54785"
+        },
+        {
+          "id": "GHSA-gmrg-76vx-rp8j",
+          "cve": "CVE-2026-150242",
+          "repo": "https://github.com/luarvique/openwebrx.git",
+          "fix": "8f283ea4c568d0377a9a4d79cf3424c7ed4fad20",
+          "cwe": [
+            79
+          ],
+          "license": "AGPL-3.0",
+          "summary": "OpenWebRX+ versions 1.2.116 prior to 1.2.134 contain a stored cross-site scripting vulnerability in the Meshtastic message panel.",
+          "scope": [
+            "htdocs/lib"
+          ]
         }
       ]
     },
@@ -14487,6 +14630,163 @@
             "src/www/ui",
             "src/lib/php"
           ]
+        },
+        {
+          "id": "CVE-2026-141560",
+          "cve": "CVE-2026-141560",
+          "repo": "https://github.com/LimeSurvey/LimeSurvey.git",
+          "fix": "7feaa0bfe71569a0fcbe4ad0841ea0455f221e61",
+          "cwe": [
+            79
+          ],
+          "license": "NOASSERTION",
+          "summary": "Reflected cross-site scripting in LimeSurvey's administration notification menu",
+          "scope": [
+            "application/controllers",
+            "application/controllers/admin",
+            "application/views/admin/super"
+          ]
+        },
+        {
+          "id": "GHSA-jhx6-4vmp-vqch",
+          "cve": "CVE-2014-125081",
+          "repo": "https://github.com/risheesh/debutsav.git",
+          "fix": "7a8430df79277c613449262201cc792db894fc76",
+          "cwe": [
+            89
+          ],
+          "license": "NOASSERTION",
+          "summary": "SQL injection in the debutsav registration forms: the POST fields are placed in SQLite queries without escaping.",
+          "scope": [
+            "assets/php"
+          ]
+        },
+        {
+          "id": "GHSA-x9h5-22vg-fr6q",
+          "cve": "CVE-2015-10050",
+          "repo": "https://github.com/brandonfire/miRNA_Database_by_PHP_MySql.git",
+          "fix": "307c5d510841e6142ddcbbdbb93d0e8a0dc3fd6a",
+          "cwe": [
+            89
+          ],
+          "license": "NOASSERTION",
+          "summary": "SQL injection in inc/model.php (constructor/select_single_rna/count_rna) where the search name and tissue are interpolated into SQLite queries.",
+          "scope": [
+            "inc"
+          ]
+        },
+        {
+          "id": "GHSA-5rfv-xr3j-466j",
+          "cve": "CVE-2014-125044",
+          "repo": "https://github.com/soshtolsus/wing-tight.git",
+          "fix": "567bc33e6ed82b0d0179c9add707ac2b257aeaf2",
+          "cwe": [
+            73
+          ],
+          "license": "NOASSERTION",
+          "summary": "wing-tight file inclusion via the p query parameter in index.php",
+          "scope": [
+            "."
+          ]
+        },
+        {
+          "id": "GHSA-9v7f-rj28-9x3v",
+          "cve": "CVE-2021-41714",
+          "repo": "https://github.com/sdfsky/tipask.git",
+          "fix": "9b5f13d1708e9a5dc0959cb8a97be1c32b94ca69",
+          "cwe": [
+            22
+          ],
+          "license": "NOASSERTION",
+          "summary": "Tipask arbitrary file download: unvalidated attachment path parameters let a user read files such as .env and /etc/passwd",
+          "scope": [
+            "app/Http/Controllers"
+          ]
+        },
+        {
+          "id": "GHSA-4g9c-8w59-m7p5",
+          "cve": "",
+          "repo": "https://github.com/pluginsGLPI/fields.git",
+          "fix": "3b69a82655d6f6ac04de10e5a9fcedd2d7fd50f6",
+          "cwe": [
+            89
+          ],
+          "license": "GPL-2.0",
+          "summary": "An issue was discovered in the Teclib Fields plugin through 1.9.2 for GLPI. It allows SQL Injection via container_id and old_order parameters to ajax/reorder.php by an unauthenticated user.",
+          "scope": [
+            "ajax"
+          ]
+        },
+        {
+          "id": "GHSA-5vr8-8w2c-45pm",
+          "cve": "",
+          "repo": "https://github.com/MindscapeHQ/raygun4wordpress.git",
+          "fix": "2a61989971cbbdf2efc695927dd1ecceb9d5a590",
+          "cwe": [
+            79
+          ],
+          "license": "MIT",
+          "summary": "The Raygun4WP plugin 1.8.0 for WordPress is vulnerable to a reflected XSS in sendtesterror.php (backurl parameter).",
+          "scope": [
+            "."
+          ]
+        },
+        {
+          "id": "GHSA-h847-63fg-vm6c",
+          "cve": "",
+          "repo": "https://github.com/nZEDb/nZEDb.git",
+          "fix": "ca78b0840d98b9a09eef74ba6121a9c6143a7f44",
+          "cwe": [
+            79
+          ],
+          "license": "NOASSERTION",
+          "summary": "nZEDb Cross-site Scripting (XSS) in the 404 error page",
+          "scope": [
+            "www/pages"
+          ]
+        },
+        {
+          "id": "GHSA-fr6q-993j-xgrh",
+          "cve": "",
+          "repo": "https://github.com/agentevolution/wp-listings.git",
+          "fix": "5018f84cf660b39f57ecf14fa291ac9816e6f2b9",
+          "cwe": [
+            79
+          ],
+          "license": "NOASSERTION",
+          "summary": "The wp-listings plugin before 2.0.2 for WordPress has includes/views/single-listing.php XSS.",
+          "scope": [
+            "includes/views"
+          ]
+        },
+        {
+          "id": "GHSA-3m68-mw3f-2vr3",
+          "cve": "CVE-2018-20590",
+          "repo": "https://github.com/nabby27/CMS.git",
+          "fix": "a628984c5fc3a8a463d6037465f8f5ce9ef63704",
+          "cwe": [
+            79
+          ],
+          "license": "GPL-3.0",
+          "summary": "Ivan Cordoba Generic Content Management System (CMS) through 2018-04-28 has XSS via the Administrator/users.php user ID.",
+          "scope": [
+            "Administrator"
+          ]
+        },
+        {
+          "id": "GHSA-rf3w-29h3-r636",
+          "cve": "CVE-2020-21322",
+          "repo": "https://github.com/liufee/cms.git",
+          "fix": "ecbfb0ca77874ead5b6e79b96a5e1f94e67475a9",
+          "cwe": [
+            434
+          ],
+          "license": "NOASSERTION",
+          "summary": "Arbitrary Code Execution in feehi/cms",
+          "scope": [
+            "backend/models",
+            "common/models"
+          ]
         }
       ]
     },
@@ -14496,7 +14796,167 @@
       "kind": "cve-pairs",
       "deferred": true,
       "about": "C# CVE fix pairs: reviewed advisories with one fix commit of at most 3 source files and 120 lines in ASP.NET application code (ASP.NET Core MVC, Razor Pages, minimal APIs, Blazor Server, classic ASP.NET MVC and Web Forms), request input reaching a sink in the product's own code. Not held out. Deferred (skipped by the nightly run) until codewatch has C# rules: collected from 2026-12-19 (PLAN.md step 198, AGENTS.md topic 18) as ground truth for that work.",
-      "cases": []
+      "cases": [
+        {
+          "id": "CVE-2023-43662",
+          "cve": "CVE-2023-43662",
+          "repo": "https://github.com/ShokoAnime/ShokoServer.git",
+          "fix": "6c57ba0f073d6be5a4f508c46c2ce36727cbce80",
+          "cwe": [
+            22
+          ],
+          "license": "MIT",
+          "summary": "ShokoServer: /api/Image/WithPath reads an arbitrary file from the serverImagePath parameter",
+          "scope": [
+            "Shoko.Server/API/v1/Implementations"
+          ]
+        },
+        {
+          "id": "CVE-2023-32322",
+          "cve": "CVE-2023-32322",
+          "repo": "https://github.com/Ombi-app/Ombi.git",
+          "fix": "b8a8f029d80454d582bc4a2a05175106809335d0",
+          "cwe": [
+            22
+          ],
+          "license": "GPL-2.0",
+          "summary": "Ombi: the admin log file endpoints read arbitrary files through the logFileName parameter",
+          "scope": [
+            "src/Ombi/Controllers/V2"
+          ]
+        },
+        {
+          "id": "GHSA-wh5g-hmcj-7mmx",
+          "cve": "CVE-2015-10039",
+          "repo": "https://github.com/dobos/domino.git",
+          "fix": "16f039073709a21a76526110d773a6cce0ce753a",
+          "cwe": [
+            89
+          ],
+          "license": "NOASSERTION",
+          "summary": "SQL injection in dobos domino through the orderBy clause of EntityFactory",
+          "scope": [
+            "src/Complex.Domino.Lib/Lib",
+            "src/Complex.Domino.Web"
+          ]
+        },
+        {
+          "id": "GHSA-w6q6-wx5h-j9h7",
+          "cve": "CVE-2021-4270",
+          "repo": "https://github.com/peders/Imprint-CMS.git",
+          "fix": "6140b140ccd02b5e4e7d6ba013ac1225724487f4",
+          "cwe": [
+            79
+          ],
+          "license": "NOASSERTION",
+          "summary": "Cross-site scripting in the Imprint CMS search form through the q parameter",
+          "scope": [
+            "ImprintCMS/Models",
+            "ImprintCMS/Controllers",
+            "ImprintCMS/Views/Home"
+          ]
+        },
+        {
+          "id": "GHSA-9w72-2f23-57gm",
+          "cve": "CVE-2022-2922",
+          "repo": "https://github.com/dnnsoftware/Dnn.Platform.git",
+          "fix": "3697c5344cef8d49214230f0cc2efcd9e93a00a8",
+          "cwe": [
+            22,
+            23
+          ],
+          "license": "MIT",
+          "summary": "DNN relative path traversal in the server settings log file endpoints",
+          "scope": [
+            "Dnn.AdminExperience/Dnn.PersonaBar.Extensions/Services"
+          ]
+        },
+        {
+          "id": "GHSA-h45j-h84g-x6fh",
+          "cve": "CVE-2020-36364",
+          "repo": "https://github.com/smartstore/SmartStoreNET.git",
+          "fix": "5ab1e37dc8d6415d04354e1a116f3d82e9555f5c",
+          "cwe": [
+            22
+          ],
+          "license": "GPL-3.0",
+          "summary": "Path traversal in the SmartStoreNET import Create action through the TempFileName field",
+          "scope": [
+            "src/Presentation/SmartStore.Web/Administration/Controllers"
+          ]
+        },
+        {
+          "id": "GHSA-h2vq-7gf2-qw9v",
+          "cve": "CVE-2017-15280",
+          "repo": "https://github.com/umbraco/Umbraco-CMS.git",
+          "fix": "5dde2efe0d2b3a47d17439e03acabb7ea2befb64",
+          "cwe": [
+            611
+          ],
+          "license": "MIT",
+          "summary": "Umbraco CMS XXE when importing a document type file",
+          "scope": [
+            "src/Umbraco.Web/umbraco.presentation/umbraco/dialogs"
+          ]
+        },
+        {
+          "id": "CVE-2021-21402",
+          "cve": "CVE-2021-21402",
+          "repo": "https://github.com/jellyfin/jellyfin.git",
+          "fix": "0183ef8e89195f420c48d2600bc0b72f6d3a7fd7",
+          "cwe": [
+            22
+          ],
+          "license": "GPL-2.0",
+          "summary": "Jellyfin arbitrary file read through the HLS segment, image and subtitle paths",
+          "scope": [
+            "Jellyfin.Api/Controllers",
+            "MediaBrowser.Providers/Subtitles"
+          ]
+        },
+        {
+          "id": "GHSA-vcvg-6jh6-f58f",
+          "cve": "CVE-2026-111669",
+          "repo": "https://github.com/izhaorui/Zr.Admin.NET.git",
+          "fix": "d32c211aeedab3e07bb4f02f54bb251fff37361c",
+          "cwe": [
+            89
+          ],
+          "license": "MIT",
+          "summary": "ZR.Admin.NET through 3.8.2 contains an sql injection vulnerability that allows authenticated attackers to manipulate the ORDER BY clause by supplying a crafted PagerInfo.Sort query parameter",
+          "scope": [
+            "ZR.Repository"
+          ]
+        },
+        {
+          "id": "GHSA-2qjj-h6wp-c7h7",
+          "cve": "CVE-2026-46616",
+          "repo": "https://github.com/umbraco/Umbraco-CMS.git",
+          "fix": "1792cfe6f2f906dada074eae13b41ec519aaf496",
+          "cwe": [
+            601
+          ],
+          "license": "MIT",
+          "summary": "Umbraco.Cms: Open Redirect Vulnerability in Surface Controllers",
+          "scope": [
+            "src/Umbraco.Web.Website/Controllers"
+          ]
+        },
+        {
+          "id": "GHSA-g6v8-fp84-j62v",
+          "cve": "CVE-2017-1000457",
+          "repo": "https://github.com/i7MEDIA/mojoportal.git",
+          "fix": "5ea8129f74c80cbf1f68b9083c745cc8a685485d",
+          "cwe": [
+            79
+          ],
+          "license": "NOASSERTION",
+          "summary": "Cross-site scripting (XSS) in mojoPortal Help.aspx via the helpkey parameter",
+          "scope": [
+            "Web"
+          ]
+        }
+      ]
     },
     {
       "name": "cve-pairs-blind-csharp-1",
@@ -14505,7 +14965,96 @@
       "held_out": true,
       "blind": true,
       "about": "Blind set of C# CVE fix pairs, split from the research batches of AGENTS.md topics 16 and 18 (PLAN.md step 198) before any scan (a case is blind when int(sha256(id), 16) % 3 == 0). Scanned only when named, at the end of a round; never used to write or tune rules.",
-      "cases": []
+      "cases": [
+        {
+          "id": "GHSA-5qvj-wjxm-hh64",
+          "cve": "CVE-2022-28451",
+          "repo": "https://github.com/nopSolutions/nopCommerce.git",
+          "fix": "47ff9a241243db9359f10216bcf401baaa36d0b4",
+          "cwe": [
+            22
+          ],
+          "license": "NOASSERTION",
+          "summary": "nopCommerce directory traversal through the backup file name in Maintenance",
+          "scope": [
+            "src/Presentation/Nop.Web/Areas/Admin/Controllers"
+          ]
+        },
+        {
+          "id": "GHSA-g8j6-m4p7-5rfq",
+          "cve": "CVE-2017-0929",
+          "repo": "https://github.com/dnnsoftware/Dnn.Platform.git",
+          "fix": "d3953db85fee77bb5e6383747692c507ef8b94c3",
+          "cwe": [
+            918
+          ],
+          "license": "MIT",
+          "summary": "High severity vulnerability that affects DotNetNuke.Core",
+          "scope": [
+            "DNN Platform/Library/Services/GeneratedImage"
+          ]
+        },
+        {
+          "id": "GHSA-hfv2-pf68-m33x",
+          "cve": "CVE-2025-66625",
+          "repo": "https://github.com/umbraco/Umbraco-CMS.git",
+          "fix": "7505efd433189037f46547932d4a8b603fd4a615",
+          "cwe": [
+            22
+          ],
+          "license": "MIT",
+          "summary": "Umbraco Vulnerable to Improper File Access and Credential Exposure in Dictionary Import Functionality",
+          "scope": [
+            "src/Umbraco.Web.BackOffice/Controllers"
+          ]
+        },
+        {
+          "id": "GHSA-q62r-8ppj-xvf4",
+          "cve": "CVE-2025-32017",
+          "repo": "https://github.com/umbraco/Umbraco-CMS.git",
+          "fix": "06a2a500b358ce15b1e228391eb60bd517c6e833",
+          "cwe": [
+            22
+          ],
+          "license": "MIT",
+          "summary": "Umbraco has a Management API Vulnerability to Path Traversal With Authenticated Users",
+          "scope": [
+            "src/Umbraco.Cms.Api.Management/Controllers/TemporaryFile",
+            "src/Umbraco.Core/Services",
+            "src/Umbraco.Infrastructure/Persistence/Repositories/Implement"
+          ]
+        },
+        {
+          "id": "CVE-2024-47604",
+          "cve": "CVE-2024-47604",
+          "repo": "https://github.com/NuGet/NuGetGallery.git",
+          "fix": "3a18689dd0de856e03d081af999783f0e6e7ca70",
+          "cwe": [
+            79
+          ],
+          "license": "Apache-2.0",
+          "summary": "NuGetGallery has XSS in its handling of HTML element attributes that allows arbitrary HTML or Javascript execution",
+          "scope": [
+            "src/NuGetGallery/Views/Shared/Gallery"
+          ]
+        },
+        {
+          "id": "GHSA-v76m-gqgv-m4g2",
+          "cve": "CVE-2026-126499",
+          "repo": "https://github.com/jellyfin/jellyfin.git",
+          "fix": "0c560b22ce73323329645b836c9910abc257ce4e",
+          "cwe": [
+            22
+          ],
+          "license": "GPL-2.0",
+          "summary": "Jellyfin before 12.0 path traversal in the DELETE /Library/VirtualFolders and POST /Library/VirtualFolders/Name endpoints",
+          "scope": [
+            "Emby.Server.Implementations/Library",
+            "Jellyfin.Api/Controllers",
+            "MediaBrowser.Controller/IO"
+          ]
+        }
+      ]
     },
     {
       "name": "cve-pairs-blind-php-1",
@@ -20413,6 +20962,122 @@
           "scope": [
             "includes"
           ]
+        },
+        {
+          "id": "CVE-2024-53255",
+          "cve": "CVE-2024-53255",
+          "repo": "https://github.com/BoidCMS/BoidCMS.git",
+          "fix": "42f4d703a87f5199bbd701b3495a26c91b9cfab7",
+          "cwe": [
+            79
+          ],
+          "license": "MIT",
+          "summary": "BoidCMS is a free and open-source flat file CMS for building simple websites and blogs, developed using PHP and uses JSON as a database. A reflected Cross-site Scripting (XSS) vulnerability exists in the /admin?page=media endpoint in the file parameter.",
+          "scope": [
+            "app"
+          ]
+        },
+        {
+          "id": "CVE-2023-39344",
+          "cve": "CVE-2023-39344",
+          "repo": "https://github.com/fobybus/social-media-skeleton.git",
+          "fix": "3cabdd35c3d874608883c9eaf9bf69b2014d25c1",
+          "cwe": [
+            89
+          ],
+          "license": "GPL-3.0",
+          "summary": "social-media-skeleton is an uncompleted social media project. A SQL injection vulnerability in the project allows UNION based injections, which indirectly leads to remote code execution.",
+          "scope": [
+            "admin"
+          ]
+        },
+        {
+          "id": "GHSA-wj7h-925v-6wh9",
+          "cve": "",
+          "repo": "https://github.com/nabby27/CMS.git",
+          "fix": "d3d92c4d6be1672e6b4fe86fa21326072c1a1b8d",
+          "cwe": [
+            89
+          ],
+          "license": "GPL-3.0",
+          "summary": "user/index.php in Ivan Cordoba Generic Content Management System (CMS) through 2018-04-28 allows SQL injection for authentication bypass.",
+          "scope": [
+            "Administrator",
+            "user"
+          ]
+        },
+        {
+          "id": "GHSA-779p-2vrr-2wq8",
+          "cve": "",
+          "repo": "https://github.com/danidomen/icommktconnector.git",
+          "fix": "7ad10de6871c8a158d35548a3ac83f3e7b0e1919",
+          "cwe": [
+            89
+          ],
+          "license": "NOASSERTION",
+          "summary": "The ICOMMKT connector before 1.0.7 for PrestaShop allows SQL injection in icommktconnector.php.",
+          "scope": [
+            "."
+          ]
+        },
+        {
+          "id": "GHSA-4q96-9f63-p7jj",
+          "cve": "CVE-2021-26601",
+          "repo": "https://github.com/ImpressCMS/impresscms.git",
+          "fix": "f687682c4752d71cd4da352a64cb8ec5dc7c94c5",
+          "cwe": [
+            22
+          ],
+          "license": "GPL-2.0",
+          "summary": "Path Traversal in ImpressCMS",
+          "scope": [
+            "htdocs/libraries/image-editor"
+          ]
+        },
+        {
+          "id": "GHSA-mv33-pjm8-hr64",
+          "cve": "CVE-2026-156201",
+          "repo": "https://github.com/modified-shop/modified-shop.git",
+          "fix": "5cb9d6e85d16208d6d388098dc8cb708f8c1c91c",
+          "cwe": [
+            89
+          ],
+          "license": "GPL-2.0",
+          "summary": "SQL Injection in admin/categories.php via POST parameters 'ids[]' and 'current_product_id'",
+          "scope": [
+            "admin",
+            "admin/includes/classes",
+            "includes/classes"
+          ]
+        },
+        {
+          "id": "GHSA-jmq2-wmw4-gv9r",
+          "cve": "CVE-2026-156200",
+          "repo": "https://github.com/modified-shop/modified-shop.git",
+          "fix": "a77c1d6b74935bfef818d9d709a6d2b695ff019f",
+          "cwe": [
+            79
+          ],
+          "license": "GPL-2.0",
+          "summary": "Reflected XSS in admin/paypal_webhook.php via GET parameter 'id'",
+          "scope": [
+            "admin",
+            "admin/includes/functions"
+          ]
+        },
+        {
+          "id": "GHSA-r7h9-qx4h-77j5",
+          "cve": "CVE-2026-77378",
+          "repo": "https://github.com/bolt/core.git",
+          "fix": "2818347a7ebd399a036f35ada750f0b151464489",
+          "cwe": [
+            89
+          ],
+          "license": "MIT",
+          "summary": "Bolt ListFormatHelper SQL injection",
+          "scope": [
+            "src/Utils"
+          ]
         }
       ]
     },
@@ -20554,6 +21219,35 @@
           "summary": "TS3 Manager reflected cross-site scripting via the /api/download port query parameter",
           "scope": [
             "packages/server"
+          ]
+        },
+        {
+          "id": "GHSA-hcpx-66hq-7g4x",
+          "cve": "CVE-2021-32812",
+          "repo": "https://github.com/TekMonksGitHub/monkshu.git",
+          "fix": "4601a9bfdc934d7ac32619ce621652fad0cf452b",
+          "cwe": [
+            79,
+            116
+          ],
+          "license": "NOASSERTION",
+          "summary": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting') and Improper Encoding or Escaping of Output in frontend/server/server.js",
+          "scope": [
+            "frontend/server"
+          ]
+        },
+        {
+          "id": "GHSA-9m4x-8w29-r78g",
+          "cve": "CVE-2020-8205",
+          "repo": "https://github.com/transloadit/uppy.git",
+          "fix": "740ba1d5b31d946b83c8624d51eedbd9b4e612f0",
+          "cwe": [
+            918
+          ],
+          "license": "MIT",
+          "summary": "Server-Side Request Forgery in @uppy/companion",
+          "scope": [
+            "packages/@uppy/companion/src/server"
           ]
         }
       ]
@@ -21043,6 +21737,34 @@
           "scope": [
             "bazarr/app"
           ]
+        },
+        {
+          "id": "CVE-2024-25123",
+          "cve": "CVE-2024-25123",
+          "repo": "https://github.com/Open-MSS/MSS.git",
+          "fix": "f23033729ee930b97f8bdbd07df0174311c9b658",
+          "cwe": [
+            22
+          ],
+          "license": "Apache-2.0",
+          "summary": "MSS (Mission Support System): a path manipulation in mslib/index.py lets an attacker read files outside the intended directory.",
+          "scope": [
+            "mslib"
+          ]
+        },
+        {
+          "id": "CVE-2021-41185",
+          "cve": "CVE-2021-41185",
+          "repo": "https://github.com/kizniche/Mycodo.git",
+          "fix": "23ac5dd422029c2b6ae1701a3599b6d41b66a6a9",
+          "cwe": [
+            22
+          ],
+          "license": "GPL-3.0",
+          "summary": "Mycodo before 8.12.7 lets anyone with access to endpoints download files outside the intended directory.",
+          "scope": [
+            "mycodo/mycodo_flask"
+          ]
         }
       ]
     },
@@ -21247,6 +21969,34 @@
           "summary": "EDM115 unzip-bot before 7.4.1: path traversal (CVE-2026-152638)",
           "scope": [
             "unzipbot/modules"
+          ]
+        },
+        {
+          "id": "CVE-2023-37274",
+          "cve": "CVE-2023-37274",
+          "repo": "https://github.com/Significant-Gravitas/Auto-GPT.git",
+          "fix": "32038c9f5b415c4781ae78b8821149305c46013a",
+          "cwe": [
+            94
+          ],
+          "license": "NOASSERTION",
+          "summary": "Auto-GPT custom Python code execution is sandboxed only in a temporary docker container; running it on the host lets a crafted agent tool argument escape the workspace.",
+          "scope": [
+            "autogpt/commands"
+          ]
+        },
+        {
+          "id": "CVE-2021-21433",
+          "cve": "CVE-2021-21433",
+          "repo": "https://github.com/DEMON1A/Discord-Recon.git",
+          "fix": "26e2a084679679cccdeeabbb6889ce120eff7e50",
+          "cwe": [
+            94
+          ],
+          "license": "MIT",
+          "summary": "Discord Recon Server 0.0.1 allows remote code execution through bot commands, patched in 0.0.2.",
+          "scope": [
+            "."
           ]
         }
       ]

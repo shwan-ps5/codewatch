@@ -437,7 +437,7 @@ npm advisories (step 29). Those pools are nearly used up.
    from already-collected months is a full batch. If a run collects but reads nothing, commit nothing; the next run
    carries on from the store.
 
-18. **C# web apps (ASP.NET).** (queued 2026-12-19, PLAN.md step 198) codewatch has no C# rules yet: this is
+18. **C# web apps (ASP.NET).** (done 2026-12-20 after 3 batches, 142 read: cve-candidates-2026-12-20-csharp-3.*) codewatch has no C# rules yet: this is
    ground truth for that work, as topic 4 was for PHP, so no scans. Source: GitHub advisories, reviewed and
    unreviewed (as topic 1), and `CVEProject/cvelistV5` (as topic 11), all dates, newest first, whose one fix commit
    (or pull request, resolved as in topic 5) is in a non-archived repository with C# as its primary language. Keep

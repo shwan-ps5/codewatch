@@ -3642,3 +3642,29 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    finding sat on a continuation line of the fixture. The fake keys are now constants with `# pragma: allowlist
    secret` and a comment saying they're made up; the full strict check passes locally. Lesson: after adding test
    fixtures shaped like secrets, run `codewatch check --all --strict` (or watch CI) before calling a push done.
+
+209. **Research batches 2026-12-19 new to 2026-12-21 new-2 reviewed** (2026-12-21, PR #55; 27 batches, the first
+   at the raised limit of 36). Nightly 2026-12-21 (915bca5, steps 196-206): tests passed; cve-pairs-python 86 of 134
+   (GHSA-r25m found again by path-traversal, a flap back in), 13 still flagged; cve-pairs-php 113 of 478, one more
+   still flagged only because GHSA-f6cm and GHSA-5q3h (the same file) swapped which XSS finding counts for which;
+   two JS non-HTTP cases failed to fetch (github.com didn't resolve, the DNS of 2026-11-16 again); the apps'
+   vulnerability findings unchanged.
+   59 candidates: 21 blind (added unread: cve-pairs-blind-php-36 +8, -csharp-1 +6, -python-27 +2,
+   -python-nonhttp-2 +2, -javascript-27 +2, -javascript-nonhttp +1) and 38 open, each fix commit read on GitHub,
+   one parent each.
+   Accepted, 31: cve-pairs-csharp +11, the first C# cases (ShokoServer CVE-2023-43662, Ombi CVE-2023-32322,
+   domino GHSA-wh5g, Imprint-CMS GHSA-w6q6, DNN GHSA-9w72, SmartStoreNET GHSA-h45j, Umbraco GHSA-h2vq and
+   GHSA-2qjj, jellyfin CVE-2021-21402, Zr.Admin.NET GHSA-vcvg, mojoPortal GHSA-g6v8); cve-pairs-python +3 (DocsGPT
+   CVE-2024-31451, OnyxForum CVE-2022-31501, pgAdmin GHSA-vm26 ReDoS); cve-pairs-python-nonhttp +1 (OpenWebRX
+   GHSA-gmrg, radio messages into HTML); cve-pairs-javascript +4 (tapflow CVE-2026-155382, typebot CVE-2024-30264,
+   txtdot CVE-2024-41813, ExpressLRS Configurator CVE-2026-155993); cve-pairs-javascript-nonhttp +1 (tapflow
+   GHSA-fvpf, adb shell); cve-pairs-php +11.
+   Rejected, 7:
+   - stored data: LimeSurvey GHSA-rhrx (stored XSS), nukeviet GHSA-c9xg (the attach path is saved, deleted later),
+     JupyterLab GHSA-qm7h (a path from a link inside a rendered document, into a client-side contents URL);
+   - no request source: JupyterLab GHSA-w3jj (an imported settings file or language pack);
+   - no listed sink: rConfig CVE-2026-156017 (a value written into .env's content);
+   - over the size limit: hashview CVE-2026-156325 (143 lines; its fields are stored task data too);
+   - already in a suite, and an existing check made stricter: bolt GHSA-3xjf.
+   cve-pairs-python is 137 cases, 96 for 70%. cve-pairs-csharp (11) and cve-pairs-blind-csharp-1 (6) stay
+   deferred until there are C# rules.
