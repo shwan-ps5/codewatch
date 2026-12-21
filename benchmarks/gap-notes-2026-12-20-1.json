@@ -1,0 +1,250 @@
+{
+  "batch": "gap-notes-2026-12-20-1",
+  "status": "read 2026-12-21 (PLAN.md step 210)",
+  "method": "Rows 2-17 (data rows, i.e. the first 16 pieces of work) of ~/codewatch-research/gaps/misses.tsv at 06:30 on 2026-12-20, in file order: 7 Python rows (1 missed, 2 still-flagged, 4 recheck), 2 JavaScript rows (missed) and 7 PHP rows (missed). No survey, cluster or check-quotes row was in the file. For each missed/still-flagged row I fetched the fix commit and the files at its parent or at the fix commit that hold the source, the flagged line and the sink (bottle-auth controllers, Shakal-NG comments/polls/template_dynamicloader/common_utils, waline oauth.js, nextcloud UnsupportedBrowser.vue, EspoCRM PostFromImageUrl.php + UploadUrlService.php, AVideo checkConfiguration.php + submitIndex.php, Piwigo functions.inc.php + functions_mysqli.inc.php, pimcore CustomReportController.php + Adapter/Sql.php, OpenEMR eye_mag view.php + eye_mag_functions.php, Shaarli index.php, Moodle cohort/upload.php). For the four recheck rows I reopened the note named in detail (gap-notes-2026-12-13-2.json; for Fides the note it corrects, gap-notes-2026-11-29-2.json, and gap-notes-2026-11-29-1.json) and read the rules as they are now: catalog/codewatch/rules/python-web.yml (web-sources 22-384 including the @mcp.tool sources at 157-197, propagators 389-397, command-injection sinks 1113-1122, SQL sinks 1200-1262, path-traversal sinks 1262-1602, open-redirect sanitizers/sinks 2118-2270), javascript-taint.yml (search-params sources 84-85, redirect sinks 1037-1075) and php-web.yml (sources 23-90, SQL sinks 412-430, code-injection sinks 569-585, ssrf sinks 616-640, xss sinks 356-365), and docs/plan-log.md steps 172-173, 183, 191, 196 and 204-206 (the only rule changes after the notes' dates). Nothing was skipped; the notes are 16: 10 missed, 2 still-flagged, 4 recheck.",
+  "notes": [
+    {
+      "id": "GHSA-fc4f-qggq-6w34",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        89
+      ],
+      "category": "sink",
+      "source": "auth/controllers/user_controller.py:42,60-61 (fix parent) data = request.json; userid = data.get('userid'); groups = data.pop('groups') - a Bottle JSON body field, and the same route's <group_name> path parameter in group_controller.py:28",
+      "sink": "auth/controllers/user_controller.py:74-78 (fix parent) q = '''DELETE FROM groups WHERE userid='{userid}' AND name not in ({group_names})'''.format(userid=userid, group_names=','.join([\"'%s'\" % x for x in groups])); db.query(q) - SQL built by string formatting and run by dataset's db.query. The second path is auth/controllers/group_controller.py:35-36, where userids read back from the groups table are %-formatted into db.query(\"SELECT * FROM users WHERE userid IN (%s) \")",
+      "between": "the request body's userid and groups go straight into the format string; the fix replaces the formatting with :userid/:group_name placeholders and a params dict passed to db.executable.execute, in both controllers. codewatch's SQL sinks have $CUR.execute(...) but no dataset db.query(...), and the group path is second-order data read back from the groups table.",
+      "fix": "builds named :userid/:group_name placeholders and passes a params dict to db.executable.execute in get_group and update_user",
+      "probe": "from bottle import get, request, route\n\n@get('/groups/<group_name>')\ndef get_group(group_name):\n    rows = db.get_table('groups').find(name=group_name)\n    userids = [x['userid'] for x in rows if x['userid']]\n    users = db.query(\"SELECT * FROM users WHERE userid IN (%s)\" % ','.join(userids))\n    return {group_name: list(users)}\n\n@route('/users/<userid>', method=['POST', 'PUT'])\ndef update_user(userid):\n    data = request.json\n    groups = data.pop('groups')\n    q = (\"DELETE FROM groups WHERE userid='%s' AND name NOT IN (%s)\"\n         % (data['userid'], ','.join([\"'%s'\" % g for g in groups])))\n    db.query(q)\n    return {'status': 200}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-pwp5-q92q-2hmm",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        601
+      ],
+      "task": "still-flagged",
+      "flagged": "review: semgrep:python.django.security.injection.open-redirect.open-redirect@20",
+      "flagged_code": "template_dynamicloader/views.py:20 (fix commit) redirect_to = request.POST.get('next', reverse('home')) - the start of the finding's range; the redirect it feeds is :22 response = HttpResponseRedirect(redirect_to)",
+      "source": "template_dynamicloader/views.py:20 request.POST.get('next', reverse('home')) - a Django POST field",
+      "fix_check": "common_utils/url_utils.py:60-68 check_redirect_url() calls django.utils.http.url_has_allowed_host_and_scheme(url, allowed_hosts=[request.get_host()], require_https=request.is_secure()) and raises Http404 when it is false; template_dynamicloader/views.py:21 calls it between the source at :20 and the HttpResponseRedirect at :22. codewatch's open-redirect sanitizer only takes a project helper whose name ends safe_(url|redirect|next|target) (python-web.yml:2205-2206), so check_redirect_url is not taken as a check.",
+      "category": "check-unknown",
+      "probe": "from django.http import HttpResponseRedirect, Http404\nfrom django.utils.http import url_has_allowed_host_and_scheme\n\n\ndef check_redirect_url(url, request):\n    if not url_has_allowed_host_and_scheme(\n        url, allowed_hosts={request.get_host()}, require_https=request.is_secure()\n    ):\n        raise Http404('unsafe redirect')\n    return url\n\n\ndef change_style(request):\n    redirect_to = request.POST.get('next', '/')\n    check_redirect_url(redirect_to, request)\n    return HttpResponseRedirect(redirect_to)\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-fc4f-qggq-6w34",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        89
+      ],
+      "task": "still-flagged",
+      "flagged": "codewatch:codewatch.python.web.sql-injection@44,codewatch:codewatch.python.web.sql-injection@81",
+      "flagged_code": "auth/controllers/group_controller.py:44 (fix commit) users = db.executable.execute(q, params).fetchall() and auth/controllers/user_controller.py:81 (fix commit) db.executable.execute(q, params)",
+      "source": "auth/controllers/user_controller.py:42-61 (fix commit) data = request.json ... userid = data.get('userid'), groups = data.pop('groups'); the group path's values are userids read back from the groups table",
+      "fix_check": "the fix binds the values: group_controller.py:39-44 and user_controller.py:74-81 build q with :userid_N / :group_nameN placeholders from a params dict and call db.executable.execute(q, params). That is on the flagged path between the source and the execute, but the SQL rule has no sanitizer for a query whose placeholders are bound by a params argument; it still sees q assembled by concatenation at :43 / :80 and flags the execute.",
+      "category": "check-unknown",
+      "probe": "from bottle import route, request\n\n@route('/users/<userid>', method=['PUT'])\ndef update_user(userid):\n    data = request.json\n    groups = data.pop('groups')\n    params = {}\n    for i, group in enumerate(groups, 1):\n        params['group_name' + str(i)] = group\n    where = 'name NOT IN(:' + ',:'.join(params.keys()) + ')'\n    params['userid'] = data['userid']\n    q = 'DELETE FROM groups WHERE userid=:userid AND ' + where\n    db.executable.execute(q, params)\n    return {'status': 200}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-r25m-cr6v-p9hq",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        22
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-11-29-2.json",
+      "still_holds": "yes",
+      "explanation": "The path-traversal rule still reaches its sinks only within one function: its sinks include starlette.responses.FileResponse($PATH) and fastapi.responses.FileResponse($PATH) (python-web.yml:1586-1587, added for this case at PLAN.md step 22), and web-sources knows request.path_params through the bare request source, but the value is handed to match_route() and, on a miss, to get_path_to_admin_ui_file() (src/fides/api/ui.py:42), which returns package_path / ADMIN_UI_DIRECTORY / path; ui_file then goes to FileResponse(ui_file) at src/fides/api/main.py:180. The shared propagators (python-web.yml:389-397) cover only append/extend/insert/add/update/set/put/write, not a call's return value, so FileResponse's argument is never tainted. The lexical `ui_directory in path.parents` check in ui.py:134-141 is inside that helper, not at the call site. Steps 172-173, 191, 196 and 204-206 after the note change validators, redirects, Frappe and config, none this flow.",
+      "category": "functions",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-6x95-wq6m-qwpf",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        89,
+        943
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-13-2.json",
+      "still_holds": "yes",
+      "explanation": "The SQL rule's sinks (python-web.yml:1230-1261) are still the database clients' execute/executemany/executescript, raw()/extra(), sqlalchemy.text(), frappe.db.sql, pandas read_sql/read_sql_query, Prisma query_raw/execute_raw and pgAdmin's execute_*; GDAL/OGR's layer.SetAttributeFilter(...) is still not among them. The request source is known (web-sources route and query parameters), so the OGR SQL expression built at pygeoapi/provider/ogr.py:325-330 and :413 stays unreached. PLAN.md step 183 (2026-12-14) names this same sink; steps 191, 196 and 204-206 do not add it.",
+      "category": "sink",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-wwxm-35r5-c6vw",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        22
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-13-2.json",
+      "still_holds": "yes",
+      "explanation": "The value still crosses the ThreadPoolExecutor: build_repo_from_payload() (src/holocron/webhook.py:55-77) returns a Repository from the webhook body's repository.name/clone_url, on_push() hands it to the pool at src/holocron/__main__.py:101, and sync_one_repo() in src/holocron/mirror.py:41 joins repo.name into the mirror path and :83 runs git clone with source_url. The shared propagators (python-web.yml:389-397) hold no submit()/future edge, and no web source reads the BaseHTTPRequestHandler body directly (json.loads(body) is a source only in the NoSQL rule), so the path join and the git call are never reached. PLAN.md step 183 (2026-12-14) records the ThreadPoolExecutor submit as the lead; steps 191, 196 and 204-206 do not add it.",
+      "category": "functions",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-pr97-j7x2-gwp5",
+      "suite": "cve-pairs-python-nonhttp",
+      "cwe": [
+        77
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-13-2.json",
+      "still_holds": "no",
+      "explanation": "The source the note blamed is covered: web-sources has an @$MCP.tool / @$MCP.tool() source for text-typed tool parameters (python-web.yml:157-197), so dafoam_mcp_server.py:302-303 flow_field: str = 'p' and :418 log_file are request-equivalent input. What still stops the finding is the sink: command-injection's sinks (python-web.yml:1119-1125) take subprocess.$FUNC($CMD, ...) with the command as the call's own argument, but the tool builds bash_command as an f-string and runs subprocess.run(['bash', '-c', bash_command], ...) at :341 and :465; the shell command is an element of a list literal, which the shared propagators (python-web.yml:389-397) do not taint. PLAN.md step 183 (2026-12-14) names exactly this argv-list form; steps 191, 196 and 204-206 do not add it.",
+      "category": "sink",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-jw47-jvv7-774w",
+      "suite": "cve-pairs-javascript",
+      "cwe": [
+        601
+      ],
+      "category": "source",
+      "source": "packages/server/src/controller/oauth.js:7 (fix parent) const input = this.get() - a ThinkJS controller's request query object; input.redirect at :20, :34 and :50 is the attacker's destination",
+      "sink": "packages/server/src/controller/oauth.js:50 (fix parent) this.redirect(think.buildUrl(input.redirect, { token: result.token })) - ThinkJS's controller redirect; :23 this.redirect(...) wraps the same value into the OAuth state",
+      "between": "input.redirect is only checked for presence; the fix adds validateRedirect() (packages/server/src/utils/oauth-redirect.js), called on input.redirect at oauth.js:17-22, which accepts a root-relative path or an http(s) origin on serverUrl/secureDomains. codewatch's JS sources know req/request/ctx, not ThinkJS's this.get(); its redirect sinks know res/response/ctx/reply and location, not this.redirect.",
+      "fix": "validates input.redirect (relative path or allowlisted origin) before it goes into the OAuth state or is used as the redirect target",
+      "probe": "const BaseRest = require('./rest.js')\n\nmodule.exports = class OAuthController extends BaseRest {\n  static _REST = false\n\n  indexAction() {\n    const input = this.get()\n    const { oauthUrl } = this.config()\n    if (!input.code) {\n      const redirectUrl = think.buildUrl(`${this.ctx.serverURL}/api/oauth`, {\n        redirect: input.redirect,\n        type: input.type,\n      })\n      this.redirect(think.buildUrl(`${oauthUrl}/${input.type}`, { redirect: redirectUrl }))\n      return\n    }\n    if (input.redirect) {\n      this.redirect(think.buildUrl(input.redirect, { token: 'token' }))\n    }\n  }\n}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2023-35171",
+      "suite": "cve-pairs-javascript",
+      "cwe": [
+        601
+      ],
+      "category": "source",
+      "source": "core/src/views/UnsupportedBrowser.vue:141-143 (fix parent) const urlParams = new URLSearchParams(window.location.search); const redirectPath = Buffer.from(urlParams.get('redirect_url'), 'base64').toString() || '/' - the browser's own query string, held in a variable",
+      "sink": "core/src/views/UnsupportedBrowser.vue:144 (fix parent) window.location = redirectPath - the browser navigates to the decoded URL",
+      "between": "the fix only assigns when redirectPath starts with '/' and passes it through generateUrl() (fixed file :147-149). codewatch's src-search-params pattern is new URLSearchParams(...).get(...) in one expression (javascript-taint.yml:84-85); here URLSearchParams is stored in urlParams first and .get() is called on the variable, and the value then passes through Buffer.from(...).toString(). The window.location sink (javascript-taint.yml:1070) is known.",
+      "fix": "requires the decoded redirect_url to start with '/' and runs it through generateUrl()",
+      "probe": "const urlParams = new URLSearchParams(window.location.search)\nif (urlParams.has('redirect_url')) {\n  const redirectPath = Buffer.from(urlParams.get('redirect_url'), 'base64').toString() || '/'\n  window.location = redirectPath\n  return\n}\nwindow.location = generateUrl('/')\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2023-46736",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        918
+      ],
+      "category": "functions",
+      "source": "application/Espo/Tools/Attachment/Api/PostFromImageUrl.php:50-52 (fix parent) $data = $request->getParsedBody(); ... $url = $data->url ?? null - a Symfony request body field read in the attachment API action",
+      "sink": "application/Espo/Tools/Attachment/UploadUrlService.php:69,75,123,139-142 (fix parent) uploadImage($url) -> getImageDataByUrl($url) -> $opts[CURLOPT_URL] = $url; curl_setopt_array($ch, $opts); curl_exec($ch), with CURLOPT_FOLLOWLOCATION = true",
+      "between": "the url crosses PostFromImageUrl::process() into UploadUrlService::uploadImage() and getImageDataByUrl() in another class and file; the fix adds UrlCheck::isNotInternalUrl($url) at the top of uploadImage and stops curl following redirects. codewatch's PHP rules are interprocedural:false, and the sink (curl_setopt CURLOPT_URL) is in a different file from the request read.",
+      "fix": "checks that the URL's host and resolved addresses are not internal and stops curl following redirects",
+      "probe": "<?php\nclass PostFromImageUrl {\n    public function process($request) {\n        $data = $request->getParsedBody();\n        $url = $data->url ?? null;\n        (new UploadUrlService())->uploadImage($url);\n    }\n}\n\nclass UploadUrlService {\n    public function uploadImage(string $url): void {\n        $ch = curl_init();\n        curl_setopt($ch, CURLOPT_URL, $url);\n        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);\n        curl_exec($ch);\n    }\n}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-mv5w-wr5c-575p",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        94
+      ],
+      "category": "sink",
+      "source": "install/checkConfiguration.php:263 (fix parent) $_POST['systemRootPath'] - the install form's POST field; plugin/WWBNIndex/submitIndex.php:5 uses the same field",
+      "sink": "install/checkConfiguration.php:264 (fix parent) include ($_POST['systemRootPath'] . \"plugin/WWBNIndex/submitIndex.php\") and plugin/WWBNIndex/submitIndex.php:5 require_once ($_POST['systemRootPath'] . \"plugin/WWBNIndex/WWBNIndex.php\") - PHP includes a path the request chose",
+      "between": "the POST value is concatenated with a fixed suffix and included; the fix replaces it with __DIR__ . '/../' and __DIR__ . '/../../', so the include path is fixed",
+      "fix": "builds the include path from __DIR__ instead of the posted systemRootPath, in both files",
+      "probe": "<?php\n$systemRootPath = $_POST['systemRootPath'];\nif (file_exists($systemRootPath . 'plugin/WWBNIndex/submitIndex.php')) {\n    include($systemRootPath . 'plugin/WWBNIndex/submitIndex.php');\n}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2023-37270",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        89
+      ],
+      "category": "functions",
+      "source": "include/functions.inc.php:574-576 (fix parent) $user_agent = strip_tags($_SERVER['HTTP_USER_AGENT']) on a user login - the request's User-Agent header",
+      "sink": "include/functions.inc.php:621,625 (fix parent) 'user_agent' => $user_agent in the row, then mass_inserts(ACTIVITY_TABLE, array_keys($inserts[0]), $inserts); mass_inserts builds the SQL at include/dblayer/functions_mysqli.inc.php:544 $query .= \"'\".$insert[$dbfield].\"'\" and runs it with pwg_query($query) at :512",
+      "between": "the header is stripped of tags but not SQL-escaped; it crosses pwg_activity() into the mass_inserts() project helper and its pwg_query() wrapper in another file. The fix wraps it in pwg_db_real_escape_string() at the row build (:621). codewatch's SQL sinks have no pwg_query(), and the SQL string is assembled inside mass_inserts, a different function and file from the request read.",
+      "fix": "escapes user_agent with pwg_db_real_escape_string() before mass_inserts() builds the INSERT",
+      "probe": "<?php\nfunction mass_inserts($table, $fields, $rows) {\n    foreach ($rows as $row) {\n        $q = \"INSERT INTO $table (\" . implode(',', $fields) . \") VALUES ('\" . $row['user_agent'] . \"')\";\n        pwg_query($q);\n    }\n}\n\nfunction pwg_activity($object, $action) {\n    $user_agent = strip_tags($_SERVER['HTTP_USER_AGENT']);\n    $rows = [['object' => $object, 'user_agent' => $user_agent]];\n    mass_inserts('activity', array_keys($rows[0]), $rows);\n}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-vf7q-g2pv-jxvx",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        89
+      ],
+      "category": "functions",
+      "source": "bundles/AdminBundle/Controller/Reports/CustomReportController.php:392-393 (fix parent, chartAction) $sort = $request->get('sort'); $dir = $request->get('dir'); the same query values at :320-330 (dataAction) and :437-439 (createCsvAction), and the drill-down field at :362",
+      "sink": "models/Tool/CustomReport/Adapter/Sql.php:41,49 (fix parent) $order = ' ORDER BY ' . $db->quoteIdentifier($sort) . ' ' . $dir; $data = $db->fetchAllAssociative($baseQuery['data'] . $order) - $dir is unquoted; and :128 $havingParts[] = \"$field = \" . $db->quote($value) - the drill-down key is an identifier built from input",
+      "between": "the controller passes $sort/$dir/$filters/$drillDownFilters to $adapter->getData(), which lands in Sql::getData() and buildQueryString() in another class and file; the fix allowlists $dir to ASC/DESC (:41) and quoteIdentifier()s $field (:128). codewatch's SQL rule is interprocedural:false, so the request value is not followed across the adapter call.",
+      "fix": "allowlists the sort direction to ASC/DESC and quotes the drill-down field name with quoteIdentifier()",
+      "probe": "<?php\nclass ReportController {\n    public function chart($request, $adapter) {\n        $sort = $request->get('sort');\n        $dir = $request->get('dir');\n        return $adapter->getData($sort, $dir);\n    }\n}\n\nclass SqlAdapter {\n    public function getData($sort, $dir) {\n        $order = ' ORDER BY ' . $this->db->quoteIdentifier($sort) . ' ' . $dir;\n        $sql = 'SELECT * FROM report_data' . $order;\n        return $this->db->fetchAllAssociative($sql);\n    }\n}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-f6cm-3rv6-c7qf",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        79
+      ],
+      "category": "functions",
+      "source": "interface/forms/eye_mag/view.php:25 (fix parent) $form_id = $_REQUEST['id'] - a request parameter; $form_folder is the fixed 'eye_mag'",
+      "sink": "interface/forms/eye_mag/view.php:3296 and interface/forms/eye_mag/php/eye_mag_functions.php:3844 (fix parent) echo $form_folder.\"_\".$form_id.\"=\".$encounter inside the custom_report.php href attribute",
+      "between": "view.php echoes the raw value into an href at :3296; the same variable is also read by menu_overhaul_top() through global $form_id (functions.php:3806-3811) and echoed at :3844. The fix wraps each part in attr_url(). The function sink only sees a global, and codewatch's PHP rules are interprocedural:false, so menu_overhaul_top's echo has no source.",
+      "fix": "attr_url()s $form_folder, $form_id and $encounter in the custom_report link, in both the view and the menu function",
+      "probe": "<?php\n$form_id = $_REQUEST['id'];\n$form_folder = 'eye_mag';\n$encounter = 1;\n\nfunction menu_overhaul_top() {\n    global $form_folder, $form_id, $encounter;\n    echo '<a href=\"/custom_report.php?' . $form_folder . '_' . $form_id . '=' . $encounter . '\">Print</a>';\n}\n\nmenu_overhaul_top();\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-jgj8-6rfv-fv92",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        79
+      ],
+      "category": "template",
+      "source": "index.php:815,860 (fix parent) $filteringTags = isset($_GET['searchtags']) ? explode(' ', $_GET['searchtags']) : [] - the tag-filter query parameter",
+      "sink": "tpl/default/tag.cloud.html:29 (fix parent) value=\"{$search_tags}\" and the tag list template's same expression - RainTPL prints the variable into an attribute without escaping; index.php:843,873 passes 'search_tags' => implode(' ', $filteringTags)",
+      "between": "the request value is exploded and imploded into the template data; the fix escapes every tag with escape($filteringTags) before implode (index.php:843,873). codewatch's PHP XSS sinks are echo/print/printf in PHP code, not a template engine's {$var} output, so the RainTPL sink is unseen.",
+      "fix": "escapes every filtering tag with escape() before passing search_tags to the tag cloud and tag list templates",
+      "probe": "<?php\n$filteringTags = isset($_GET['searchtags']) ? explode(' ', $_GET['searchtags']) : [];\n$data = ['search_tags' => implode(' ', $filteringTags)];\n// tag.cloud.html: <input type=\"text\" name=\"searchtags\" value=\"{$search_tags}\">\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-5xp2-rv4h-mm2q",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        601
+      ],
+      "category": "source",
+      "source": "cohort/upload.php:31 (fix parent) $returnurl = optional_param('returnurl', '', PARAM_URL) - Moodle's request-parameter reader",
+      "sink": "cohort/upload.php:61-68 (fix parent) if ($returnurl) { $returnurl = new moodle_url($returnurl); } ... if ($uploadform->is_cancelled()) { redirect($returnurl); } - an external URL becomes the redirect target",
+      "between": "the POST/GET value is wrapped in moodle_url and passed to redirect() on cancel; the fix removes the returnurl parameter and always redirects to /cohort/index.php. codewatch's PHP sources list the framework request objects and superglobals, not Moodle's optional_param()/required_param(), so the value is never tainted.",
+      "fix": "drops the returnurl parameter and always redirects to the cohort index",
+      "probe": "<?php\n$returnurl = optional_param('returnurl', '', PARAM_URL);\nif ($returnurl) {\n    $returnurl = new moodle_url($returnurl);\n} else {\n    $returnurl = new moodle_url('/cohort/index.php');\n}\nif ($uploadform->is_cancelled()) {\n    redirect($returnurl);\n}\n",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_d6ddb64ccffembWjS3y7rRwyPr",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 5,
+    "turns": 80,
+    "tool_calls": 92,
+    "tool_errors": 2,
+    "chars_read": 415547,
+    "tokens": {
+      "input": 397899,
+      "cache_read": 11665108,
+      "output": 63716,
+      "reasoning": 0
+    },
+    "usd": 0.133
+  }
+}

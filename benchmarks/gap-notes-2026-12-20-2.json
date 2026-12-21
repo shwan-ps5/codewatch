@@ -1,0 +1,179 @@
+{
+  "batch": "gap-notes-2026-12-20-2",
+  "status": "read 2026-12-21 (PLAN.md step 210)",
+  "method": "All 11 data rows of ~/codewatch-research/gaps/misses.tsv at 07:30 on 2026-12-20, in file order: 1 check-quotes row (Python) and 10 missed rows (8 PHP, 2 python-web). The check-quotes row was checked against the missed bottle-auth entry in gap-notes-2026-12-20-1.json, the fix commit 99cfbcc and the parent files auth/controllers/user_controller.py and group_controller.py. For each missed row I fetched the fix commit's diff and the files at its parent that hold the source and the sink: roundcube photo.inc; forkcms base.php and backend.js; mantisbt bug_change_status_page.php; moodle mod/lti/service.php; microweber OrderController.php and the order_filtering Blade partial; TYPO3 Field.html; Cacti settings.php; fossology admin-config.php and common-db.php; maloja server.py and error.jinja; oncall oncall.js. No survey or cluster row was in the file. For forkcms the template consuming the assigned highlight variable is not in this commit, so its sink is given as the browser-side selector and the note is unsure.",
+  "notes": [
+    {
+      "id": "GHSA-fc4f-qggq-6w34",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        89
+      ],
+      "task": "check-quotes",
+      "checks": "gap-notes-2026-12-20-1.json",
+      "source": "ok",
+      "sink": "ok",
+      "between": "ok",
+      "fix": "ok",
+      "category": "ok",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-w7xj-f8mh-628v",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        22
+      ],
+      "category": "source",
+      "source": "program/steps/addressbook/photo.inc:84 (fix parent) $alt_img = rcube_utils::get_input_value('_alt', rcube_utils::INPUT_GPC) - a GET/POST parameter read through Roundcube's request helper",
+      "sink": "program/steps/addressbook/photo.inc:85 (fix parent) $data = file_get_contents($alt_img); the bytes are then echoed as the image at :94 echo $data ? $data : file_get_contents('program/resources/blank.gif')",
+      "between": "the only check is is_file($alt_img) on the same line, which tests that the path exists rather than that it stays inside a photo directory; the value is not a stored one, it comes straight from the request. The fix deletes the whole alt-image block, and program/steps/mail/show.inc stops sending _alt.",
+      "fix": "removes the _alt fallback that opened an arbitrary local path in photo.inc",
+      "probe": "<?php\n$alt = rcube_utils::get_input_value('_alt', rcube_utils::INPUT_GPC);\nif ($alt && is_file($alt)) {\n    $data = file_get_contents($alt);\n}\nheader('Content-Type: image/png');\necho $data;\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-v3fg-x8jw-m974",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        79
+      ],
+      "category": "front-end",
+      "source": "backend/core/js/backend.js:1210 (fix parent) var highlightId = utils.url.getGetValue('highlight'); and backend/core/engine/base.php:75 foreach((array) $_GET as $key => $value) $this->parameters[$key] = $value; - the highlight query parameter, read both server-side into the action parameters and client-side from the URL",
+      "sink": "backend/core/js/backend.js:1216-1228 (fix parent) var selector = '#'+ highlightId; ... $(selector).effect(\"highlight\", {}, 5000); - the request value is concatenated into a jQuery selector on the backend page",
+      "between": "server-side, getParameter('highlight') returns the $_GET value unchanged through SpoonFilter::getValue (base.php:203-210) and base.php:158 assigns it to the Smarty variable highlight; the fix wraps that assignment in strip_tags(). The browser-side flow reads the same URL parameter in backend.js and builds the selector there, so the PHP method hop and the separate JavaScript read are two gaps; no template in this commit consumes the assigned highlight variable, which is why the sink above is the browser one.",
+      "fix": "wraps the highlight parameter in strip_tags() before assigning it to the template in backend/core/engine/base.php",
+      "probe": "<script>\nvar q = new URLSearchParams(window.location.search).get('highlight');\nvar selector = '#' + q;\n$(selector).effect('highlight', {}, 5000);\n</script>\n",
+      "confidence": "unsure"
+    },
+    {
+      "id": "GHSA-hqqm-h2rx-86ch",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        79
+      ],
+      "category": "source",
+      "source": "bug_change_status_page.php:81 (fix parent) $f_change_type = gpc_get_string( 'change_type', BUG_UPDATE_TYPE_CHANGE_STATUS ); - a request parameter read through MantisBT's gpc helper",
+      "sink": "bug_change_status_page.php:157 (fix parent) <input type=\"hidden\" name=\"action_type\" value=\"<?php echo $f_change_type; ?>\" /> - the value is echoed into an HTML attribute without encoding",
+      "between": "the value is used in the access checks at :89-95 and then printed unchanged in the form; the fix wraps the echo in string_attribute()",
+      "fix": "encodes $f_change_type with string_attribute() before printing the hidden action_type input",
+      "probe": "<?php\n$change_type = gpc_get_string('change_type', 'status');\n?>\n<input type=\"hidden\" name=\"action_type\" value=\"<?php echo $change_type; ?>\" />\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-xmwv-mqh8-4xgw",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        611
+      ],
+      "category": "sink",
+      "source": "mod/lti/service.php:35 (fix parent) $rawbody = file_get_contents(\"php://input\"); - the LTI POST body",
+      "sink": "mod/lti/service.php:61 (fix parent) $xml = new SimpleXMLElement($rawbody); - the request XML is parsed with the libxml entity loader left on",
+      "between": "the body is signature-checked first (lti_verify_message at :55), but the parser is called on the raw body; the fix disables the entity loader with libxml_disable_entity_loader(true) and parses with simplexml_load_string()",
+      "fix": "turns off the libxml entity loader and parses the body with simplexml_load_string()",
+      "probe": "<?php\n$raw = file_get_contents('php://input');\n$xml = new SimpleXMLElement($raw);\necho $xml->asXML();\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-6346-5r4h-ff5x",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        79
+      ],
+      "category": "template",
+      "source": "src/MicroweberPackages/Order/Http/Controllers/Admin/OrderController.php:19 (fix parent) $productKeyword = $request->get('productKeyword', false); - a query parameter",
+      "sink": "src/MicroweberPackages/Order/resources/views/admin/orders/partials/order_filtering.blade.php:161 (fix parent) placeholder: \"<?php if ($productKeyword) { echo $productKeyword; } else { _e(\"Search by products...\"); }?>\", - the value is echoed inside a JavaScript string in the Blade partial",
+      "between": "the controller passes productKeyword to the view at OrderController.php:93; the partial echoes it raw in the autoComplete placeholder while other uses of the same variable go through {{ }}. The fix wraps this echo in xss_clean().",
+      "fix": "escapes the productKeyword placeholder with xss_clean() in the Blade partial",
+      "probe": "<?php $keyword = $request->get('keyword', ''); ?>\n<script>\nvar ac = new AutoComplete({\n  element: '#search',\n  placeholder: \"<?php echo $keyword; ?>\"\n});\n</script>\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-v8m4-3w37-ghxx",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        79
+      ],
+      "category": "template",
+      "source": "typo3/sysext/form/Resources/Private/Frontend/Partials/Field/Field.html:13 (fix parent) {formvh:translateElementError(element: element, error: error)} - the validation error text for the submitted field, rendered inside <f:format.raw> at :8",
+      "sink": "typo3/sysext/form/Resources/Private/Frontend/Partials/Field/Field.html:13 (fix parent) the same view-helper output is written into the page unescaped inside the f:format.raw block",
+      "between": "the error comes from the form's validationResults for the submitted value; the fix wraps the translateElementError() result in <f:format.htmlspecialchars>",
+      "fix": "escapes the translated validation error with f:format.htmlspecialchars",
+      "probe": "<f:form.validationResults for=\"{form.identifier}\">\n  <f:format.raw>\n    <f:for each=\"{validationResults.errors}\" as=\"error\">\n      {formvh:translateElementError(element: element, error: error)}\n    </f:for>\n  </f:format.raw>\n</f:form.validationResults>\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2024-30268",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        79
+      ],
+      "category": "source",
+      "source": "settings.php:66 (fix parent) get_request_var('filter') - the settings search filter from the request",
+      "sink": "settings.php:66 (fix parent) print '<td><input type=\"text\" size=\"25\" id=\"filter\" value=\"' . get_request_var('filter') . '\"></td>'; - the value is printed into the value attribute without htmlspecialchars",
+      "between": "no encoding lies between the request read and the print; the fix reads filter through get_filter_request_var('filter', FILTER_CALLBACK, sanitize_search_string) at :32 and escapes the output with html_escape_request_var('filter')",
+      "fix": "sanitizes the filter input and escapes it with html_escape_request_var() when printing the search box",
+      "probe": "<?php\n$filter = get_request_var('filter');\nprint '<input type=\"text\" id=\"filter\" value=\"' . $filter . '\">';\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-7hrc-f2hg-5rgj",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        79
+      ],
+      "category": "source",
+      "source": "src/www/ui/admin-config.php:132 (fix parent) $newarray = GetParm(\"new\", PARM_RAW); - the submitted configuration values through FOSSology's request helper",
+      "sink": "src/www/ui/admin-config.php:186 (fix parent) echo \"<script>alert('$warning_msg');</script>\"; where $warning_msg is built at :184-185 from $VarValue, the submitted value; the same pattern repeats at :189-190",
+      "between": "the foreach at :159 takes each $VarValue from $newarray; an invalid value is formatted into the translated warning and echoed inside a script element. The fix calls htmlspecialchars($VarValue) inside both warning strings; the same commit escapes $sql at src/lib/php/common-db.php:198",
+      "fix": "htmlspecialchars() on $VarValue in the two warning messages (and on $sql in DBCheckResult)",
+      "probe": "<?php\n$new = GetParm('new', PARM_RAW);\nforeach ($new as $name => $value) {\n    $msg = \"Error: $name is $value\";\n    echo \"<script>alert('$msg');</script>\";\n}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-4h72-34j6-j8x7",
+      "suite": "cve-pairs-python-frontend",
+      "cwe": [
+        79
+      ],
+      "category": "template",
+      "source": "maloja/server.py:196,213,216 (fix parent) jinja_page(name) uses the route's name for the template and abort(404, f\"Not found: '{name}'\") - the URL path segment becomes the error body",
+      "sink": "maloja/web/jinja/error.jinja:11-12 (fix parent) <h1>{{ error_desc }}</h1><br/> {{ error_full_desc }} - the error body is rendered without escaping",
+      "between": "customerror() at maloja/server.py:60-75 passes error.body to error_full_desc; the Jinja environment renders error.jinja without autoescaping these two expressions. The fix appends | e to both.",
+      "fix": "adds the | e filter to error_desc and error_full_desc in error.jinja",
+      "probe": "from bottle import route, abort\n\n@route('/<name>')\ndef page(name):\n    abort(404, \"Not found: '%s'\" % name)\n\n# error.jinja:\n# <h1>{{ error_desc }}</h1>\n# {{ error_full_desc }}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-rfw2-x9f8-2f6m",
+      "suite": "cve-pairs-python-frontend",
+      "cwe": [
+        79
+      ],
+      "category": "front-end",
+      "source": "src/oncall/ui/static/js/oncall.js:540-566 (fix parent) the typeahead Bloodhound remote sends ?keyword=%QUERY, so resp.query is the text typed into the search box",
+      "sink": "src/oncall/ui/static/js/oncall.js:582,586,607,629 (fix parent) return '<div class=\"tt-see-all\"><a href=\"/query/' + resp.query + '/teams\" ...>' and return '<h4> No results found for \"' + resp.query + '\" </h4>' - the query is concatenated into HTML that typeahead inserts",
+      "between": "resp.query goes straight into the footer and empty template strings of the teams, services and users sources; the fix wraps it in Handlebars.escapeExpression() and encodeURIComponent()",
+      "fix": "escapes resp.query with Handlebars.escapeExpression() (and encodeURIComponent() in the href) in the typeahead templates",
+      "probe": "<script>\n$('#search').typeahead(null, {\n  name: 'items',\n  source: new Bloodhound({\n    remote: { url: '/search?keyword=%QUERY', wildcard: '%QUERY' }\n  }),\n  templates: {\n    footer: function(resp) {\n      return '<a href=\"/query/' + resp.query + '\">See all results for ' + resp.query + '</a>';\n    }\n  }\n});\n</script>\n",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_d6da464d7ffeBRIWiQG0Oo9fCT",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 7,
+    "turns": 49,
+    "tool_calls": 58,
+    "tool_errors": 1,
+    "chars_read": 301698,
+    "tokens": {
+      "input": 279997,
+      "cache_read": 5249702,
+      "output": 42178,
+      "reasoning": 0
+    },
+    "usd": 0.083
+  }
+}
