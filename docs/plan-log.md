@@ -3634,3 +3634,11 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    every week or two from the Monday routine (CLAUDE.md "Releases"). The 2026-12-20 nightly (148b9e8, steps
    196-203) was clean: 419 tests passed, the suites moved only by added cases (cve-pairs-python 85/134 verdict,
    cve-pairs-php 112/478), and the apps' vulnerability findings were unchanged from 2026-12-19.
+
+208. **CI self-check red since step 203's push** (2026-12-21). Every "codewatch checks itself" run from 148b9e8
+   (2026-12-20 00:28) failed, on detection-gaps and on both runners' pull requests: `check --all --strict` found
+   step 201's made-up machineKey in tests/test_dotnet_config.py as a hex high-entropy secret (and, from step 205
+   until 35f8713, a log line as a secret keyword). The pre-commit hook blocks only on changed lines, and the
+   finding sat on a continuation line of the fixture. The fake keys are now constants with `# pragma: allowlist
+   secret` and a comment saying they're made up; the full strict check passes locally. Lesson: after adding test
+   fixtures shaped like secrets, run `codewatch check --all --strict` (or watch CI) before calling a push done.
