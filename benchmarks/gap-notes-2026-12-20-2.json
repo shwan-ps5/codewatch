@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2026-12-20-2",
-  "status": "research only: not read yet",
+  "status": "read 2026-12-21 (PLAN.md step 210)",
   "method": "All 11 data rows of ~/codewatch-research/gaps/misses.tsv at 07:30 on 2026-12-20, in file order: 1 check-quotes row (Python) and 10 missed rows (8 PHP, 2 python-web). The check-quotes row was checked against the missed bottle-auth entry in gap-notes-2026-12-20-1.json, the fix commit 99cfbcc and the parent files auth/controllers/user_controller.py and group_controller.py. For each missed row I fetched the fix commit's diff and the files at its parent that hold the source and the sink: roundcube photo.inc; forkcms base.php and backend.js; mantisbt bug_change_status_page.php; moodle mod/lti/service.php; microweber OrderController.php and the order_filtering Blade partial; TYPO3 Field.html; Cacti settings.php; fossology admin-config.php and common-db.php; maloja server.py and error.jinja; oncall oncall.js. No survey or cluster row was in the file. For forkcms the template consuming the assigned highlight variable is not in this commit, so its sink is given as the browser-side selector and the note is unsure.",
   "notes": [
     {
