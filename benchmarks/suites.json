@@ -3784,6 +3784,20 @@
             "src/api/src/graphql/resolvers",
             "src/api/src/library"
           ]
+        },
+        {
+          "id": "CVE-2018-25446",
+          "cve": "CVE-2018-25446",
+          "repo": "https://github.com/remy/servedir.git",
+          "fix": "6fffea7be9660b6449fcc498ab9a45c25f0a3077",
+          "cwe": [
+            22
+          ],
+          "license": "NOASSERTION",
+          "summary": "Servedir before 1.0.1 path traversal in lib/servedir.js lets unauthenticated attackers read files outside the served root",
+          "scope": [
+            "lib"
+          ]
         }
       ]
     },
@@ -14787,6 +14801,35 @@
             "backend/models",
             "common/models"
           ]
+        },
+        {
+          "id": "CVE-2026-48730",
+          "cve": "CVE-2026-48730",
+          "repo": "https://github.com/glpi-project/glpi-inventory-plugin.git",
+          "fix": "23a0e812e358f672528fbc74cd18b308c1c420e6",
+          "cwe": [
+            79
+          ],
+          "license": "NOASSERTION",
+          "summary": "GLPI Inventory plugin: reflected XSS in the task job AJAX parameter",
+          "scope": [
+            "inc"
+          ]
+        },
+        {
+          "id": "GHSA-h4wf-3gfj-96m7",
+          "cve": "CVE-2026-159162",
+          "repo": "https://github.com/opendcim/openDCIM.git",
+          "fix": "9118a173e21b93d3110312ecbd436ccc7808d44b",
+          "cwe": [
+            89
+          ],
+          "license": "NOASSERTION",
+          "summary": "openDCIM: unquoted PanelPole2 property in PowerDistribution::UpdatePDU() (SQL injection)",
+          "scope": [
+            "classes",
+            "."
+          ]
         }
       ]
     },
@@ -21078,6 +21121,48 @@
           "scope": [
             "src/Utils"
           ]
+        },
+        {
+          "id": "CVE-2026-149541",
+          "cve": "CVE-2026-149541",
+          "repo": "https://github.com/etruel/wpematico.git",
+          "fix": "bc0465f4056fe3ab67237d754d634368e460b5b7",
+          "cwe": [
+            79
+          ],
+          "license": "GPL-2.0",
+          "summary": "WPeMatico RSS Feed Fetcher <= 2.9.3 - Authenticated (Contributor+) Stored Cross-Site Scripting via 'cron' Parameter",
+          "scope": [
+            "includes"
+          ]
+        },
+        {
+          "id": "CVE-2026-50537",
+          "cve": "CVE-2026-50537",
+          "repo": "https://github.com/pluginsGLPI/fields.git",
+          "fix": "999e1c157a4cb3f944a2b08571a24d9df1d138af",
+          "cwe": [
+            79
+          ],
+          "license": "GPL-2.0",
+          "summary": "Fields (GLPI plugin): stored XSS through an additional-field block label in the Translation tab",
+          "scope": [
+            "inc"
+          ]
+        },
+        {
+          "id": "CVE-2026-157162",
+          "cve": "CVE-2026-157162",
+          "repo": "https://github.com/pkp/pkp-lib.git",
+          "fix": "b02a51381dba9f91898eacc563b4b7bca82f0775",
+          "cwe": [
+            601
+          ],
+          "license": "GPL-3.0",
+          "summary": "pkp-lib LoginHandler: open redirect via the redirectUrl request parameter (CVE-2026-157162)",
+          "scope": [
+            "pages/login"
+          ]
         }
       ]
     },
@@ -21765,6 +21850,48 @@
           "scope": [
             "mycodo/mycodo_flask"
           ]
+        },
+        {
+          "id": "GHSA-j6gq-jchg-q883",
+          "cve": "CVE-2026-155389",
+          "repo": "https://github.com/fireshare-app/fireshare.git",
+          "fix": "b1318cf92d561f3c915c89331a90f0283cd64895",
+          "cwe": [
+            90
+          ],
+          "license": "GPL-3.0",
+          "summary": "Unauthenticated LDAP Injection in app/server/fireshare/auth.py",
+          "scope": [
+            "app/server/fireshare"
+          ]
+        },
+        {
+          "id": "CVE-2026-157896",
+          "cve": "CVE-2026-157896",
+          "repo": "https://github.com/haiwen/seahub.git",
+          "fix": "ccb1b96b4f2a6ca48f8a3d2f6169f5725c9f2f97",
+          "cwe": [
+            79
+          ],
+          "license": "Apache-2.0",
+          "summary": "Seahub 13.0.30 through 13.0.32 and 14.0.11 through 14.0.12 contains a stored cross-site scripting vulnerability in SeadocDownloadImage that serves uploaded assets with guessed Content-Type and no X-Content-Type-Options header. Authenticated users or anonymous edit share link holders can upload assets named like javascript:recording.html?.png, served as text/html, to execute script in viewers' sessions including administrators.",
+          "scope": [
+            "seahub/seadoc"
+          ]
+        },
+        {
+          "id": "GHSA-3mh9-m7q7-5jm2",
+          "cve": "CVE-2026-158949",
+          "repo": "https://github.com/ZhuLinsen/daily_stock_analysis.git",
+          "fix": "c7f01cf6adc849e9dcf097a7efcaf94eb6cf5500",
+          "cwe": [
+            22
+          ],
+          "license": "NOASSERTION",
+          "summary": "Path traversal in the SPA fallback route of daily_stock_analysis",
+          "scope": [
+            "api"
+          ]
         }
       ]
     },
@@ -21832,6 +21959,22 @@
           "summary": "Fix XSS reported by Yohann / @2xyo",
           "scope": [
             "templates"
+          ]
+        },
+        {
+          "id": "GHSA-6wcg-fr6r-q2m5",
+          "cve": "CVE-2026-157293",
+          "repo": "https://github.com/doobidoo/mcp-memory-service.git",
+          "fix": "85aac3280286f00136480e9dc3eb647602e3f0dc",
+          "cwe": [
+            79
+          ],
+          "license": "Apache-2.0",
+          "summary": "mcp-memory-service's metadata-only memory update skips memory_type validation, so stored HTML renders into the operator's dashboard modal",
+          "scope": [
+            "src/mcp_memory_service/server/handlers",
+            "src/mcp_memory_service/web/api",
+            "src/mcp_memory_service/web/static"
           ]
         }
       ]
