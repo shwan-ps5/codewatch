@@ -3685,8 +3685,8 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    198); Frappe and FastAPI redirect sources and sinks (steps 191, 196); the raising-validator check (step 172);
    and the upkeep between.
 
-212. **Research batches 2026-12-21 new-3 to 2026-12-23 new-9 reviewed** (2026-12-24, PR #58; 30 batches, to 2026-12-24 new). Nightlies
-   2026-12-22 to 2026-12-24 all measured 1b8a640 (v0.2.0): tests passed; cve-pairs-python 88 of 137, 13 still
+212. **Research batches 2026-12-21 new-3 to 2026-12-24 new reviewed** (2026-12-24, PR #58; 30 batches).
+   Nightlies 2026-12-22 to 2026-12-24 all measured 1b8a640 (v0.2.0): tests passed; cve-pairs-python 88 of 137, 13 still
    flagged on the 24th (GHSA-9f2v's fix went quiet, three path-traversal lines in its before); cve-pairs-php 116
    of 489, GHSA-5q3h missed on the 24th (the f6cm/5q3h shuffle of step 209 again); the two JS non-HTTP cases that
    failed to fetch on the 21st scored on the 22nd. netbox's seven dcim/views.py open redirects came back on the
@@ -3707,3 +3707,27 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    - over the size limit: vulnerability-lookup GHSA-mhxq (5 source files);
    - an existing escape corrected: MISP GHSA-3mgv (the request path was already json_encode()d into the script;
      the fix changes the flags).
+
+213. **Gap notes 2026-12-22-1 to 2026-12-24-1 read** (2026-12-24, PR #59; 6 files, 52 notes). The weekly Python
+   cluster (63 misses in 11 groups) still has following values into helpers and across files as its biggest group
+   (19 cases), then sink forms (12), sources (9) and weak validators taken as checks (5). 33 rechecks hold; two
+   say a re-scan should find the case, Horizon GHSA-f8fh and GHSA-j72v, but both are still missed on the before
+   side with the current rules (devtools.py cases, step 215's baseline), as step 171 found for j72v. New notes
+   for the JS and PHP cases step 209 added: most are values crossing into another function or file (tapflow,
+   ExpressLRS, the PHP rna model and show404()), a router.query redirect in a React effect (typebot), and a
+   LimeSurvey template parameter. Leads only; none acted on.
+
+214. **Dependency alerts in tools/** (2026-12-24). Dependabot's semver 7.8.5 to 7.8.6 (PR #57, ReDoS in range
+   parsing) merged; postcss-selector-parser 7.1.7 to 7.2.1 (quadratic selector parsing; stylelint's) by `npm
+   update`, the same maintainer's release of 2026-11-12, which also drops cssesc. Both are the analyzers' own
+   tooling, not what codewatch reports.
+
+215. **Open redirect: a view's own return-URL method given the request** (2026-12-24). netbox's seven
+   dcim/views.py open redirects (a clean app; there whenever Semgrep finishes the file, step 168, back on
+   2026-12-24) are redirect(self.get_return_url(request)): NetBox's GetReturnURLMixin takes the request's
+   return_url only after url_has_allowed_host_and_scheme, else the object's or the app's own page, and Django's
+   get_redirect_url() checks the same way. The taint was only the request object passed in. New sanitizer in
+   `codewatch.python.web.open-redirect`: self.get_*(return|redirect|success|next)_url(request or self.request,
+   ...). A value read from the request first and passed in stays tainted, and so does a helper of another name.
+   The 22 open Python CWE-601 cases score the same before and after (devtools.py cases); dcim/views.py goes from
+   7 findings to none. Test: test_a_views_own_return_url_method_given_the_request.

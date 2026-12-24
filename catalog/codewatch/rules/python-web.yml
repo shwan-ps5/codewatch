@@ -2204,6 +2204,16 @@ rules:
       - patterns:
           - pattern: $SAFE(...)
           - metavariable-regex: {metavariable: $SAFE, regex: '(?i)^(.*\.)?_*(\w+_)?safe_(\w+_)?(url|redirect|next|target)$'}
+      # A class-based view's own return-URL method handed the whole request: Django's RedirectURLMixin
+      # get_redirect_url() and NetBox's GetReturnURLMixin.get_return_url(request) take the request's value only
+      # after url_has_allowed_host_and_scheme, else one of the app's own pages. The taint here is only that the
+      # request object went in (netbox's dcim/views.py, seven redirect(self.get_return_url(request)) findings).
+      # A value read from the request first and then passed in stays tainted.
+      - patterns:
+          - pattern-either:
+              - pattern: self.$GET(request, ...)
+              - pattern: self.$GET(self.request, ...)
+          - metavariable-regex: {metavariable: $GET, regex: '^get_(\w+_)?(return|redirect|success|next)_url$'}
       # python3-saml's login()/logout() return the identity provider's URL from the SAML settings; return_to only
       # goes into its RelayState, which the assertion consumer redirects to later (MobSF GHSA-8m9j at its fix:
       # redirect(auth.login(return_to=redirect_url)), auth from init_saml_auth(req) built of the request).

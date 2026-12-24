@@ -152,10 +152,10 @@ Housekeeping:
 - Rule exclusions (step 160): `python-web.yml` has over 130 `pattern-not*` clauses, many for one case. Prefer a
   shared anchor or an analysis-copy rewrite to a new one (docs/writing-rules.md). Shrinking the existing ones is
   open.
-- Released (step 161): `codewatch-scan` 0.1.0 (alpha) on PyPI since 2026-11-29, from tag `v0.1.0` (95b17d9).
-  Next releases only when the maintainer asks (CLAUDE.md, "Releases").
+- Released (steps 161, 211): `codewatch-scan` 0.2.0 on PyPI since 2026-12-21, from tag `v0.2.0` (1b8a640); 0.1.0
+  was 2026-11-29. Next by the cadence of step 207 (CLAUDE.md, "Releases"): every week or two from the Monday routine.
 - App scans can lose findings to Semgrep timeouts (step 168): netbox's dcim/views.py lost 7 open redirects on
-  2026-12-02 with nothing changed. The nightly now lists "Semgrep gave up" notes under "gone". If they recur,
+  2026-12-02 with nothing changed (they were false alarms, gone since step 215). The nightly now lists "Semgrep gave up" notes under "gone". If they recur,
   give app scans the focus timeout or measure what that costs in time. The
   notes are listed only for apps that lost findings (step 173).
 - Node analyzers (step 169): cross-spawn 7.0.6 has a Windows-only advisory (GHSA-ghv9); move to 7.1.x once it

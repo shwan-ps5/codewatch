@@ -4717,3 +4717,35 @@ def test_frappe_redirect_location_flag(tmp_path):
         ("login.py", 9, "open-redirect", "vulnerability"),
         ("login.py", 14, "open-redirect", "vulnerability"),
     }
+
+
+def test_a_views_own_return_url_method_given_the_request(tmp_path):
+    """From netbox's dcim/views.py (a clean app, seven open redirects when Semgrep finished the file): NetBox's
+    GetReturnURLMixin.get_return_url(request) and Django's get_redirect_url() take the request's value only once
+    url_has_allowed_host_and_scheme passes, so redirecting to what they return is not open. A value read from the
+    request and handed to such a method, or to a helper of another name, still is."""
+    if not Semgrep().available():
+        pytest.skip("semgrep not installed")
+    found = semgrep_findings(tmp_path, {
+        "views.py": (
+            "from django.shortcuts import redirect\n"
+            "from django.views.generic import View\n\n"
+            "from utilities.views import GetReturnURLMixin\n\n\n"
+            "class BulkDisconnectView(GetReturnURLMixin, View):\n"
+            "    def post(self, request):\n"
+            "        return_url = self.get_return_url(request)\n"
+            "        return redirect(return_url)\n\n\n"
+            "class InstallView(GetReturnURLMixin, View):\n"
+            "    def post(self, request, pk):\n"
+            "        return redirect(self.get_return_url(request, pk))\n\n\n"
+            "class NextView(GetReturnURLMixin, View):\n"
+            "    def post(self, request):\n"
+            "        return redirect(self.get_return_url(request.GET['next']))\n\n\n"
+            "class OtherView(View):\n"
+            "    def post(self, request):\n"
+            "        return redirect(self.pick_target(request))\n"),
+    })
+    assert found == {
+        ("views.py", 20, "open-redirect", "vulnerability"),
+        ("views.py", 25, "open-redirect", "vulnerability"),
+    }
