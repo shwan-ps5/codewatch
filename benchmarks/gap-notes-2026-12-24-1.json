@@ -1,0 +1,65 @@
+{
+  "batch": "gap-notes-2026-12-24-1",
+  "status": "research only: not read yet",
+  "method": "All 3 data rows of ~/codewatch-research/gaps/misses.tsv at 06:30 on 2026-12-24, in file order: 2 recheck rows for cve-pairs-python (CVE-2025-53908, CVE-2022-46151) and 1 missed row for cve-pairs-php (GHSA-5q3h-h9wm-jx4g); all were taken, so none are left for the next run. For each case the fix commit's diff was read (gh api repos/O/R/commits/SHA) and the parent-side files whole or in the relevant part (gh api repos/O/R/contents/PATH?ref=PARENT, raw): backend/endpoints/raw.py whole, oauth_auth.py and okta_auth.py whole, view.php whole, a_issue.php head and the pid reads, and eye_mag_functions.php menu_overhaul_top. For the rechecks the note named in detail (gap-notes-2026-12-17-2.json) and the earlier missed note behind it (gap-notes-2026-12-17-1.json) were read, then the rules as they are now: catalog/codewatch/rules/python-web.yml (the shared web-sources at :22-387, the path-traversal FileResponse sinks at :1582-1587, and the XSS rule's decorator gate at :1759-1770 with its return sinks at :1777-1800) and php-web.yml (sources, the numeric and empty() sanitizers, echo/print sinks), plus docs/plan-log.md steps since 2026-12-17 that name these cases or rules (191, 193, 196; the python-web.yml commits since the note are 49329b7, d479e43 and df0178f, none on these parts). For the PHP case the rule's own findings on that case in the cve-pairs-php scan record (non-blind) were compared with the code: it reports $pid at view.php:267 and other variables later in the file but nothing at :718, :1259 or :1261, which is the evidence the note's between field describes; to rule out the file's extract() and dynamic-variable writes as the cause, view.php was also fetched at CVE-2026-24847's parent (a29c0f7, 2026-12-24, gh api .../contents) and compared: it keeps both writes and the rule reports $pid there at :1216/:1223.",
+  "notes": [
+    {
+      "id": "CVE-2025-53908",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        26
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-17-2.json",
+      "still_holds": "yes",
+      "category": "framework",
+      "explanation": "Both halves are still missing. The route-parameter source (python-web.yml:70-87) takes only a function decorated with @$APP.$ROUTE(...) whose $ROUTE is route/get/post/put/patch/delete/api_route, so RomM's own @protected_route(router.get, \"/assets/{path:path}\", [Scope.ASSETS_READ]) (backend/endpoints/raw.py:14 and :21, the head and get handlers) never makes `path` a request value; and the path-traversal sinks (python-web.yml:1584-1587) list only the positional form FileResponse($PATH, ...), while both handlers pass the path as the keyword path=. plan-log step 193 recorded both as leads, and nothing since has added either (the python-web.yml commits after it are 49329b7, d479e43 and df0178f, on other rules).",
+      "probe": "from fastapi import FastAPI, Request\nfrom fastapi.responses import FileResponse\n\nrouter = FastAPI()\nBASE = \"/srv/assets\"\n\ndef protected_route(method, path, scopes):\n    return method(path)\n\n@protected_route(router.get, \"/assets/{path:path}\", [\"assets:read\"])\ndef raw_asset(request: Request, path: str):\n    return FileResponse(path=f\"{BASE}/{path}\", filename=path.split(\"/\")[-1])\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2022-46151",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        79
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-17-2.json",
+      "still_holds": "yes",
+      "category": "framework",
+      "explanation": "The returned body is a sink, but only in a decorated view: the XSS rule's return forms (python-web.yml:1777-1800) sit inside a pattern-inside that accepts @$APP.route(...), @expose(...) or @$MODULE.expose(...) (python-web.yml:1759-1770). Querybook registers its callback as a class method with self.flask_app.add_url_rule(OAUTH_CALLBACK_PATH, \"oauth_callback\", self.oauth_callback) (oauth_auth.py:60-62; okta_auth.py registers the same way) and no source or sink in python-web.yml, python-django.yml or python-injection.yml names add_url_rule, so the f-string return at oauth_auth.py:78 / okta_auth.py:88 is not reached; the request.args source itself is known (python-web.yml:23). Step 193 recorded the lead and no later step changed this.",
+      "probe": "from flask import Flask, request\n\napp = Flask(__name__)\n\nclass OAuth:\n    def callback(self):\n        if request.args.get(\"error\"):\n            return f\"<h1>Error: {request.args.get('error')}</h1>\"\n        return \"ok\"\n\napp.add_url_rule(\"/oauth2callback\", \"oauth_callback\", OAuth().callback)\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-5q3h-h9wm-jx4g",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        79
+      ],
+      "category": "sink",
+      "source": "interface/forms/eye_mag/view.php:30 $pid = $_REQUEST['pid']; - the pid parameter of forms/eye_mag/view.php (the id parameter read at :25 is the same shape in GHSA-f6cm); the value is also passed on at :228 $input_echo = menu_overhaul_top($pid, $encounter);",
+      "sink": "interface/forms/eye_mag/view.php:718 src=\"../../forms/eye_mag/a_issue.php?uniqueID=<?php echo $uniqueID; ?>&form_type=POH&pid=<?php echo $pid; ?>&encounter=<?php echo $encounter; ?>&form_id=<?php echo $form_id; ?>\" - the value printed into an iframe src attribute with no escaping; interface/forms/eye_mag/php/eye_mag_functions.php:3929 onclick=\"editScripts('/openemr/controller.php?prescription&list&id=<?php echo $pid; ?>')\" prints the same value inside menu_overhaul_top(), where it arrives as a parameter",
+      "between": "$pid is never reassigned between :30 and :718; the writes that could replace it are the dynamic-variable loop $$LOCATION = text($prefs['GOVALUE']) at :43-45 and @extract($encounter_data) at :95-96, which refill variables from the encounter row, and the request value survives at runtime exactly when that lookup returns no row, the reported case. The sink after menu_overhaul_top() also needs the value carried across the project call at :228 (PHP rules take no function parameter as a source). codewatch's PHP XSS rule reports the file's request values at :266-267 (the hidden inputs echoing attr($form_id) and attr($pid)) and stops there: no finding at :718, :1206, :1259 or :1261, the file's later echoes of $pid, although nothing assigns it in between. The same file one revision later (CVE-2026-24847's parent a29c0f7) keeps $form_id = $_REQUEST['id'] and $pid = $_REQUEST['pid'] ?? '', the same ${$LOCATION} write at :44 and the same @extract($encounter_data) at :98, and there the rule does report $pid at :1216 and :1223 and the form id at :4381, so neither the extract() nor the dynamic write is what stops it. What that revision rewrote between :267 and :718 is the pair of PHP islands placed directly in a start tag, <a <?php if ($CC2 >'') { echo 'class=\"fa fa-check\"'; } ?> href=\"#tab2\"> at :346-352 (and the title island split across :338-339); they are the likely reason the analysis of this 4,232-line file stops after :267 and never reaches the sink.",
+      "fix": "escapes the value where it is printed: attr_url($pid) at view.php:718 and eye_mag_functions.php:3929 (URL context) and attr($pid) in a_issue.php's hidden input",
+      "probe": "<?php\n$pid = $_REQUEST['pid'];\n$row = db_row($query);\nextract($row);\n?>\n<iframe src=\"/form.php?uniqueID=<?php echo $uniqueID; ?>&pid=<?php echo $pid; ?>&encounter=<?php echo $encounter; ?>\"></iframe>\n",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_d5941f05fffemui74epLzkH5QD",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 11,
+    "turns": 148,
+    "tool_calls": 148,
+    "tool_errors": 3,
+    "chars_read": 402006,
+    "tokens": {
+      "input": 421396,
+      "cache_read": 19219834,
+      "output": 92559,
+      "reasoning": 0
+    },
+    "usd": 0.176
+  }
+}
