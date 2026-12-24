@@ -3685,7 +3685,7 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    198); Frappe and FastAPI redirect sources and sinks (steps 191, 196); the raising-validator check (step 172);
    and the upkeep between.
 
-212. **Research batches 2026-12-21 new-3 to 2026-12-23 new-9 reviewed** (2026-12-24, PR #58; 29 batches). Nightlies
+212. **Research batches 2026-12-21 new-3 to 2026-12-23 new-9 reviewed** (2026-12-24, PR #58; 30 batches, to 2026-12-24 new). Nightlies
    2026-12-22 to 2026-12-24 all measured 1b8a640 (v0.2.0): tests passed; cve-pairs-python 88 of 137, 13 still
    flagged on the 24th (GHSA-9f2v's fix went quiet, three path-traversal lines in its before); cve-pairs-php 116
    of 489, GHSA-5q3h missed on the 24th (the f6cm/5q3h shuffle of step 209 again); the two JS non-HTTP cases that
@@ -3693,14 +3693,17 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    24th (Semgrep finished the file); step 215 looks at them. The research runner stopped on 2026-12-23 at 20:00:
    a push failed (no network), and the runs after it skipped on the unpushed commit until it was pushed by hand
    (guard ok) on the 24th.
-   18 candidates: 7 blind (added unread: cve-pairs-blind-python-27 +3, -php-36 +3, -python-frontend-5 +1) and 11
+   20 candidates: 7 blind (added unread: cve-pairs-blind-python-27 +3, -php-36 +3, -python-frontend-5 +1) and 13
    open, each fix commit read on GitHub, one parent each.
-   Accepted, 2: cve-pairs-javascript +1 (servedir CVE-2018-25446, req.url's path joined to the root and read),
-   cve-pairs-php +1 (GLPI Inventory plugin CVE-2026-48730, $_POST['name'] echoed into the AJAX form).
-   Rejected, 9:
+   Accepted, 3: cve-pairs-javascript +1 (servedir CVE-2018-25446, req.url's path joined to the root and read),
+   cve-pairs-php +2 (GLPI Inventory plugin CVE-2026-48730, $_POST['name'] echoed into the AJAX form; openDCIM
+   GHSA-h4wf, posted fields copied onto the device by property name and formatted unquoted into UpdatePDU()'s SQL).
+   Rejected, 10:
    - stored data: Semantic MediaWiki CVE-2026-156951, -156953, -156954 and -156955 (annotations, schema JSON and
      page attributes saved by page editors), mcp-memory-service GHSA-89fp (an API response's page label), GLPI
      Order CVE-2026-50535 (a saved delivery number) and GenericObject CVE-2026-52728 (a saved type name, written
      into generated code later);
    - no listed sink: web2project CVE-2026-158821 (the app's own loadAll() query helper);
-   - over the size limit: vulnerability-lookup GHSA-mhxq (5 source files).
+   - over the size limit: vulnerability-lookup GHSA-mhxq (5 source files);
+   - an existing escape corrected: MISP GHSA-3mgv (the request path was already json_encode()d into the script;
+     the fix changes the flags).

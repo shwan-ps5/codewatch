@@ -14815,6 +14815,21 @@
           "scope": [
             "inc"
           ]
+        },
+        {
+          "id": "GHSA-h4wf-3gfj-96m7",
+          "cve": "CVE-2026-159162",
+          "repo": "https://github.com/opendcim/openDCIM.git",
+          "fix": "9118a173e21b93d3110312ecbd436ccc7808d44b",
+          "cwe": [
+            89
+          ],
+          "license": "NOASSERTION",
+          "summary": "openDCIM: unquoted PanelPole2 property in PowerDistribution::UpdatePDU() (SQL injection)",
+          "scope": [
+            "classes",
+            "."
+          ]
         }
       ]
     },
