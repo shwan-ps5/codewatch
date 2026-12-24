@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2026-12-22-2",
-  "status": "research only: not read yet",
+  "status": "read 2026-12-24 (PLAN.md step 213)",
   "method": "The two check-quotes rows of ~/codewatch-research/gaps/misses.tsv, in file order; its third row is the cluster row, which may only be a run's first row, so it is left for the next run. For each case I fetched the fix commit's diff and the files at its parent that hold the source and the sink: pgadmin4 web/pgadmin/tools/sqleditor/__init__.py and web/pgadmin/utils/sqlautocomplete/sqlcompletion.py at d3023e37, and openwebrx htdocs/lib/MessagePanel.js at 8f283ea4, plus each fix's diff. Both notes are in benchmarks/gap-notes-2026-12-22-1.json and both cases are open (cve-pairs-python, cve-pairs-python-nonhttp). No scans were run.",
   "notes": [
     {
