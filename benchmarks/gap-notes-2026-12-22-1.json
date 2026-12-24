@@ -1,0 +1,250 @@
+{
+  "batch": "gap-notes-2026-12-22-1",
+  "status": "read 2026-12-24 (PLAN.md step 213)",
+  "method": "All 16 data rows of ~/codewatch-research/gaps/misses.tsv at 06:30 on 2026-12-22, in file order, minus its last row (the cluster row, which may only be a run's first row): 12 missed, 1 still-flagged and 3 recheck rows. For each missed row I fetched the fix commit's diff and the files at its parent that hold the source and the sink (pgadmin sqleditor/__init__.py and sqlcompletion.py; openwebrx htdocs/lib/MessagePanel.js; tapflow RelayServer.ts and AndroidAgent.ts/AdbWrapper.ts; typebot SignInForm.tsx; ExpressLRS Firmware.resolver.ts, Platformio/index.ts and Commander/index.ts; LimeSurvey NotificationController.php and admin_notifications.php; miRNA_Database result.php/mirna.php and inc/model.php; wing-tight index.php; tipask AttachController.php and ImageController.php; nZEDb BasePage.php; liufee/cms User.php, Article.php and Util.php). The still-flagged row was read at the fix commit itself. The three rechecks were compared with the rules as they are now (catalog/codewatch/rules/python-web.yml, the MCP source regex at :200 and the shared web sources) and with docs/plan-log.md steps 191-211; none of those steps touches page renderers, interprocedural taint or the MCP type regex. No scans were run; the two quote checks in gap-notes-2026-12-15-2.json were reused for the rechecks' probes.",
+  "notes": [
+    {
+      "id": "GHSA-vm26-7r3v-mq7q",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        1333
+      ],
+      "category": "sink",
+      "source": "web/pgadmin/tools/sqleditor/__init__.py:2199-2205 (fix parent) if request.data: data = json.loads(request.data) ... full_sql = data[0] - the JSON body of PUT/POST /sqleditor/autocomplete/<trans_id>",
+      "sink": "web/pgadmin/utils/sqlautocomplete/sqlcompletion.py:166-169 (fix parent) function_body_pattern = re.compile(r\"(\\$[^$]*\\$)([\\s\\S]*?)\\1\", re.M); split = function_body_pattern.search(text) - a fixed regex whose lazy group rescans the rest of the text for every unterminated dollar-quote tag, so its cost grows with the number of tags times the text length; sqlparse.parse(text_before_cursor) at :72-79 is quadratic on some crafted text too",
+      "between": "auto_complete() calls auto_complete_obj.get_completions(full_sql, text_before_cursor) at __init__.py:2241; SQLAutoComplete.__init__ parses both texts (sqlcompletion.py:72-83) and _split_multiple_statements -> _statement_from_function -> _find_function_body re-parse each nested CREATE FUNCTION body, so one request's text crosses four project functions and sqlparse before the regex. No length or nesting bound exists in the parent.",
+      "fix": "bounds both texts at AUTOCOMPLETE_MAX_QUERY_LENGTH (15000) in auto_complete(), rewrites _find_function_body without the backtracking regex, and caps CREATE FUNCTION nesting at 3",
+      "probe": "import re\nimport sqlparse\nfrom flask import request\n\nfunction_body_pattern = re.compile(r\"(\\$[^$]*\\$)([\\s\\S]*?)\\1\", re.M)\n\ndef complete(full_text, text_before_cursor):\n    parsed = sqlparse.parse(text_before_cursor)\n    split = function_body_pattern.search(full_text)\n    if split:\n        return full_text[split.start(2):split.end(2)]\n    return parsed\n\n@app.route(\"/autocomplete/<int:trans_id>\", methods=[\"POST\"])\ndef auto_complete(trans_id):\n    data = json.loads(request.data)\n    return {\"result\": complete(data[0], data[1])}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-gmrg-76vx-rp8j",
+      "suite": "cve-pairs-python-nonhttp",
+      "cwe": [
+        79
+      ],
+      "category": "front-end",
+      "source": "htdocs/lib/MessagePanel.js:1138-1146 (fix parent) MeshtasticMessagePanel.prototype.pushMessage = function(msg) { var text = msg.type || msg.longName || msg.comment || ''; var src = Utils.linkToMap(id, msg.nickName || id); var dst = ... msg.dstNickName ... - fields of a decoded Meshtastic packet handed to the panel by the receiver's message dispatcher (radio input, not an HTTP request)",
+      "sink": "htdocs/lib/MessagePanel.js:1150-1157 $b.append($('<tr>' + ... '<td class=\"src\">' + src + '</td>' + ... '<td class=\"data\">' + text + '</td>' ...)) - jQuery parses the concatenated string as HTML and inserts it into the page",
+      "between": "formatAttr() at :1078 builds the same HTML from each msg.data key and value and returns it as a string; pushMessage appends it at :1171. Only msg.message is escaped (:1163); the packet's type, longName, comment, nickName and dstNickName are not. The fix wraps text, src, dst, key and v in Utils.htmlEscape().",
+      "fix": "escapes every Meshtastic message field with Utils.htmlEscape before the HTML strings are handed to jQuery",
+      "probe": "function pushMessage(msg) {\n  var text = msg.type || msg.longName || msg.comment || '';\n  var src = msg.nickName || 'anon';\n  $('tbody').append($(\n    '<tr>' +\n      '<td class=\"src\">' + src + '</td>' +\n      '<td class=\"data\">' + text + '</td>' +\n    '</tr>'\n  ));\n}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2024-31451",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        22
+      ],
+      "task": "still-flagged",
+      "flagged": "codewatch:codewatch.python.web.path-traversal@253,codewatch:codewatch.python.web.path-traversal@265,codewatch:codewatch.python.web.path-traversal@267,codewatch:codewatch.python.web.path-traversal@272",
+      "flagged_code": "application/api/user/routes.py:253 if os.path.exists(vectorstore) or data[\"docs\"] == \"default\": ; :265 if not os.path.exists(vectorstore): ; :267 with open(vectorstore + \"index.faiss\", \"wb\") as f: ; :272 with open(vectorstore + \"index.pkl\", \"wb\") as f: (at the fix commit)",
+      "source": "application/api/user/routes.py:247-251 data = request.get_json(); vectorstore = \"vectors/\" + data[\"docs\"] - the Flask JSON body of POST /api/docs_check",
+      "fix_check": "application/api/user/routes.py:256-258 file_url = urlparse(base_path + vectorstore + \"index.faiss\"); if file_url.scheme in ['https'] and file_url.netloc == 'raw.githubusercontent.com' and file_url.path.startswith('/arc53/DocsHUB/main/'): - between the source and :267/:272, but it tests the parsed URL string while the opens still use vectorstore (urlparse does not normalise '..', and a docs value of '../../x' still starts with /arc53/DocsHUB/main/), and :253/:265 run before the check",
+      "category": "other-flow",
+      "probe": "",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-54343",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        22
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-15-2.json",
+      "still_holds": "yes",
+      "explanation": "python-web.yml's shared web sources (lines 11-150) take flask.request, starlette.requests.Request, self.request, route parameters and Frappe's frappe.request/form_dict, but not a page renderer's self.path, which Frappe's website dispatcher sets; the path-traversal sinks include open($PATH), so only the source is missing. Steps 191-196 added FastAPI's redirect keyword and Frappe's request/redirect flag, nothing for page_renderers.",
+      "category": "framework",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-55421",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        918
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-15-2.json",
+      "still_holds": "yes",
+      "explanation": "the source is known (the bare `request` pattern at python-web.yml:17-29 matches DRF's request, and request.data is a use of it) and requests.get($URL) is a known SSRF sink (python-web.yml:2625-2631); the value is read at rest_api/v1/views/videos.py:219 and passed to create_video_zip() in video_storage_handlers.py:256, where the sink is. The taint stops at the call because the analysis is intraprocedural; steps 191-206 added no interprocedural propagation.",
+      "category": "functions",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-c5px-58j2-7fqp",
+      "suite": "cve-pairs-python-nonhttp",
+      "cwe": [
+        22
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-15-2.json",
+      "still_holds": "yes",
+      "explanation": "the MCP tool source regex at catalog/codewatch/rules/python-web.yml:200 still reads '^((typing\\.)?(Optional|List|Annotated)\\[str\\b.*|(list|set)\\[str\\]|str( \\| None)?|Any)$', which does not take the tool's `files: list[str] | None`; the route-parameter regex at :84 has the same gap. Nothing since 2026-12-15 changed it (steps 191-196 touched FastAPI and Frappe only).",
+      "category": "source",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-155382",
+      "suite": "cve-pairs-javascript",
+      "cwe": [
+        22,
+        200
+      ],
+      "category": "functions",
+      "source": "packages/relay/src/RelayServer.ts:2945 (fix parent) const urlPath = (req.url ?? '/').split('?')[0] - the raw request target of the plain node http server; handleRequest (:2833) calls this.serveStatic(req, res) at :2874",
+      "sink": "packages/relay/src/RelayServer.ts:3027 const rs = fs.createReadStream(servePath); servePath is filePath (:3016) or filePath + '.br'/'.gz' (:3018/:3021), and filePath is path.join(this.publicDir, ...) at :2946",
+      "between": "path.join at :2946; the Next.js index fallback then reassigns filePath (:2949-2956, one branch to path.join(this.publicDir, 'index.html')); the precompressed-sibling block chooses servePath among three assignments (:3013-3023) before the read. No containment check exists in the parent (serveUpload two methods above has one at :2929).",
+      "fix": "resolves the joined path and refuses one that does not start with path.resolve(publicDir) + path.sep before any read or probe",
+      "probe": "import http from 'http'\nimport fs from 'fs'\nimport path from 'path'\n\nconst publicDir = '/srv/public'\n\nhttp.createServer((req, res) => {\n  const urlPath = (req.url ?? '/').split('?')[0]\n  let filePath = path.join(publicDir, urlPath === '/' ? '/index.html' : urlPath)\n  if (!fs.existsSync(filePath)) {\n    filePath = path.join(filePath, 'index.html')\n  }\n  const rs = fs.createReadStream(filePath)\n  rs.pipe(res)\n}).listen(8080)\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2024-30264",
+      "suite": "cve-pairs-javascript",
+      "cwe": [
+        601
+      ],
+      "category": "front-end",
+      "source": "apps/builder/src/features/auth/components/SignInForm.tsx:58 (fix parent) router.replace(router.query.redirectPath?.toString() ?? '/typebots') - Next.js's client router query, i.e. the browser's own query string",
+      "sink": "apps/builder/src/features/auth/components/SignInForm.tsx:58 router.replace(...) - Next's client navigation, which follows an absolute URL off the site",
+      "between": "the value is read from router.query inside the useEffect that runs once the session is authenticated (:56-59) and passed straight to router.replace; no host or scheme test. The fix sanitizes it with @braintree/sanitize-url. Neither Next's router.query nor router.replace is in the JS rule's sources or redirect sinks.",
+      "fix": "passes redirectPath through sanitizeUrl() before router.replace()",
+      "probe": "import { useEffect } from 'react'\nimport { useRouter } from 'next/router'\n\nexport function SignInForm() {\n  const router = useRouter()\n  useEffect(() => {\n    if (router.isReady) {\n      router.replace(router.query.redirectPath?.toString() ?? '/home')\n    }\n  }, [router])\n  return null\n}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-155993",
+      "suite": "cve-pairs-javascript",
+      "cwe": [
+        77,
+        78
+      ],
+      "category": "sink",
+      "source": "src/api/src/graphql/resolvers/Firmware.resolver.ts:62 (fix parent) @Arg('input', () => BuildFlashFirmwareInput) input - the target comes from a GraphQL mutation's input object in an HTTP POST body",
+      "sink": "src/api/src/library/Commander/index.ts:52 const child = spawn(cmd, args, options), with options.shell true set at src/api/src/library/Platformio/index.ts:166 and :197 (fix parent), so the target in the --environment argument is parsed by a shell",
+      "between": "buildFlashFirmware passes input to flashingStrategyLocatorService.locate() and then strategy.buildFlashFirmware(input, ...) (a service in another module), which reaches Platformio.build/flash -> runPIOCommand (:149) -> Commander.runCommand, where the target sits in the args variable. The rule's spawn sinks need the literal {..., shell: true, ...} at the call and the value inline in the argument array; here the shell option arrives as a variable from Platformio and the value is an element of an args variable, so the call is not a sink, and the program is cross-spawn's spawn, not child_process's.",
+      "fix": "rejects a target that is not [A-Za-z0-9][A-Za-z0-9_.-]* (library/TargetName, checked in the resolver and in Platformio) and stops running PlatformIO through a shell",
+      "probe": "import { Arg, Mutation, Resolver } from 'type-graphql'\nimport spawn from 'cross-spawn'\n\nasync function build(target: string) {\n  return spawn('platformio', ['run', '--environment', target], { shell: true })\n}\n\n@Resolver()\nexport class FirmwareResolver {\n  @Mutation(() => Boolean)\n  async buildFirmware(@Arg('target') target: string): Promise<boolean> {\n    await build(target)\n    return true\n  }\n}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-fvpf-8r3m-v627",
+      "suite": "cve-pairs-javascript-nonhttp",
+      "cwe": [
+        78
+      ],
+      "category": "source",
+      "source": "packages/android-agent/src/AndroidAgent.ts:3736 (fix parent) const { bundleId } = (msg.payload ?? {}) as { bundleId?: string } - the payload of an app:clear-state message from the relay/MCP client; launchApp's package name (:4390) comes from the same client side",
+      "sink": "packages/android-agent/src/AdbWrapper.ts:331 const out = await this.runner.exec('-s', serial, 'shell', 'pm', 'clear', packageName) - adb joins the words after 'shell' and the device shell parses the line again, so a name with ';', '&&' or '$()' runs a second command",
+      "between": "bundleId goes from the app:clear-state handler (:3750) and resetForRun (:2302) into AdbWrapper.clearAppData/clearAppDataIfInstalled/getAppUid/launchApp; before the fix only LeanPackages tested a package name (:913) and no method on this path did. The value crosses AndroidAgent.ts and AdbWrapper.ts, then the project's adb runner.",
+      "fix": "refuses any package name not matching ^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z0-9_]+)+$ (requirePackageName) before every adb call that takes one, and clearAppDataIfInstalled returns early for a non-matching name",
+      "probe": "import { WebSocket } from 'ws'\nimport { exec } from 'child_process'\n\nexport function onMessage(msg: any) {\n  if (msg.type === 'app:clear-state') {\n    const { bundleId } = msg.payload\n    exec(`adb -s emulator-5554 shell pm clear ${bundleId}`)\n  }\n}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-141560",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        79
+      ],
+      "category": "template",
+      "source": "application/controllers/admin/NotificationController.php:50 (fix parent) public function actionGetMenuWidget($surveyId = null) - Yii binds the action's parameter from the request, so admin/notification/getMenuWidget?surveyId=... names the value used by getMenuWidget(:119)",
+      "sink": "application/views/admin/super/admin_notifications.php:87 data-params=\"<?= $clearAllNotificationsParams ?>\" - the attribute value is printed without escaping, so a quote in surveyId leaves the attribute and adds an event handler",
+      "between": "getMenuWidget builds $surveyIdParam = 'surveyId=' . $surveyId (NotificationController.php:132), stores it as $data['clearAllNotificationsParams'] (:137) and renders /admin/super/admin_notifications with it (:154). Only $data['surveyId'] gets (int) (:129), not the concatenated string. The fix casts $surveyId to int before the concatenation and wraps the echo in CHtml::encode().",
+      "fix": "casts the request's surveyId to int in NotificationController::getMenuWidget (and QuickTranslationController::actionIndex) and encodes the params with CHtml::encode in the view",
+      "probe": "<?php\nclass NotificationController {\n    public function actionGetMenuWidget($surveyId = null) {\n        $params = $surveyId !== null ? 'surveyId=' . $surveyId : '';\n        $this->renderPartial('admin_notifications', ['params' => $params]);\n    }\n}\n?>\n<a href=\"#\" data-params=\"<?= $params ?>\">clear</a>\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-x9h5-22vg-fr6q",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        89
+      ],
+      "category": "functions",
+      "source": "result.php:4-5 (fix parent) $name = $_GET[\"name\"]; $tissue = $_GET[\"tissue\"] (and mirna.php:4 $new = $_GET['new']) - query-string values",
+      "sink": "inc/model.php:17 $results = $this->db->query(\"SELECT * FROM `mirna` WHERE Name = '$new'\") (and :31/:34/:48/:51 the same interpolation of $name, $tissue and the page numbers) - a PDO query built from the value",
+      "between": "result.php calls $rna_db->count_rna($name,$tissue) and select_rnas(...) (:14-15), and mirna.php calls select_single_rna($new) (:8); those methods in inc/model.php embed the values in the SQL string with no quoting or binding, so the value crosses from the page script into the model class before the query.",
+      "fix": "moves all five queries to PDO prepare/bindValue/bindParam (LIMIT and OFFSET bound as PARAM_INT)",
+      "probe": "<?php\nclass RnaDatabase {\n    private $db;\n    function lookup($name, $tissue) {\n        if ($tissue == 'all') {\n            return $this->db->query(\"SELECT * FROM mirna WHERE Name LIKE '%$name%'\");\n        }\n        return $this->db->query(\"SELECT * FROM mirna WHERE Name LIKE '%$name%' AND tissue = '$tissue'\");\n    }\n}\n$name = $_GET['name'];\n$tissue = $_GET['tissue'];\n(new RnaDatabase())->lookup($name, $tissue);\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-5rfv-xr3j-466j",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        73
+      ],
+      "category": "functions",
+      "source": "index.php:11 (fix parent) include('pages/' . array_merge(array('p'=>'home'), $_GET)['p'] . '.html.part'); - the ?p= query parameter, taken out of the merged $_GET array",
+      "sink": "index.php:11 include(...) of pages/<p>.html.part - a p such as ../../etc/passwd or an absolute path includes another file",
+      "between": "the value is the ['p'] element of array_merge(array('p'=>'home'), $_GET): the array built by array_merge is indexed and concatenated in the same expression, and there is no basename() or containment check. The fix rejects a p containing '/' and prefixes $_SERVER['DOCUMENT_ROOT'].",
+      "fix": "includes only when the page spec has no '/', under $_SERVER['DOCUMENT_ROOT']/pages/<p>.html.part",
+      "probe": "<?php\n$page = array_merge(array('p' => 'home'), $_GET)['p'];\ninclude('pages/' . $page . '.html.part');\n?>\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-9v7f-rj28-9x3v",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        22
+      ],
+      "category": "source",
+      "source": "app/Http/Controllers/AttachController.php:41 download($name), and ImageController.php:21 avatar($avatar_name) / :39 show($image_name) (fix parent) - Laravel route parameters bound from the URL path (website.attach.download, website.image.show)",
+      "sink": "AttachController.php:42-46 $attachFile = storage_path('app/'.str_replace(\"-\",\"/\",$name)); ... return response()->download($attachFile); ImageController.php:41-47 $imageFile = storage_path('app/'.str_replace(\"-\",\"/\",$image_name)); Image::make($imageFile) - the joined path is opened",
+      "between": "the route parameter is turned back into a path by replacing '-' with '/' and joined under storage_path('app/'); is_file() only tests existence, then Laravel's response()->download() / Intervention's Image::make() open it. The fix strips '..' from all three parameters and uses the cleaned name for the watermark comparison.",
+      "fix": "removes '..' from the route parameter before the join in all three actions",
+      "probe": "<?php\nuse Illuminate\\Support\\Facades\\Route;\n\nRoute::get('/download/{name}', function ($name) {\n    $path = storage_path('app/' . str_replace('-', '/', $name));\n    if (!is_file($path)) {\n        abort(404);\n    }\n    return response()->download($path);\n});\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-h847-63fg-vm6c",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        79
+      ],
+      "category": "functions",
+      "source": "www/pages/BasePage.php:130 (fix parent) $this->page = (isset($_GET['page']) ? $_GET['page'] : 'content'); - the ?page= query parameter, kept on the object",
+      "sink": "www/pages/BasePage.php:297 $this->page inside the sprintf() that exit() prints in show404() (:280-299) - the value is written into the 404 HTML body",
+      "between": "the constructor stores the request value on $this->page; a later show404(), reached when a page is not found, interpolates the property with no htmlspecialchars. The value crosses the constructor and the method, and the object lives for the request.",
+      "fix": "htmlspecialchars($this->page) at the sprintf",
+      "probe": "<?php\nclass BasePage {\n    public $page;\n    function __construct() {\n        $this->page = isset($_GET['page']) ? $_GET['page'] : 'content';\n    }\n    function show404($reason = '') {\n        exit(sprintf('<h1>404</h1><p>%s</p>', $this->page));\n    }\n}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-rf3w-29h3-r636",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        434
+      ],
+      "category": "sink",
+      "source": "backend/models/User.php:99-101 beforeSave and common/models/Article.php:295-301 beforeValidate/beforeSave (fix parent) - the admin form's avatar / thumb field, a multipart upload",
+      "sink": "common/helpers/Util.php:33-51 handleModelSingleFileUpload: $upload = UploadedFile::getInstance($model,$field); $fullName = $uploadPath . date('YmdHis') . '_' . uniqid() . '.' . $upload->getExtension(); $upload->saveAs($fullName); on update :54-57 unlink()s a path kept in the model attribute",
+      "between": "the field was a plain attribute: Article's rules() listed 'thumb' as safe (:110-114 pre-fix), so a posted string was accepted as the stored value, and User had the same shape for avatar. beforeSave passes the model and field to the helper, which saves whatever UploadedFile::getInstance returns under the client's extension with no type allowlist. The fix removes 'thumb' from the safe rules and makes beforeValidate() assign UploadedFile::getInstance($this, field), so a request string is no longer stored as the path.",
+      "fix": "takes the field from UploadedFile::getInstance in beforeValidate (User, Article) and drops 'thumb' from Article's safe attributes",
+      "probe": "<?php\nuse yii\\web\\UploadedFile;\n\nclass AvatarForm extends \\yii\\base\\Model {\n    public $avatar;\n    public function rules() { return [[['avatar'], 'safe']]; }\n    public function beforeSave($insert) {\n        $upload = UploadedFile::getInstance($this, 'avatar');\n        $path = Yii::getAlias('@webroot/uploads/') . uniqid() . '.' . $upload->getExtension();\n        return $upload->saveAs($path);\n    }\n}\n",
+      "confidence": "unsure"
+    }
+  ],
+  "usage": {
+    "session": "ses_d638ead54ffejfagYaoLVJ2KeZ",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 7,
+    "turns": 94,
+    "tool_calls": 105,
+    "tool_errors": 2,
+    "chars_read": 384967,
+    "tokens": {
+      "input": 193397,
+      "cache_read": 11420288,
+      "output": 51377,
+      "reasoning": 0
+    },
+    "usd": 0.094
+  }
+}

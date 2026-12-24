@@ -1,0 +1,254 @@
+{
+  "batch": "gap-notes-2026-12-22-3",
+  "status": "read 2026-12-24 (PLAN.md step 213)",
+  "method": "Row 1 of ~/codewatch-research/gaps/misses.tsv, the cluster row (task=cluster, language=python, id=python-misses; it was the file's only row, and the section 9 rule makes a cluster row the whole run). Read all 63 cases of gaps/python-missed.tsv through their notes: the original missed note plus every later note, the newest recheck (the 2026-12-19, 2026-12-20 and 2026-12-22 rechecks) or check-quotes note deciding, with the check-quotes corrections applied (vm26's line range, gmrg unchanged). The notes' rule citations are from those rechecks (PLAN.md steps 191-206); no code or diff was fetched this run. Grouped each case by the one change to codewatch that would find it: 63 cases in 11 groups plus 2 unexplained; 49 of the 63 are in cve-pairs-python. Changes since the 2026-12-15 cluster note: six new cases (CVE-2022-46151, CVE-2025-53908, GHSA-fc4f-qggq-6w34, GHSA-gmrg-76vx-rp8j, GHSA-rfxc-64w8-g9pv, GHSA-vm26-7r3v-mq7q), so the sink group gains four and a new front-end group appears; pr97 moved from the -nonhttp tool sources to the sink group after its 2026-12-20 recheck found the source covered. j72v and f8fh stay unexplained: both horizon rechecks say the reason no longer holds and ask for a re-scan. Group sizes: functions 19, sink 12, source (bodies/accessors) 9, check 5, stored 4, -nonhttp tool sources 3, non-request inputs 3, template 2, framework 2, front-end 1, not-a-flow 1. Two rows (j72v, f8fh) need a re-scan before rule work; the rest are placed by notes that agree with each other, and the run is unsure only because of those two.",
+  "notes": [
+    {
+      "task": "cluster",
+      "id": "python-misses",
+      "groups": [
+        {
+          "kind": "functions",
+          "effort": "large",
+          "change": "Follow a request value across project functions and files: carry taint into a helper's or method's parameters and back through its return (a tuple, a class method, a callable handed to another object), through split()/join(), through a value stashed on self by one method and read by another, and through a template tag's keyword argument. The shared propagators carry only list/dict/set writes and a file write (python-web.yml:365-373), so a value dies at every call boundary.",
+          "why": "The sink is already known in most; the value stops at a helper parameter or return (fugue, pgAdmin, pygeoapi, xmpp-http-upload, lektor, django-wiki's template tag, openedx, zulip, clawmetry, patchman's FilterBar), at a callable or client-object boundary (openhands, roxy-wi), at two helper hops (CowAgent, Vibe-Trading), at split()/join() (geonode), or at a ThreadPoolExecutor submit (holocron). Some also need a second change: pyload's JSON API argument and alerta's out-of-scope request.args as sources, agenta's add_api_route and its Condition.value typing, roxy-wi's SSH client open() as the sink, xmpp-http-upload's contextmanager write and pathlib sink.",
+          "cases": [
+            "GHSA-xv5p-fjw5-vrj6",
+            "GHSA-2wvg-62qm-gj33",
+            "GHSA-hp84-p2gq-6fvr",
+            "GHSA-f6pr-83pg-ghh6",
+            "GHSA-hwv5-w8gm-fq9f",
+            "GHSA-wv28-7fpw-fj49",
+            "GHSA-wj85-w4f4-xh8h",
+            "GHSA-8prr-286p-4w7j",
+            "GHSA-7h8w-hj9j-8rjw",
+            "GHSA-9fpx-fr6j-2vh6",
+            "CVE-2026-33078",
+            "CVE-2019-19775",
+            "FIX-vivekchand-clawmetry-da1d1d8fd021",
+            "GHSA-96p7-33vc-xgf2",
+            "GHSA-wwxm-35r5-c6vw",
+            "CVE-2026-55421",
+            "GHSA-2xj7-6vvg-p9hp",
+            "GHSA-3j25-mjx3-pwg4",
+            "GHSA-rfxc-64w8-g9pv"
+          ],
+          "notes": [
+            "gap-notes-2026-12-16-1.json",
+            "gap-notes-2026-12-16-2.json",
+            "gap-notes-2026-12-16-3.json",
+            "gap-notes-2026-12-18-2.json",
+            "gap-notes-2026-12-19-1.json",
+            "gap-notes-2026-12-20-1.json",
+            "gap-notes-2026-12-22-1.json"
+          ]
+        },
+        {
+          "kind": "sink",
+          "effort": "medium",
+          "change": "Add the dangerous-call forms these apps use as sinks: Flask-RESTful abort(message=...) serialised to JSON, a raw HTML f-string returned from a view, FastAPI FileResponse(path=...), dataset's db.query() with a formatted SQL string, a project's subprocess wrapper, webapp2 RequestHandler.redirect, a GDAL layer.SetAttributeFilter expression, a command fed to a subprocess's stdin, asyncio.create_subprocess_exec, a shell command placed as an element of a subprocess argv list, a path interpolated into an httpx URL sent through a project-held client, and a fixed regex applied to attacker text (algorithmic ReDoS).",
+          "why": "The request value already reaches each call; each is a sink form the rules do not list, from JSON and HTML response bodies and a file response to a project wrapper, a GDAL C call, Stata's stdin, and an HTTP client's dot-segment removal. pr97 also needs a propagator for a command inside a list literal, vm26 is the reverse of the regex-injection shape (a fixed pattern over attacker text, not a pattern built from input), and 6x95's source (every query parameter as an attribute-filter pair) is wider than the sources.",
+          "cases": [
+            "GHSA-h3h4-3r2q-9m76",
+            "CVE-2026-22265",
+            "FIX-snarfed-bridgy-fed-1f977a7d5c0d",
+            "GHSA-6x95-wq6m-qwpf",
+            "GHSA-4p62-hqp5-g644",
+            "CVE-2026-105793",
+            "CVE-2026-57496",
+            "GHSA-pr97-j7x2-gwp5",
+            "CVE-2022-46151",
+            "CVE-2025-53908",
+            "GHSA-fc4f-qggq-6w34",
+            "GHSA-vm26-7r3v-mq7q"
+          ],
+          "notes": [
+            "gap-notes-2026-12-16-2.json",
+            "gap-notes-2026-12-17-2.json",
+            "gap-notes-2026-12-19-1.json",
+            "gap-notes-2026-12-19-2.json",
+            "gap-notes-2026-12-20-1.json",
+            "gap-notes-2026-12-20-2.json",
+            "gap-notes-2026-12-22-2.json"
+          ]
+        },
+        {
+          "kind": "source",
+          "effort": "medium",
+          "change": "Teach codewatch the request bodies and accessors the sources do not spell out: a protobuf message filled from request.get_data() (parse_dict/FromString), ASGI scope['headers'], a websocket route parameter, a bracketed DataTables request.values key, an untyped `data: dict = Body(...)`, a JSON-RPC method argument, and a MISP module's json.loads(q) payload (python-web.yml:22-364).",
+          "why": "Each case needs one more source form and the sink it reaches is known (3jqf's ldap3 search, 7r34's outbound fetch, vmhf's archive fetch), except where a second change is also needed: 3fmp a NoSQL sort/projection sink and j657 ws_connect.",
+          "cases": [
+            "GHSA-wqmh-qccw-pqwf",
+            "GHSA-wp72-7hj9-5265",
+            "GHSA-j657-m4c4-24jq",
+            "GHSA-7r34-79r5-rcc9",
+            "GHSA-3jqf-v4mv-747g",
+            "GHSA-3fmp-59v6-4qw2",
+            "FIX-dataelement-bisheng-f4905b6dcb7b",
+            "FIX-CounterpartyXCP-counterparty-core-fde3545ddaa0",
+            "GHSA-vmhf-j68f-c7h8"
+          ],
+          "notes": [
+            "gap-notes-2026-12-16-1.json",
+            "gap-notes-2026-12-16-2.json",
+            "gap-notes-2026-12-16-3.json",
+            "gap-notes-2026-12-19-1.json",
+            "gap-notes-2026-12-19-2.json"
+          ]
+        },
+        {
+          "kind": "check",
+          "effort": "small",
+          "change": "Recognise the weak validators already in the vulnerable code, and the checks these fixes add, as checks rather than sanitizers: is_safe_url-style helpers, sanitize/get_safe_url names, an endswith extension gate, and a prefix/resolve test the fix replaces.",
+          "why": "Codewatch clears the value on a validator that is too weak (pyload both cases, airflow, open-webui, bazarr), so the fix keeps a finding and the case is never credited; each helper's name matches the known-safe/sanitizer patterns (python-web.yml:933-976, 503-535).",
+          "cases": [
+            "GHSA-g3cm-qg2v-2hj5",
+            "GHSA-frvj-c5qp-xj4w",
+            "GHSA-f9fq-78ch-4wmj",
+            "GHSA-3mmf-29wp-jc9p",
+            "CVE-2026-130156"
+          ],
+          "notes": [
+            "gap-notes-2026-12-16-1.json",
+            "gap-notes-2026-12-16-2.json",
+            "gap-notes-2026-12-19-1.json"
+          ]
+        },
+        {
+          "kind": "stored",
+          "effort": "large",
+          "change": "Follow a value stored by one request into a later request or background task, across the database row, session flag or task row that carries it.",
+          "why": "A session settings flag (dtale), a stored short URL (superset), a saved upload password (AperiSolve) and a saved export name (yeti) are each read back by another request or worker; the rules follow only one request. dtale also needs pandas DataFrame.query as a sink, superset the redirect after the stored row, and yeti a sink for the path joined in the task runner.",
+          "cases": [
+            "GHSA-gjxm-x497-4h6h",
+            "GHSA-pfwg-rxf4-97c3",
+            "CVE-2026-34977",
+            "CVE-2026-63502"
+          ],
+          "notes": [
+            "gap-notes-2026-12-16-1.json",
+            "gap-notes-2026-12-16-3.json",
+            "gap-notes-2026-12-19-1.json"
+          ]
+        },
+        {
+          "kind": "source",
+          "effort": "small",
+          "change": "Teach the -nonhttp tool sources the registration and annotation forms they miss: a handler passed as handler= to a project's registry or ToolMetadata, and an MCP parameter annotated `list[str] | None`.",
+          "why": "The tool sources cover @mcp.tool/@$MCP.tool parameters and *Tool class methods only; these tools register a plain function by keyword or use an annotation outside the type regex (`list[str] | None`, though `list[str]` and `str | None` each match). The path sinks are already known.",
+          "cases": [
+            "GHSA-xq87-v97r-jw5g",
+            "GHSA-vvr2-h2jp-838m",
+            "GHSA-c5px-58j2-7fqp"
+          ],
+          "notes": [
+            "gap-notes-2026-12-19-1.json",
+            "gap-notes-2026-12-19-2.json",
+            "gap-notes-2026-12-22-1.json"
+          ]
+        },
+        {
+          "kind": "source",
+          "effort": "medium",
+          "change": "Treat the non-request inputs of the -nonhttp suite as sources: a remote API's response body or header (which lookup-result now deliberately clears) and a local file the user opens.",
+          "why": "bbot's workspace name and token realm come from an API reply, and chirp's tone cells come from a CSV file the user opens; a rule must accept these for the nonhttp suite, as section 3 allows.",
+          "cases": [
+            "GHSA-m54h-vhf9-3w3m",
+            "GHSA-3mp7-vp6j-2mxx",
+            "GHSA-6rmm-3cfr-7939"
+          ],
+          "notes": [
+            "gap-notes-2026-12-19-1.json",
+            "gap-notes-2026-12-19-2.json"
+          ]
+        },
+        {
+          "kind": "template",
+          "effort": "medium",
+          "change": "Read template files and connect a template variable back to the code that sets it, so |safe and a value written into a JavaScript string are sinks.",
+          "why": "octoprint's |e escapes HTML but not a JS string, and horizon sets a form field's help_text that a template renders with |safe; neither template is read or tied to its named render call.",
+          "cases": [
+            "GHSA-x7r7-wmj8-vv5g",
+            "GHSA-rhjj-f6gq-6gx2"
+          ],
+          "notes": [
+            "gap-notes-2026-12-16-1.json",
+            "gap-notes-2026-12-16-2.json"
+          ]
+        },
+        {
+          "kind": "framework",
+          "effort": "small",
+          "change": "Model the framework's own dispatcher and handler arguments as request sources: CherryPy's @expose method parameters and Frappe's page renderer, whose self.path is the request URL the framework sets.",
+          "why": "CherryPy passes the uploaded file object as the exposed method's argument, and the Frappe renderer reads self.path set by frappe.local.request; the shared sources name only Flask/Django/FastAPI/Starlette request APIs and route parameters.",
+          "cases": [
+            "CVE-2026-52835",
+            "CVE-2026-54343"
+          ],
+          "notes": [
+            "gap-notes-2026-12-19-1.json",
+            "gap-notes-2026-12-22-1.json"
+          ]
+        },
+        {
+          "kind": "front-end",
+          "effort": "small",
+          "change": "Treat the fields of a decoded radio/message packet handed to browser JavaScript as sources, and a jQuery $('<tr>' + field + ...) append (HTML built by concatenation) as a DOM sink; the front-end rules see HTTP request data and template output, not a nonhttp packet rendered by jQuery.",
+          "why": "The Meshtastic panel interpolates the packet's type, longName, comment, nickName and dstNickName into an HTML string and only escapes msg.message; nothing in the flow is an HTTP request, so neither the web sources nor the template sinks reach it.",
+          "cases": [
+            "GHSA-gmrg-76vx-rp8j"
+          ],
+          "notes": [
+            "gap-notes-2026-12-22-2.json"
+          ]
+        },
+        {
+          "kind": "not-a-flow",
+          "effort": "small",
+          "change": "No value flow to find: the flaw is an authorization decision, so no rule change finds it.",
+          "why": "The endpoint serves an uploaded .html file inline and the fix restricts who may read it; no request value reaches an escaping call.",
+          "cases": [
+            "GHSA-8gh5-qqh8-hq3x"
+          ],
+          "notes": [
+            "gap-notes-2026-12-16-1.json"
+          ]
+        }
+      ],
+      "unexplained": [
+        "GHSA-f8fh-xp28-q59m",
+        "GHSA-j72v-mpwp-rg79"
+      ],
+      "in_suite": {
+        "Follow a request value across project functions and files: carry taint into a helper's or method's parameters and back through its return (a tuple, a class method, a callable handed to another object), through split()/join(), through a value stashed on self by one method and read by another, and through a template tag's keyword argument. The shared propagators carry only list/dict/set writes and a file write (python-web.yml:365-373), so a value dies at every call boundary.": 17,
+        "Add the dangerous-call forms these apps use as sinks: Flask-RESTful abort(message=...) serialised to JSON, a raw HTML f-string returned from a view, FastAPI FileResponse(path=...), dataset's db.query() with a formatted SQL string, a project's subprocess wrapper, webapp2 RequestHandler.redirect, a GDAL layer.SetAttributeFilter expression, a command fed to a subprocess's stdin, asyncio.create_subprocess_exec, a shell command placed as an element of a subprocess argv list, a path interpolated into an httpx URL sent through a project-held client, and a fixed regex applied to attacker text (algorithmic ReDoS).": 8,
+        "Teach codewatch the request bodies and accessors the sources do not spell out: a protobuf message filled from request.get_data() (parse_dict/FromString), ASGI scope['headers'], a websocket route parameter, a bracketed DataTables request.values key, an untyped `data: dict = Body(...)`, a JSON-RPC method argument, and a MISP module's json.loads(q) payload (python-web.yml:22-364).": 8,
+        "Recognise the weak validators already in the vulnerable code, and the checks these fixes add, as checks rather than sanitizers: is_safe_url-style helpers, sanitize/get_safe_url names, an endswith extension gate, and a prefix/resolve test the fix replaces.": 5,
+        "Follow a value stored by one request into a later request or background task, across the database row, session flag or task row that carries it.": 4,
+        "Teach the -nonhttp tool sources the registration and annotation forms they miss: a handler passed as handler= to a project's registry or ToolMetadata, and an MCP parameter annotated `list[str] | None`.": 0,
+        "Treat the non-request inputs of the -nonhttp suite as sources: a remote API's response body or header (which lookup-result now deliberately clears) and a local file the user opens.": 0,
+        "Read template files and connect a template variable back to the code that sets it, so |safe and a value written into a JavaScript string are sinks.": 2,
+        "Model the framework's own dispatcher and handler arguments as request sources: CherryPy's @expose method parameters and Frappe's page renderer, whose self.path is the request URL the framework sets.": 2,
+        "Treat the fields of a decoded radio/message packet handed to browser JavaScript as sources, and a jQuery $('<tr>' + field + ...) append (HTML built by concatenation) as a DOM sink; the front-end rules see HTTP request data and template output, not a nonhttp packet rendered by jQuery.": 0,
+        "No value flow to find: the flaw is an authorization decision, so no rule change finds it.": 1
+      },
+      "confidence": "unsure"
+    }
+  ],
+  "usage": {
+    "session": "ses_d6320cec3ffeMCSHIERzUr7FVC",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 2,
+    "turns": 24,
+    "tool_calls": 27,
+    "tool_errors": 0,
+    "chars_read": 189644,
+    "tokens": {
+      "input": 347565,
+      "cache_read": 1732508,
+      "output": 32926,
+      "reasoning": 0
+    },
+    "usd": 0.077
+  }
+}
