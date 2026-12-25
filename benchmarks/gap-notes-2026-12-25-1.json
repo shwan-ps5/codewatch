@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2026-12-25-1",
-  "status": "research only: not read yet",
+  "status": "read 2026-12-25 (PLAN.md step 217)",
   "method": "All three rows of ~/codewatch-research/gaps/misses.tsv (1 recheck, 2 missed; no still-flagged, check-quotes, survey or cluster rows), nothing skipped, 0 rows left. Recheck: read the earlier notes (gap-notes-2026-12-18-1.json and -2.json), util/filterspecs.py at the fix parent 2554800, the codewatch.python.web.xss rule and its shared propagators in catalog/codewatch/rules/python-web.yml, and docs/plan-log.md steps 195-215 (everything since the note's date). Missed: read each fix commit's diff and the files at the fix parents (lib/servedir.js; devices.php, classes/Device.class.php, classes/PowerDistribution.class.php, misc.inc.php), and the three rule parts that would have to find them (javascript-taint.yml codewatch.js.path-traversal, php-web.yml codewatch.php.web.sql-injection). Ordinary GitHub API only, two seconds between calls.",
   "notes": [
     {
