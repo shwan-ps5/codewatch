@@ -3772,3 +3772,17 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    nightly apps that route by call) scan as on the 2026-12-25 nightly. Tests:
    test_views_routed_by_a_call_are_routes, test_call_routes_keep_every_line_number,
    test_a_route_wrapping_decorator_and_a_file_response_by_keyword.
+
+219. **asyncio subprocesses as command sinks; Annotated text types over several lines** (2026-12-25; the sink group
+   of the 2026-12-22 cluster note). `codewatch.python.web.command-injection` sinks
+   `asyncio.create_subprocess_shell($CMD, ...)` and each positional argument of
+   `asyncio.create_subprocess_exec(...)` (an argv, as a list handed to subprocess.run already is); env= and cwd=
+   aren't. The text-type regexes of the route and MCP tool sources let `Annotated[` span lines, as formatters write
+   it around a long `Field(description=...)`, the Depends() exclusion included. Driven by UFO CVE-2026-105793
+   (cve-pairs-python-nonhttp: an @mcp.tool() `key_code: Annotated[\n str, Field(...)]` into
+   create_subprocess_exec(adb_path, "shell", ..., key_code)). Probed and left: DAFoam GHSA-pr97's
+   `subprocess.run(["bash", "-c", cmd])` is already a sink (its miss lies elsewhere); Stata's stdin, adb's
+   re-parsing past a fixed list, httpx dot segments, GDAL filters and pgAdmin's ReDoS are single-app sinks.
+   UFO found (mobile_mcp_server.py:1173), quiet at its fix; gnuboard GHSA-896v (the Depends() exclusion) and
+   Vibe-Trading GHSA-mjrq (MCP tool sources) score as on the 2026-12-25 nightly (devtools.py cases).
+   Tests: test_asyncio_subprocesses_are_command_sinks, test_an_annotated_text_type_written_over_several_lines.

@@ -201,9 +201,9 @@ again by the sealed half at the end of the Python push.
    (and close it there) as leads come and go.
    Step 218: views routed by a call (add_url_rule, add_api_route, app.route(path)(view)) are routes, a project
    decorator applying the router's method too, and FileResponse(path=) is a sink: querybook CVE-2022-46151 and
-   romm CVE-2025-53908 found (to confirm in the nightly of 2026-12-26). Next from the same cluster note: the other
-   sink forms (asyncio.create_subprocess_exec, a command on stdin, webapp2), then the source group (protobuf
-   parse_dict for MLflow, body-model union fields for Agenta).
+   romm CVE-2025-53908 found (to confirm in the nightly of 2026-12-26). Step 219: asyncio subprocesses are command
+   sinks and Annotated text types may span lines (UFO CVE-2026-105793 found). Next from the same cluster note: the
+   source group (protobuf parse_dict for MLflow, body-model union fields for Agenta), then the check group.
    Step 179 (first surveys and cluster): the next rule session is routes registered by a call (Flask
    `add_url_rule`, `app.route(path)(fn)`, FastAPI `add_api_route`; done in step 218) with protobuf `parse_dict` as
    a propagator, aimed at MLflow GHSA-wp72; the largest groups (values through project helpers, 13 in the suite; the apps' own

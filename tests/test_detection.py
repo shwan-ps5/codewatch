@@ -4847,3 +4847,78 @@ def test_a_route_wrapping_decorator_and_a_file_response_by_keyword(tmp_path):
             "    return FileResponse(path=f'{BASE}/{path}')\n"),
     })
     assert found == {("raw.py", 13, "path-traversal"), ("raw.py", 18, "path-traversal")}
+
+
+def test_asyncio_subprocesses_are_command_sinks(tmp_path):
+    """From UFO CVE-2026-105793 (asyncio.create_subprocess_exec(adb_path, "shell", "input", "keyevent", key_code)):
+    asyncio's create_subprocess_shell runs a shell command line and create_subprocess_exec an argv, each argument a
+    sink as in a list handed to subprocess.run. A request value in env= or cwd= is not the command."""
+    if not Semgrep().available():
+        pytest.skip("semgrep not installed")
+    found = semgrep_vulnerabilities(tmp_path, {
+        "app.py": (
+            "import asyncio\n\nfrom flask import Flask, request\n\napp = Flask(__name__)\n\n\n"
+            "@app.route('/b')\n"
+            "async def b():\n"
+            "    cmd = request.args['c']\n"
+            "    await asyncio.create_subprocess_shell('echo ' + cmd)\n"
+            "    return 'ok'\n\n\n"
+            "@app.route('/e')\n"
+            "async def e():\n"
+            "    key = request.args['k']\n"
+            "    await asyncio.create_subprocess_exec('adb', 'shell', 'input', 'keyevent', key)\n"
+            "    return 'ok'\n\n\n"
+            "@app.route('/f')\n"
+            "async def f():\n"
+            "    where = request.args['w']\n"
+            "    await asyncio.create_subprocess_exec('ls', cwd='/srv', env={'X': where})\n"
+            "    return 'ok'\n"),
+    })
+    assert found == {("app.py", 11, "command-injection"), ("app.py", 18, "command-injection")}
+
+
+def test_an_annotated_text_type_written_over_several_lines(tmp_path):
+    """From UFO CVE-2026-105793: `key_code: Annotated[\\n str,\\n Field(description=...),\\n ]`, as formatters write it,
+    is text like Annotated[str, Field(...)] on one line, for MCP tools and routes alike. An int stays a number and a
+    Depends() is what the dependency returns, over several lines too."""
+    if not Semgrep().available():
+        pytest.skip("semgrep not installed")
+    found = semgrep_vulnerabilities(tmp_path, {
+        "server.py": (
+            "import asyncio\nfrom typing import Annotated\n\nfrom fastapi import Depends, FastAPI\n"
+            "from mcp.server.fastmcp import FastMCP\nfrom pydantic import Field\n\n"
+            "mcp = FastMCP('mobile')\napp = FastAPI()\n\n\n"
+            "@mcp.tool()\n"
+            "async def press_key(\n"
+            "    key_code: Annotated[\n"
+            "        str,\n"
+            "        Field(description='Single Android key name or key code'),\n"
+            "    ],\n"
+            "):\n"
+            "    return await asyncio.create_subprocess_exec('adb', 'shell', 'input', 'keyevent', key_code)\n\n\n"
+            "@mcp.tool()\n"
+            "async def press_number(\n"
+            "    key_code: Annotated[\n"
+            "        int,\n"
+            "        Field(description='A key code'),\n"
+            "    ],\n"
+            "):\n"
+            "    return await asyncio.create_subprocess_exec('adb', 'shell', 'input', 'keyevent', str(key_code))\n\n\n"
+            "@app.get('/run')\n"
+            "async def run(\n"
+            "    name: Annotated[\n"
+            "        str,\n"
+            "        Depends(check_name),\n"
+            "    ],\n"
+            "):\n"
+            "    return await asyncio.create_subprocess_shell('echo ' + name)\n\n\n"
+            "@app.get('/run2')\n"
+            "async def run2(\n"
+            "    name: Annotated[\n"
+            "        str,\n"
+            "        'a name',\n"
+            "    ],\n"
+            "):\n"
+            "    return await asyncio.create_subprocess_shell('echo ' + name)\n"),
+    })
+    assert found == {("server.py", 19, "command-injection"), ("server.py", 49, "command-injection")}
