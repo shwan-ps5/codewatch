@@ -4749,3 +4749,101 @@ def test_a_views_own_return_url_method_given_the_request(tmp_path):
         ("views.py", 20, "open-redirect", "vulnerability"),
         ("views.py", 25, "open-redirect", "vulnerability"),
     }
+
+
+def test_views_routed_by_a_call_are_routes(tmp_path):
+    """From querybook CVE-2022-46151 (self.flask_app.add_url_rule(OAUTH_CALLBACK_PATH, "oauth_callback",
+    self.oauth_callback), whose view returns f"<h1>Error: {request.args.get('error')}</h1>") and Agenta GHSA-96p7
+    (router.add_api_route(path, self.method)): a view routed by a call, not a decorator, is a route all the same.
+    Flask's add_url_rule (a method through self, a function in another module, a MethodView's as_view),
+    app.route(path)(view) and FastAPI's add_api_route are read; methods and functions nothing routes stay quiet, and
+    a FastAPI view's returned string is JSON, not HTML."""
+    if not Semgrep().available():
+        pytest.skip("semgrep not installed")
+    found = semgrep_vulnerabilities(tmp_path, {
+        "auth.py": (
+            "from flask import request\n\n"
+            "CALLBACK = '/oauth2callback'\n\n\n"
+            "class OAuthLoginManager:\n"
+            "    def init_app(self, flask_app):\n"
+            "        flask_app.add_url_rule(CALLBACK, 'oauth_callback', self.oauth_callback)\n\n"
+            "    def oauth_callback(self):\n"
+            "        return f\"<h1>Error: {request.args.get('error')}</h1>\"\n\n"
+            "    def not_routed(self):\n"
+            "        return f\"<h1>Error: {request.args.get('error')}</h1>\"\n"),
+        "views.py": (
+            "from flask import request\nfrom flask.views import MethodView\n\n\n"
+            "def index():\n"
+            "    return '<p>' + request.args['q'] + '</p>'\n\n\n"
+            "def helper():\n"
+            "    return '<p>' + request.args['q'] + '</p>'\n\n\n"
+            "class Items(MethodView):\n"
+            "    def get(self):\n"
+            "        return '<p>' + request.args['q'] + '</p>'\n\n\n"
+            "class Unrouted(MethodView):\n"
+            "    def get(self):\n"
+            "        return '<p>' + request.args['q'] + '</p>'\n"),
+        "app.py": (
+            "from flask import Flask, request\n\nimport views\n\napp = Flask(__name__)\n"
+            "app.add_url_rule(rule='/', view_func=views.index)\n"
+            "app.add_url_rule('/items', view_func=views.Items.as_view('items'))\n\n\n"
+            "def by_hand():\n"
+            "    return '<p>' + request.args['q'] + '</p>'\n\n\n"
+            "app.route('/by-hand')(by_hand)\n"),
+        "api.py": (
+            "import os\n\nfrom fastapi import APIRouter\n\n\n"
+            "class Api:\n"
+            "    def __init__(self):\n"
+            "        self.router = APIRouter()\n"
+            "        self.router.add_api_route('/run/{name}', self.run, methods=['POST'])\n\n"
+            "    def run(self, name: str):\n"
+            "        os.system('echo ' + name)\n"
+            "        return f'<p>{name}</p>'\n\n"
+            "    def helper(self, name: str):\n"
+            "        os.system('echo ' + name)\n"),
+    })
+    assert found == {
+        ("auth.py", 11, "xss"),
+        ("views.py", 6, "xss"),
+        ("views.py", 15, "xss"),
+        ("app.py", 11, "xss"),
+        ("api.py", 12, "command-injection"),
+    }
+
+
+def test_call_routes_keep_every_line_number():
+    """The decorator replaces the blank or comment line above the view; a view with neither stays undecorated."""
+    from core.analyzers.call_routes import decorate_call_routes
+
+    source = ("app.add_url_rule('/a', 'a', a)\napp.add_url_rule('/b', 'b', b)\n\n"
+              "# the a view\ndef a():\n    pass\ndef b():\n    pass\n")
+    copy = decorate_call_routes(source)
+    assert copy.count("\n") == source.count("\n")
+    assert copy.splitlines()[3] == "@codewatch_call_route.route('/a')"
+    assert copy.splitlines()[5:7] == ["    pass", "def b():"]
+
+
+def test_a_route_wrapping_decorator_and_a_file_response_by_keyword(tmp_path):
+    """From romm CVE-2025-53908: @protected_route(router.get, "/assets/{path:path}", [...]) applies the router's
+    method itself, so the view's text parameters are request sources, and FileResponse(path=...) opens its path as
+    FileResponse(path) does. A number parameter and a function nothing routes stay quiet."""
+    if not Semgrep().available():
+        pytest.skip("semgrep not installed")
+    found = semgrep_vulnerabilities(tmp_path, {
+        "raw.py": (
+            "from fastapi import Request\nfrom fastapi.responses import FileResponse\n\n"
+            "from decorators.auth import protected_route\nfrom utils.router import APIRouter\n\n"
+            "router = APIRouter(prefix='/raw')\nBASE = '/assets'\n\n\n"
+            "@protected_route(router.head, '/assets/{path:path}', ['read'])\n"
+            "def head_raw_asset(request: Request, path: str):\n"
+            "    return FileResponse(path=f'{BASE}/{path}', filename=path.split('/')[-1])\n\n\n"
+            "@protected_route(router.get, '/assets/{path:path}', ['read'])\n"
+            "async def get_raw_asset(request: Request, path: str):\n"
+            "    return FileResponse(f'{BASE}/{path}')\n\n\n"
+            "@protected_route(router.get, '/n/{path}', ['read'])\n"
+            "def by_number(request: Request, path: int):\n"
+            "    return FileResponse(path=f'{BASE}/{path}')\n\n\n"
+            "def unrouted(path: str):\n"
+            "    return FileResponse(path=f'{BASE}/{path}')\n"),
+    })
+    assert found == {("raw.py", 13, "path-traversal"), ("raw.py", 18, "path-traversal")}

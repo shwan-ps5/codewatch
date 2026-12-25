@@ -4,7 +4,7 @@
     {
       "id": "LEAD-fastapi-add-api-route",
       "language": "python",
-      "status": "open",
+      "status": "closed (PLAN.md step 218): add_api_route, add_url_rule and app.route(path)(view) views are written as decorated routes on the analysis copy; Agenta GHSA-96p7 still needs LEAD-body-model-union-fields",
       "added": "2026-12-08 (PLAN.md step 178)",
       "from": ["GHSA-96p7-33vc-xgf2"],
       "shape": "A FastAPI route registered by a call instead of a decorator: router.add_api_route(path, endpoint, methods=[...]) or app.add_api_route(...), often self.router.add_api_route('/x', self.method) in a class whose methods are the endpoints. The endpoint's parameters (str, Query/Path/Body, Pydantic body models) are request data, as in a decorated route; codewatch only knows @app.get/@router.post-style decorators. Also look for app.add_route / APIRoute(...) / router.routes.append(...) variants and for Starlette Route(path, endpoint) lists."

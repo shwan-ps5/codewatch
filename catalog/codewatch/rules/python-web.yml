@@ -77,12 +77,22 @@ rules:
                   @$APP.$ROUTE($PATH, ...)
                   async def $VIEW(..., $PARAM: $TYPE, ...):
                     ...
+              # A project decorator handed the router's method and the path, which it applies itself: romm
+              # CVE-2025-53908, @protected_route(router.get, "/assets/{path:path}", [Scope.ASSETS_READ]).
+              - pattern-inside: |
+                  @$WRAP($APP.$ROUTE, $PATH, ...)
+                  def $VIEW(..., $PARAM: $TYPE, ...):
+                    ...
+              - pattern-inside: |
+                  @$WRAP($APP.$ROUTE, $PATH, ...)
+                  async def $VIEW(..., $PARAM: $TYPE, ...):
+                    ...
           # Annotated[str, Depends(check)] is whatever the dependency returns, not the raw value: gnuboard g6
           # GHSA-896v-mq35-7wx7's fix routes the login URL through Depends(validate_login_url) (PLAN.md step 191).
           - metavariable-regex:
               metavariable: $TYPE
               regex: '^((typing\.)?(Optional|List|Annotated)\[str\b(?!.*\bDepends\().*|(list|set)\[str\]|str( \| None)?|Any)$'
-          - metavariable-regex: {metavariable: $ROUTE, regex: '^(route|get|post|put|patch|delete|api_route)$'}
+          - metavariable-regex: {metavariable: $ROUTE, regex: '^(route|get|post|put|patch|delete|head|api_route)$'}
           - metavariable-regex: {metavariable: $PATH, regex: '^[rbuf]*[''"]/'}
           - focus-metavariable: $PARAM
       # Frappe (ERPNext, HRMS): the request's form as frappe.form_dict, and the arguments of a @frappe.whitelist()
@@ -1585,6 +1595,9 @@ rules:
               # Starlette and FastAPI open the path they're given (Fides GHSA-r25m-cr6v-p9hq).
               - pattern: starlette.responses.FileResponse($PATH, ...)
               - pattern: fastapi.responses.FileResponse($PATH, ...)
+              # Or by keyword: romm CVE-2025-53908, FileResponse(path=asset_path, filename=...).
+              - pattern: starlette.responses.FileResponse(..., path=$PATH, ...)
+              - pattern: fastapi.responses.FileResponse(..., path=$PATH, ...)
           # A path's name or extension is a string, not a file opened (paperless-ngx: Path(str(doc.filename)).suffix).
           - pattern-not-inside: pathlib.Path(...).suffix
           - pattern-not-inside: pathlib.Path(...).suffixes
