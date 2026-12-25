@@ -1,0 +1,65 @@
+{
+  "batch": "gap-notes-2026-12-25-1",
+  "status": "read 2026-12-25 (PLAN.md step 217)",
+  "method": "All three rows of ~/codewatch-research/gaps/misses.tsv (1 recheck, 2 missed; no still-flagged, check-quotes, survey or cluster rows), nothing skipped, 0 rows left. Recheck: read the earlier notes (gap-notes-2026-12-18-1.json and -2.json), util/filterspecs.py at the fix parent 2554800, the codewatch.python.web.xss rule and its shared propagators in catalog/codewatch/rules/python-web.yml, and docs/plan-log.md steps 195-215 (everything since the note's date). Missed: read each fix commit's diff and the files at the fix parents (lib/servedir.js; devices.php, classes/Device.class.php, classes/PowerDistribution.class.php, misc.inc.php), and the three rule parts that would have to find them (javascript-taint.yml codewatch.js.path-traversal, php-web.yml codewatch.php.web.sql-injection). Ordinary GitHub API only, two seconds between calls.",
+  "notes": [
+    {
+      "id": "GHSA-rfxc-64w8-g9pv",
+      "suite": "cve-pairs-python",
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-18-2.json",
+      "cwe": [
+        79
+      ],
+      "still_holds": "yes",
+      "explanation": "The rule still has the two ends: mark_safe($BODY) is a sink (python-web.yml:1844-1845) and Django's request.GET is among the web sources (:22 on), so the miss is still the flow. util/filterspecs.py:87-94 fills a local dict from request.META's query string and request.GET, :95 stores it on the instance (self.qs = qs), :100 reads it back in FilterBar.output (self.qs.copy()), Filter.output (:53-77) and the module helper get_query_string (:25-27) build the href, and :104 returns mark_safe(self.output()). The shared propagators (:389-397) are container methods only (append, extend, insert, add, update, set, put, write); nothing carries a value through $D[$K] = $V, an attribute set on self and read in another method, or a project helper's return. No step since 2026-12-18 adds that: step 195 (2026-12-19) records this case as a cross-method flow still open, and steps 196-215 changed Frappe's redirect flag, the ASP.NET/Django config rules, netbox's return-URL sanitizer and a JS/PHP note set, none of them the xss rule or its propagators.",
+      "category": "functions",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2018-25446",
+      "suite": "cve-pairs-javascript",
+      "cwe": [
+        22
+      ],
+      "category": "functions",
+      "source": "lib/servedir.js:66 (fix parent) var pathname = decodeURIComponent(parse(req.url).pathname), file = path.join(root, pathname) - the request URL, parsed with Node's url.parse() alias in the plain http.createServer handler the project wraps in its own routes() dispatcher",
+      "sink": "lib/servedir.js:84 fs.createReadStream(file).on(...).pipe(res) serves the file (fs.readdir(file) at :93 for a directory listing), and file is path.join(root, pathname) from :66",
+      "between": "The value is read off a call's result (parse(req.url).pathname), then handed on by decodeURIComponent(...) and path.join(root, ...) before it reaches the path; codewatch.js.path-traversal (javascript-taint.yml:459) has no pattern-propagators at all, so taint stops at the first of the three calls, and the read itself sits inside the fs.exists and fs.stat callbacks. Second reason: the handler is a bare http.createServer callback under lib/routes.js (not in the diff), not an Express route; the source is still the req.url the js-sources anchor knows, so the call chain is what blocks it.",
+      "fix": "adds getPathname(), which turns %2e/%2f/%5c and backslashes into plain separators, answers 403 for any '..' segment and returns the normalized path before it is joined to the root",
+      "probe": "const http = require('http');\nconst fs = require('fs');\nconst path = require('path');\nconst url = require('url');\n\nhttp.createServer(function (req, res) {\n  const pathname = decodeURIComponent(url.parse(req.url).pathname);\n  const file = path.join('/srv/www', pathname);\n  fs.stat(file, function (err, stats) {\n    if (err || !stats.isFile()) {\n      res.writeHead(404);\n      return res.end('not found');\n    }\n    fs.createReadStream(file).pipe(res);\n  });\n}).listen(8000);",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-h4wf-3gfj-96m7",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        89
+      ],
+      "category": "functions",
+      "source": "devices.php:746 (fix parent) foreach($pdu as $prop => $val){ $dev->$prop=(isset($_POST[$prop]))?$_POST[$prop]:$val; } - the CDU branch copies every posted form field, PanelPole2 included, onto the Device object by property name",
+      "sink": "classes/PowerDistribution.class.php:232-238 builds the UPDATE with PanelPole2=$this->PanelPole2 unquoted while the string fields around it are written as \\\"...\\\", and :241 return $this->query($sql) runs it through the class's own query() (:98-101, $dbh->query($sql))",
+      "between": "devices.php:773 calls $dev->UpdateDevice(); Device.class.php:742 UpdateDevice runs $this->MakeSafe() at :776, which sanitizes the device's own fields and never touches PanelPole2, then at :877-882 copies every PowerDistribution property from $this onto a fresh PowerDistribution in a second dynamic-name loop and calls $pdu->UpdatePDU() at :882. UpdatePDU (PowerDistribution.class.php:225) runs its own MakeSafe() at :226, i.e. :66 $this->PanelPole2=sanitize($this->PanelPole2) (html_entity_decode, strip_tags, filter_var, addslashes - it escapes quotes, which does nothing for a value interpolated without them; '0, FailSafe=1' needs no quote), and then builds the SQL. The value crosses three files and three dynamic property assignments, and the SQL rule is interprocedural: false.",
+      "fix": "quotes the value in UpdatePDU's UPDATE (PanelPole2=\\\"$this->PanelPole2\\\"), as CreatePDU already did at :207",
+      "probe": "<?php\nclass Pdu {\n    public $Name;\n    public $Pole;\n\n    function fill() {\n        foreach ($this as $prop => $val) {\n            $this->$prop = $_POST[$prop];\n        }\n    }\n\n    function update() {\n        $sql = \"UPDATE pdus SET Pole=$this->Pole WHERE Name=\\\"$this->Name\\\"\";\n        $this->query($sql);\n    }\n\n    function query($sql) {\n        global $dbh;\n        return $dbh->query($sql);\n    }\n}\n\n$pdu = new Pdu();\n$pdu->fill();\n$pdu->update();",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_d541b966dffe29UWgU5QqRen40",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 3,
+    "turns": 68,
+    "tool_calls": 74,
+    "tool_errors": 0,
+    "chars_read": 276652,
+    "tokens": {
+      "input": 142958,
+      "cache_read": 7027584,
+      "output": 28607,
+      "reasoning": 0
+    },
+    "usd": 0.06
+  }
+}
