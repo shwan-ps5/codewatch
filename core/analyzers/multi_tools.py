@@ -31,6 +31,7 @@ from .base import (
     node_tool,
 )
 from .body_models import with_model_sources
+from .call_routes import call_routed_views, decorate_call_routes
 from .constant_branches import blank_dead_branches
 from .containers import track_slots
 from .drf_serializers import with_serializer_checks
@@ -720,14 +721,15 @@ def read_source(path):
         return None
 
 
-def analysis_copy(source, url_views=None):
+def analysis_copy(source, url_views=None, call_views=None):
     """Python source as Semgrep should see it: dead constant branches blanked, slices made indexes, starred targets unstarred, container
     slots tracked one by one, match statements made ifs, else branches made ifs of their own, Flask converter types written on view parameters and
-    Django views' free-text URL arguments marked (url_views, from django_text_parameters), and DRF ViewSets'
-    lookups. None when nothing changes."""
+    Django views' free-text URL arguments marked (url_views, from django_text_parameters), DRF ViewSets'
+    lookups, and views routed by a call decorated as routes (call_views, from call_routed_views). None when nothing
+    changes."""
     current = None
     for rewrite in (blank_dead_branches, index_slices, unstar_targets, track_slots, match_as_if, split_else,
-                    type_route_converters, mark_viewset_lookups,
+                    lambda text: decorate_call_routes(text, call_views), type_route_converters, mark_viewset_lookups,
                     lambda text: mark_url_text(text, url_views)):
         current = rewrite(current or source) or current
     return current
@@ -740,14 +742,19 @@ def url_routes(ctx, files):
         if (text := read_source(ctx.root / rel)) is not None)
 
 
-def rewritten_source(ctx, rel, url_views):
+def call_routes(ctx, files):
+    """call_routed_views for the project's Python files."""
+    return call_routed_views(text for rel in files if (text := read_source(ctx.root / rel)) is not None)
+
+
+def rewritten_source(ctx, rel, url_views, call_views=None):
     """A PHP or Python file's analysis copy text (see analysis_copy and php_copy_text), or None."""
     if rel.endswith(".php"):
         text = read_source(ctx.root / rel)
         return php_copy_text(text) if text and "compact(" in text else None
     if rel.endswith(".py"):
         try:
-            return analysis_copy((ctx.root / rel).read_text(), url_views)
+            return analysis_copy((ctx.root / rel).read_text(), url_views, call_views)
         except (OSError, UnicodeDecodeError):
             return None
     return None
@@ -770,10 +777,11 @@ def analysis_copies(ctx, files, copies):
     """Targets for Semgrep: Python files that need it are scanned as rewritten copies (see analysis_copy).
     Returns the target list and {copy path: original relative path}."""
     targets, originals = [], {}
-    url_views = url_routes(ctx, [rel for rel in files if rel.endswith(".py")])
+    python_files = [rel for rel in files if rel.endswith(".py")]
+    url_views, call_views = url_routes(ctx, python_files), call_routes(ctx, python_files)
     # Semgrep refuses a symlink given as a target and fails the whole scan; the file it points to is scanned.
     for rel in (rel for rel in files if not (ctx.root / rel).is_symlink()):
-        rewritten = rewritten_source(ctx, rel, url_views)
+        rewritten = rewritten_source(ctx, rel, url_views, call_views)
         suffix = Path(rel).suffix.lower()
         if suffix in TEMPLATE_EXTENSIONS:
             add_inline_scripts(ctx, rel, copies, targets, originals)

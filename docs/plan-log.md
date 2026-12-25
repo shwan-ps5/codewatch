@@ -3756,3 +3756,19 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    reach for the rules. servedir CVE-2018-25446: the note says codewatch.js.path-traversal stops at
    parse(req.url).pathname for want of propagators; unverified (Semgrep passes taint through unknown calls by
    default), a lead to probe before any change.
+
+218. **Views routed by a call, a route-wrapping decorator and FileResponse(path=)** (2026-12-25; the sink and source
+   groups of the 2026-12-22 cluster note, LEAD-fastapi-add-api-route). New analysis-copy rewrite
+   `core/analyzers/call_routes.py`: a view routed by Flask's `add_url_rule` (positional or keyword; a method through
+   self, also in a subclass that overrides it, a function in any file, a MethodView's `as_view` handlers),
+   `app.route(path)(view)` or FastAPI's `add_api_route` gets the decorator it would have had, written over the
+   blank or comment line above it (`.api_route` for FastAPI, whose returned strings are JSON), so the route sources
+   and Flask's returned-body XSS sink apply. A method opening its class body moves the class line up one.
+   In `python-web.yml`: route sources also under `@$WRAP($APP.$ROUTE, $PATH, ...)` (a project decorator applying
+   the router's method itself) and for `head`; path-traversal sinks `FileResponse(..., path=$PATH, ...)`.
+   Cases: querybook CVE-2022-46151 found (oauth_auth.py:78 and okta_auth.py:88), romm CVE-2025-53908 found (raw.py
+   both routes), both quiet at their fixes (devtools.py cases). Agenta GHSA-96p7 and MLflow GHSA-wp72 still
+   missed: each also needs LEAD-body-model-union-fields or LEAD-protobuf-parse-dict. CTFd and flaskbb (the
+   nightly apps that route by call) scan as on the 2026-12-25 nightly. Tests:
+   test_views_routed_by_a_call_are_routes, test_call_routes_keep_every_line_number,
+   test_a_route_wrapping_decorator_and_a_file_response_by_keyword.
