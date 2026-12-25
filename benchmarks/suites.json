@@ -2049,6 +2049,20 @@
           "scope": [
             "web"
           ]
+        },
+        {
+          "id": "CVE-2026-154786",
+          "cve": "CVE-2026-154786",
+          "repo": "https://github.com/open-webui/open-webui.git",
+          "fix": "a548e9d7521c63d4261ce6440f5488eacc061983",
+          "cwe": [
+            22
+          ],
+          "license": "NOASSERTION",
+          "summary": "Open WebUI: Browser tab preview proxy escapes its path prefix through the page path (CVE-2026-154786)",
+          "scope": [
+            "backend/open_webui/routers"
+          ]
         }
       ]
     },
@@ -14830,6 +14844,21 @@
             "classes",
             "."
           ]
+        },
+        {
+          "id": "CVE-2026-102836",
+          "cve": "CVE-2026-102836",
+          "repo": "https://github.com/pheditor/pheditor.git",
+          "fix": "970c7fdaef4fc5322cd6186ae029b4668eb78d24",
+          "cwe": [
+            22,
+            706
+          ],
+          "license": "MIT",
+          "summary": "Pheditor: file-manager actions reach files outside the root through unchecked paths (CVE-2026-102836)",
+          "scope": [
+            "."
+          ]
         }
       ]
     },
@@ -21162,6 +21191,21 @@
           "summary": "pkp-lib LoginHandler: open redirect via the redirectUrl request parameter (CVE-2026-157162)",
           "scope": [
             "pages/login"
+          ]
+        },
+        {
+          "id": "CVE-2026-159441",
+          "cve": "CVE-2026-159441",
+          "repo": "https://github.com/KL-Psychological-Methodology/ESMira-web.git",
+          "fix": "a9d161747a684db4ae2c137492642e5171a92651",
+          "cwe": [
+            22
+          ],
+          "license": "NOASSERTION",
+          "summary": "ESMira-web before 3.7.4 path traversal lets an unauthenticated attacker read JSON files through an unsanitized lang GET parameter or cookie",
+          "scope": [
+            "src/backend/fileSystem",
+            "src/api"
           ]
         }
       ]

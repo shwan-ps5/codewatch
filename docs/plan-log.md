@@ -3731,3 +3731,28 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    ...). A value read from the request first and passed in stays tainted, and so does a helper of another name.
    The 22 open Python CWE-601 cases score the same before and after (devtools.py cases); dcim/views.py goes from
    7 findings to none. Test: test_a_views_own_return_url_method_given_the_request.
+
+216. **Research batches 2026-12-24 new-2 to 2026-12-25 new-3 reviewed** (2026-12-25, PR #61; 6 batches). Nightly
+   2026-12-25 (c2f44b8, steps 212-215): tests passed; cve-pairs-python 88 of 137 (GHSA-9f2v's fix flagged again,
+   its flap of the 24th undone); cve-pairs-javascript 24 of 122 and cve-pairs-php 118 of 491 with step 212's new
+   cases (GLPI Inventory CVE-2026-48730 found, servedir and openDCIM missed); GHSA-5q3h found again. Step 215 took
+   25 open redirects off netbox, not 7: every one is redirect(self.get_return_url(request, ...)) in dcim, core and
+   the generic views (checked line by line), so all were false alarms. The runner's skipped runs of the 24th
+   morning were the unpushed commit of step 212.
+   5 candidates: 1 blind (cve-pairs-blind-php-36, added unread) and 4 open, each fix commit read on GitHub, one
+   parent each.
+   Accepted, 2: cve-pairs-python +1 (Open WebUI CVE-2026-154786, the browser preview's page path formatted into
+   the proxied machine URL, the shape of GHSA-frvj), cve-pairs-php +1 (Pheditor CVE-2026-102836, $_POST['file']
+   appended to MAIN_DIR and read, written, renamed).
+   Rejected, 2:
+   - no request source: Open WebUI CVE-2026-154789 (a LIKE pattern turned into a regex inside the SQLite like()
+     function the database calls);
+   - an existing check made stricter: Open-Generative-AI CVE-2026-159335 (the upload target was already checked
+     against an allowlist; the fix stops following redirects).
+
+217. **Gap notes 2026-12-25-1 read** (2026-12-25, PR #62; 3 notes). bottle-auth GHSA-rfxc's recheck holds (the
+   query string stored on self.qs in one method, read in another). openDCIM GHSA-h4wf: posted fields reach
+   UpdatePDU() through two dynamic-property loops across classes, past a MakeSafe() that skips PanelPole2; out of
+   reach for the rules. servedir CVE-2018-25446: the note says codewatch.js.path-traversal stops at
+   parse(req.url).pathname for want of propagators; unverified (Semgrep passes taint through unknown calls by
+   default), a lead to probe before any change.
