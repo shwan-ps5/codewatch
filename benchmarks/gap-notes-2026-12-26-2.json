@@ -1,0 +1,113 @@
+{
+  "batch": "gap-notes-2026-12-26-2",
+  "status": "research only: not read yet",
+  "method": "The 8 rows of ~/codewatch-research/gaps/misses.tsv, in its order: one check-quotes (CVE-2026-154786) and seven rechecks. For the check-quotes row I fetched the fix commit a548e9d7's diff and backend/open_webui/routers/machines.py at its parent and checked every quoted line. For each recheck I read the earlier note named in detail and the current catalog/codewatch/rules/python-web.yml, plus docs/plan-log.md steps 212-219, the only rule changes since 2026-12-19 (steps 218 and 219 touch python-web.yml; neither adds a source, sink or check for these cases, and step 219 probed and left Stata's stdin and httpx dot segments). No rows remain unread after this batch.",
+  "notes": [
+    {
+      "id": "CVE-2026-154786",
+      "suite": "cve-pairs-python",
+      "task": "check-quotes",
+      "checks": "gap-notes-2026-12-26-1.json",
+      "source": "ok",
+      "sink": "ok",
+      "between": "wrong: browser_http formats the parameter into path = f'browser/view/{sid}/{data[\"capability\"]}/{path}' (:433) and calls _proxy_machine (:434), which sanitizes the assembled path at :593 and builds target_url at :597; '..' segments in the parameter climb out of the browser/view/{sid}/{capability}/ namespace inside the configured machine's URL space (the admin-API prefix list at :602-607 refuses a few names only), so the request reaches another of the machine's endpoints. Second reason unchanged: the sink is aiohttp's session.request(url=...), which ssrf's sinks (python-web.yml:2681-2747) do not list - they name requests/httpx/urllib and their in-function or self-held sessions only - and path-traversal's sinks (:1523-1602) are file calls, so a URL built from the request has no sink",
+      "fix": "ok",
+      "category": "ok",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-m54h-vhf9-3w3m",
+      "suite": "cve-pairs-python-nonhttp",
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-19-1.json",
+      "still_holds": "yes",
+      "explanation": "Still the source: the workspace name is read from the Postman API's JSON reply, which *lookup-result (python-web.yml:1051) makes the remote server's data rather than request data, and *web-sources (:22) still has no form for it - the module reads no HTTP request. The steps since the note (212 open redirect, 215 return-URL sanitizer, 218 call routes, 219 asyncio sinks and Annotated tool types) add no such source.",
+      "category": "source",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-3mp7-vp6j-2mxx",
+      "suite": "cve-pairs-python-nonhttp",
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-19-1.json",
+      "still_holds": "yes",
+      "explanation": "Still the source: the realm comes from the registry's 401 www-authenticate response header, remote data cleared by *lookup-result (python-web.yml:1051), and *web-sources (:22) has no pattern for a response header; no request value reaches self.helpers.request(auth_url). ssrf's sinks (:2681-2747) are still requests/httpx/urllib and their in-function or self-held sessions, so steps 212-219 changed nothing for this flow.",
+      "category": "source",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-6rmm-3cfr-7939",
+      "suite": "cve-pairs-python-nonhttp",
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-19-2.json",
+      "still_holds": "yes",
+      "explanation": "Still the source: code-injection takes *web-sources (:1161, anchor at :22), which holds HTTP request data and the MCP/agent tool argument forms only; there is still no source for a value read out of a file the user opens, so the TXSIG/RXSIG cells that generic_csv.get_datum_by_header returns from the CSV opened in kenwood_itm.py load() (:88-93) are never tainted and the eval() at :66-67 stays an unreached known sink. Step 219 widened the MCP tool type regex to Annotated[...] over several lines; it adds no file source.",
+      "category": "source",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-4p62-hqp5-g644",
+      "suite": "cve-pairs-python-nonhttp",
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-19-2.json",
+      "still_holds": "yes",
+      "explanation": "Still the sink: command-injection's sinks (python-web.yml:1128-1145) are subprocess.$FUNC($CMD, ...), os.system/os.popen/os.exec*/os.spawn* and the asyncio create_subprocess calls, with the command as the call's own argument. At the parent the tainted log_file_name only builds self.log_file_path / f\"{log_name}.log\" (do.py:82) and is interpolated into the Stata `log using \"...\"` command that _execute_unix_like sends to Stata's stdin with proc.communicate(input=commands) (do.py:178-187), while the Popen call is the fixed argv [self.STATA_CLI] with shell=False (do.py:162-171); no sink argument is tainted. Step 219 added the asyncio sinks and explicitly probed and left Stata's stdin.",
+      "category": "sink",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-vmhf-j68f-c7h8",
+      "suite": "cve-pairs-python-nonhttp",
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-19-2.json",
+      "still_holds": "yes",
+      "explanation": "Still the source: a MISP module body is request = json.loads(q) (sourcecache.py:46 at the parent); the bare `request` source is still excluded by its pattern-not-inside `request = $MAKE(...)` (python-web.yml:25-29), and json.loads is a source only in nosql-injection (:2042ff) for a request-named argument, so attribute[\"value\"] is never tainted. The fetch is url_archiver's Archive(...).fetch(url=tocache, armor=True) inside __archiveLink (sourcecache.py:90-92), not one of ssrf's requests/httpx/urllib sinks (:2681-2747). Step 219 is unrelated.",
+      "category": "source",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-vvr2-h2jp-838m",
+      "suite": "cve-pairs-python-nonhttp",
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-19-2.json",
+      "still_holds": "yes",
+      "explanation": "Still the source: read_file is registered at tools.py:227-248 as ToolMetadata(name=..., handler=self.read_file, input_schema=...), a handler= keyword passed to the project's own registration call. *web-sources (:22-253) covers @mcp.tool parameters and the run methods of a *Tool class, and no source pattern takes a handler= registration (nor does handler= appear anywhere in the rules). The join Path(self.project_root) / file_path and open() at tools.py:562-565 are known path-traversal sinks (:1523-1602), so the source still explains the miss; step 219 only widens the MCP Annotated text-type regex.",
+      "category": "source",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-57496",
+      "suite": "cve-pairs-python-nonhttp",
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-19-2.json",
+      "still_holds": "yes",
+      "explanation": "Still the sink: the tainted product number is spliced into a REST path segment, concatenated into url = f\"{BASE_URL}{path}\" and sent with client.get(url) (client.py:141-145 at the parent), where client comes from the module-level _get_client() singleton (client.py:119-127) rather than the constructor, with-block or self-held session that ssrf's client sinks need (python-web.yml:2698-2747); path-traversal's sinks (:1523-1602) are file calls only, so httpx's dot-segment removal of /product/../token is never a sink. Step 219 explicitly probed and left httpx dot segments. The @mcp.tool source (server.py:327-328) is known, so the sink still explains the miss; the value also crosses products.get_product and nl_get.",
+      "category": "sink",
+      "probe": "ok",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_d4ebe423bffedbeuS6g06C3rHK",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 1,
+    "turns": 33,
+    "tool_calls": 41,
+    "tool_errors": 1,
+    "chars_read": 114245,
+    "tokens": {
+      "input": 240245,
+      "cache_read": 1773442,
+      "output": 17176,
+      "reasoning": 0
+    },
+    "usd": 0.052
+  }
+}
