@@ -91,7 +91,7 @@ rules:
           # GHSA-896v-mq35-7wx7's fix routes the login URL through Depends(validate_login_url) (PLAN.md step 191).
           - metavariable-regex:
               metavariable: $TYPE
-              regex: '^((typing\.)?(Optional|List|Annotated)\[str\b(?!.*\bDepends\().*|(list|set)\[str\]|str( \| None)?|Any)$'
+              regex: '^((typing\.)?(Optional|List|Annotated)\[\s*str\b(?![\s\S]*\bDepends\()[\s\S]*|(list|set)\[str\]|str( \| None)?|Any)$'
           - metavariable-regex: {metavariable: $ROUTE, regex: '^(route|get|post|put|patch|delete|head|api_route)$'}
           - metavariable-regex: {metavariable: $PATH, regex: '^[rbuf]*[''"]/'}
           - focus-metavariable: $PARAM
@@ -170,7 +170,8 @@ rules:
           - focus-metavariable: $PARAM
       # An MCP server's tool arguments (FastMCP, mcp.server.fastmcp: @mcp.tool / @mcp.tool()): the model chooses
       # them, and whatever text it reads can steer it, so they're as untrusted as a request's. Text-typed only, as
-      # for routes. Vibe-Trading GHSA-mjrq-xg2m-qg94 (a run id joined into a path).
+      # for routes. Vibe-Trading GHSA-mjrq-xg2m-qg94 (a run id joined into a path). Both type regexes let an
+      # Annotated[...] span lines, as formatters write it with a long Field(description=...) (UFO CVE-2026-105793).
       - patterns:
           - pattern-either:
               - pattern-inside: |
@@ -207,7 +208,7 @@ rules:
                     ...
           - metavariable-regex:
               metavariable: $TYPE
-              regex: '^((typing\.)?(Optional|List|Annotated)\[str\b.*|(list|set)\[str\]|str( \| None)?|Any)$'
+              regex: '^((typing\.)?(Optional|List|Annotated)\[\s*str\b[\s\S]*|(list|set)\[str\]|str( \| None)?|Any)$'
           - focus-metavariable: $PARAM
       # An agent tool class's arguments, which the model fills in from a JSON schema, as for MCP tools above: the
       # method an agent framework calls (LangChain/CrewAI `_run`, smolagents `forward`, a project's own
@@ -1128,6 +1129,11 @@ rules:
       - patterns:
           - pattern-either:
               - pattern: subprocess.$FUNC($CMD, ...)
+              # asyncio's: the shell parses create_subprocess_shell's command line; create_subprocess_exec takes the
+              # argv one argument at a time, as a list given to subprocess.run (UFO CVE-2026-105793:
+              # create_subprocess_exec(adb_path, "shell", "input", "keyevent", key_code), which adb's shell re-parses).
+              - pattern: asyncio.create_subprocess_shell($CMD, ...)
+              - pattern: asyncio.create_subprocess_exec(..., $CMD, ...)
               - pattern: os.system($CMD)
               - pattern: os.popen($CMD, ...)
               - patterns:

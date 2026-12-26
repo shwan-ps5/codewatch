@@ -20,6 +20,8 @@ from .base import python_tree
 from .route_converters import call_name, constant_text, route_path
 
 DECORATOR = "codewatch_call_route"
+METHOD, CLASS, FUNCTION = "method", "class", "function"
+FUNCTION_NODES = (ast.FunctionDef, ast.AsyncFunctionDef)
 # Flask's add_url_rule(rule, endpoint=None, view_func=None) and FastAPI's add_api_route(path, endpoint): where the
 # view goes, by position and keyword, and the decorator it gets.
 REGISTRATIONS = {"add_url_rule": (2, "view_func", "route"), "add_api_route": (1, "endpoint", "api_route")}
@@ -30,21 +32,32 @@ MARKERS = (*REGISTRATIONS, ")(")
 
 def registered_view(node):
     """(view expression, decorator name, path or None) for a routing call, else None."""
-    if not (isinstance(node, ast.Call) and isinstance(node.func, (ast.Attribute, ast.Call))):
+    if not isinstance(node, ast.Call):
         return None
     if isinstance(node.func, ast.Call):
-        # app.route("/x")(view): the inner call is the decorator, applied by hand.
-        inner = node.func
-        if not (isinstance(inner.func, ast.Attribute) and inner.func.attr in ROUTE_CALLS and inner.args
-                and len(node.args) == 1):
-            return None
-        return node.args[0], inner.func.attr, constant_text(inner.args[0])
-    if node.func.attr not in REGISTRATIONS:
+        return applied_by_hand(node)
+    if isinstance(node.func, ast.Attribute) and node.func.attr in REGISTRATIONS:
+        return registration(node)
+    return None
+
+
+def applied_by_hand(node):
+    """app.route("/x")(view): the inner call is the decorator, applied by hand."""
+    inner = node.func
+    if not (isinstance(inner.func, ast.Attribute) and inner.func.attr in ROUTE_CALLS and inner.args
+            and len(node.args) == 1):
         return None
+    return node.args[0], inner.func.attr, constant_text(inner.args[0])
+
+
+def registration(node):
+    """add_url_rule(...) / add_api_route(...): the view and path, by position or keyword."""
     position, keyword, decorator = REGISTRATIONS[node.func.attr]
     view = argument(node, position, keyword)
+    if view is None:
+        return None
     path = argument(node, 0, "rule" if node.func.attr == "add_url_rule" else "path")
-    return (view, decorator, constant_text(path) if path is not None else None) if view is not None else None
+    return view, decorator, constant_text(path) if path is not None else None
 
 
 def argument(call, position, keyword):
@@ -59,11 +72,11 @@ def view_target(view):
     bare or module-qualified name, else None."""
     if isinstance(view, ast.Call) and isinstance(view.func, ast.Attribute) and view.func.attr == "as_view":
         name = call_name(view.func.value)
-        return ("class", name) if name else None
+        return (CLASS, name) if name else None
     if isinstance(view, ast.Attribute) and isinstance(view.value, ast.Name) and view.value.id in ("self", "cls"):
-        return "method", view.attr
+        return METHOD, view.attr
     name = call_name(view)
-    return ("function", name) if name else None
+    return (FUNCTION, name) if name else None
 
 
 def with_parents(tree):
@@ -88,10 +101,10 @@ def registrations(tree):
     found = {}
     for node in ast.walk(tree):
         if (registered := registered_view(node)) and (target := view_target(registered[0])):
-            if target[0] == "method":
+            if target[0] == METHOD:
                 if (cls := enclosing_class(node)) is None:
                     continue
-                target = ("method", cls, target[1])
+                target = (METHOD, cls, target[1])
             found.setdefault(target, registered[1:])
     return found
 
@@ -114,17 +127,18 @@ def class_names(cls):
 def routed_functions(tree, views):
     """(function node, decorator, path) for each def the routes in views name."""
     for node in ast.walk(tree):
-        if isinstance(node, ast.ClassDef) and (route := views.get(("class", node.name))):
-            yield from ((m, *route) for m in node.body
-                        if isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef)) and m.name in HANDLERS)
-        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            parent = getattr(node, "parent", None)
-            if isinstance(parent, ast.ClassDef):
-                route = next(filter(None, (views.get(("method", c, node.name)) for c in class_names(parent))), None)
-            else:
-                route = views.get(("function", node.name))
-            if route:
-                yield node, *route
+        if isinstance(node, ast.ClassDef) and (route := views.get((CLASS, node.name))):
+            yield from ((m, *route) for m in node.body if isinstance(m, FUNCTION_NODES) and m.name in HANDLERS)
+        elif isinstance(node, FUNCTION_NODES) and (route := function_route(node, views)):
+            yield node, *route
+
+
+def function_route(node, views):
+    """The (decorator, path) views give a def: as a method of its class or a base, or as a function."""
+    parent = getattr(node, "parent", None)
+    if isinstance(parent, ast.ClassDef):
+        return next(filter(None, (views.get((METHOD, c, node.name)) for c in class_names(parent))), None)
+    return views.get((FUNCTION, node.name))
 
 
 def free_line(lines, node):
@@ -154,6 +168,16 @@ def make_room(lines, node):
 
 def decorate_call_routes(source, project_views=None):
     """The source with each view routed by a call given its route decorator, or None when nothing changes."""
+    if (found := views_in(source, project_views)) is None:
+        return None
+    tree, views = found
+    lines = source.splitlines(keepends=True)
+    changed = [decorate(lines, *routed) for routed in routed_functions(tree, views)]
+    return "".join(lines) if any(changed) else None
+
+
+def views_in(source, project_views):
+    """(parsed source, the project's call-routed views with this file's own), or None when there are none."""
     local_markers = any(m in source for m in MARKERS)
     if not local_markers and not project_views:
         return None
@@ -162,19 +186,19 @@ def decorate_call_routes(source, project_views=None):
         return None
     with_parents(tree)
     views = {**(project_views or {}), **(registrations(tree) if local_markers else {})}
-    if not views:
-        return None
-    lines = source.splitlines(keepends=True)
-    changed = False
-    for node, decorator, path in routed_functions(tree, views):
-        if any(route_path(d) is not None for d in node.decorator_list):
-            continue
-        if (row := make_room(lines, node)) is None:
-            continue
-        line = lines[node.lineno - 1]
-        indent = line[:len(line) - len(line.lstrip())]
-        ending = "\r\n" if lines[row].endswith("\r\n") else "\n"
-        route = path if path and path.startswith("/") else "/" + (path or "")
-        lines[row] = f"{indent}@{DECORATOR}.{decorator}({route!r}){ending}"
-        changed = True
-    return "".join(lines) if changed else None
+    return (tree, views) if views else None
+
+
+def decorate(lines, node, decorator, path):
+    """Write the route decorator above node in lines; whether it was written (not when node has a route decorator
+    already or no room above it)."""
+    if any(route_path(d) is not None for d in node.decorator_list):
+        return False
+    if (row := make_room(lines, node)) is None:
+        return False
+    line = lines[node.lineno - 1]
+    indent = line[:len(line) - len(line.lstrip())]
+    ending = "\r\n" if lines[row].endswith("\r\n") else "\n"
+    route = path if path and path.startswith("/") else "/" + (path or "")
+    lines[row] = f"{indent}@{DECORATOR}.{decorator}({route!r}){ending}"
+    return True
