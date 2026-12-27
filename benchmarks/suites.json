@@ -2063,6 +2063,35 @@
           "scope": [
             "backend/open_webui/routers"
           ]
+        },
+        {
+          "id": "CVE-2026-54724",
+          "cve": "CVE-2026-54724",
+          "repo": "https://github.com/kiwitcms/Kiwi.git",
+          "fix": "93fe8bb94dd79212fda9a1d5aa6db8594d0b4e06",
+          "cwe": [
+            601
+          ],
+          "license": "GPL-2.0",
+          "summary": "Kiwi TCMS account confirmation open redirect through an unvalidated next parameter",
+          "scope": [
+            "tcms/kiwi_auth"
+          ]
+        },
+        {
+          "id": "CVE-2026-160207",
+          "cve": "CVE-2026-160207",
+          "repo": "https://github.com/ascending-llc/jarvis-registry.git",
+          "fix": "544e3b0b22b7340baba551120d77276df748de29",
+          "cwe": [
+            22
+          ],
+          "license": "Apache-2.0",
+          "summary": "Jarvis Registry asc0.3.0 before asc0.6.0 contains a path traversal vulnerability in http_json_proxy() that appends unnormalised http_json_path values to agent base URLs.",
+          "scope": [
+            "registry/src/registry/api",
+            "registry/src/registry/core"
+          ]
         }
       ]
     },
@@ -5347,6 +5376,20 @@
           "summary": "Path traversal in JupyterLab's HTML viewer let one click in a crafted file trust a notebook",
           "scope": [
             "packages/htmlviewer/src"
+          ]
+        },
+        {
+          "id": "CVE-2026-50143",
+          "cve": "CVE-2026-50143",
+          "repo": "https://github.com/apify/apify-mcp-server.git",
+          "fix": "ef686d77da3d3c86c30b2ae24218d756aa38e09c",
+          "cwe": [
+            918
+          ],
+          "license": "NOASSERTION",
+          "summary": "The Apify MCP server enables AI agents to extract data from websites using ready-made scrapers, crawlers, and automation tools available on the Apify Store. Prior to 0.10.11, getActorMCPServerURL in src/mcp/actors.ts concatenates the trusted Actor standby URL with the attacker-controlled webServerMc",
+          "scope": [
+            "src/mcp"
           ]
         }
       ]
@@ -14859,6 +14902,50 @@
           "scope": [
             "."
           ]
+        },
+        {
+          "id": "CVE-2026-45694",
+          "cve": "CVE-2026-45694",
+          "repo": "https://github.com/librenms/librenms.git",
+          "fix": "0be1bfd7746cea26bf7da40e82b70f75b724d0f8",
+          "cwe": [
+            79
+          ],
+          "license": "NOASSERTION",
+          "summary": "LibreNMS is a network monitoring system. In versions up to and including 26.4.0, the Proxmox application view is vulnerable to reflected cross-site scripting through the user-supplied instance and vmid GET parameters, which are reflected into the page title without adequate encoding. The parameters ",
+          "scope": [
+            "app/Http/Controllers",
+            "includes/html/pages/apps",
+            "includes/html"
+          ]
+        },
+        {
+          "id": "CVE-2026-52889",
+          "cve": "CVE-2026-52889",
+          "repo": "https://github.com/verbb/formie.git",
+          "fix": "d3b9d15290405e484e3b5c91c5d8fab93047f9b2",
+          "cwe": [
+            1336
+          ],
+          "license": "NOASSERTION",
+          "summary": "Formie is a Craft CMS plugin for creating forms. Prior to 3.1.27, Formie can pass request-derived Hidden field defaults such as HTTP User Agent, Referer URL, Current URL, Current URL without Query String, Query Parameter, and Cookie Value to Craft's Twig rendering layer during front-end form renderi",
+          "scope": [
+            "src/fields"
+          ]
+        },
+        {
+          "id": "GHSA-f6g9-3r3j-32rg",
+          "cve": "CVE-2026-58467",
+          "repo": "https://github.com/Cockpit-HQ/Cockpit.git",
+          "fix": "5b75e6313be6869c7db1d873c55c8b74580106fb",
+          "cwe": [
+            22
+          ],
+          "license": "NOASSERTION",
+          "summary": "cockpit-hq/cockpit: Path traversal and local file inclusion",
+          "scope": [
+            "."
+          ]
         }
       ]
     },
@@ -21207,6 +21294,21 @@
             "src/backend/fileSystem",
             "src/api"
           ]
+        },
+        {
+          "id": "GHSA-vh89-rjph-2g7p",
+          "cve": "CVE-2026-27697",
+          "repo": "https://github.com/baserproject/basercms.git",
+          "fix": "3ca14b3eaa1153ff2725b535ce35ccedaa5bc83e",
+          "cwe": [
+            89
+          ],
+          "license": "NOASSERTION",
+          "summary": "baserCMS has an SQL injection vulnerability in its blog post functionality",
+          "scope": [
+            "plugins/bc-blog/src/Service",
+            "plugins/bc-custom-content/src/Service"
+          ]
         }
       ]
     },
@@ -21377,6 +21479,34 @@
           "summary": "Server-Side Request Forgery in @uppy/companion",
           "scope": [
             "packages/@uppy/companion/src/server"
+          ]
+        },
+        {
+          "id": "GHSA-f5ch-73j8-9vvx",
+          "cve": "CVE-2026-82802",
+          "repo": "https://github.com/nasa/earthdata-search.git",
+          "fix": "37148189c39cacd64d3fc7997dc20b6fe1c0f8bf",
+          "cwe": [
+            918
+          ],
+          "license": "NOASSERTION",
+          "summary": "NASA earthdata-search OpenSearch granule search server-side request forgery through the openSearchOsdd request parameter",
+          "scope": [
+            "serverless/src/openSearchGranuleSearch"
+          ]
+        },
+        {
+          "id": "CVE-2026-160117",
+          "cve": "CVE-2026-160117",
+          "repo": "https://github.com/coderaiser/cloudcmd.git",
+          "fix": "4795cd075b8610653479d8be0474b5b5c054a8a6",
+          "cwe": [
+            22
+          ],
+          "license": "MIT",
+          "summary": "Cloud Commander 19.20.2 before 19.23.2 contains a path traversal vulnerability in onPUT() of server/rest/index.js because the names array is not validated for parent segments.",
+          "scope": [
+            "server/rest"
           ]
         }
       ]
@@ -21935,6 +22065,34 @@
           "summary": "Path traversal in the SPA fallback route of daily_stock_analysis",
           "scope": [
             "api"
+          ]
+        },
+        {
+          "id": "CVE-2026-81662",
+          "cve": "CVE-2026-81662",
+          "repo": "https://github.com/flowintel/flowintel.git",
+          "fix": "d36171e22aed99055539260bec75e6355ada7d0c",
+          "cwe": [
+            94
+          ],
+          "license": "AGPL-3.0",
+          "summary": "Flowintel remote code execution through unvalidated alerts settings config keys",
+          "scope": [
+            "app/alerts"
+          ]
+        },
+        {
+          "id": "CVE-2026-160107",
+          "cve": "CVE-2026-160107",
+          "repo": "https://github.com/future-agi/future-agi.git",
+          "fix": "b4ab4d413137db3da0053b80708a1b994447355c",
+          "cwe": [
+            79
+          ],
+          "license": "Apache-2.0",
+          "summary": "Future AGI before 1.64.0 contains a reflected cross-site scripting vulnerability in MCPConnectorOAuthCallbackView that allows unauthenticated attackers to inject script via the error_description parameter.",
+          "scope": [
+            "futureagi/ee/falcon_ai"
           ]
         }
       ]
