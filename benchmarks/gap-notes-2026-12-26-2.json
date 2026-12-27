@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2026-12-26-2",
-  "status": "research only: not read yet",
+  "status": "read 2026-12-27 (PLAN.md step 221)",
   "method": "The 8 rows of ~/codewatch-research/gaps/misses.tsv, in its order: one check-quotes (CVE-2026-154786) and seven rechecks. For the check-quotes row I fetched the fix commit a548e9d7's diff and backend/open_webui/routers/machines.py at its parent and checked every quoted line. For each recheck I read the earlier note named in detail and the current catalog/codewatch/rules/python-web.yml, plus docs/plan-log.md steps 212-219, the only rule changes since 2026-12-19 (steps 218 and 219 touch python-web.yml; neither adds a source, sink or check for these cases, and step 219 probed and left Stata's stdin and httpx dot segments). No rows remain unread after this batch.",
   "notes": [
     {

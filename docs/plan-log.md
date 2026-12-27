@@ -3803,3 +3803,15 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    Rejected, 1:
    - an existing escape corrected: FUXA CVE-2026-47720 (escapeTdString already doubled quotes; the fix escapes
      backslashes too).
+
+221. **Gap notes 2026-12-26-1 to 2026-12-27-1 read** (2026-12-27, PR #64; 3 notes). 21 rechecks hold, against the
+   rules after steps 218-219 (Agenta GHSA-96p7's route half now covered, its Optional[Union[...]] body field still
+   the miss; roxy-wi's wrapper, bisheng's `data: dict = Body(...)`, Counterparty's JSON-RPC arguments, webapp2's
+   self.redirect, dataset's db.query, GDAL filters, MCP tools registered by handler=, remote replies as sources).
+   One no longer holds: DAFoam GHSA-pr97's `subprocess.run(["bash", "-c", cmd])` was already a sink (the note
+   credits step 219, which only added asyncio's); the miss is the command run inside a lambda handed to
+   loop.run_in_executor, which nothing follows. Open WebUI CVE-2026-154786's miss note: a sink, the path parameter
+   formatted into an aiohttp session's request URL; its check-quotes marks the "between" line numbers off by a few
+   (:434, :602-607), the reasoning right. pgAdmin GHSA-7r93 still flagged in review mode only, by the registry's
+   python.flask.security.open-redirect at both reads of `next` (the fix's `_is_safe_redirect_url` is on the first
+   path; the second only rides as login_url()'s next=): a registry rule, nothing in codewatch's to change.

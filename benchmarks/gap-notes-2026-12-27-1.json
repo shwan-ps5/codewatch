@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2026-12-27-1",
-  "status": "research only: not read yet",
+  "status": "read 2026-12-27 (PLAN.md step 221)",
   "method": "All 4 rows of gaps/misses.tsv, in file order (all recheck, all Python, 3 cve-pairs-python and 1 cve-pairs-python-nonhttp). For each id, read the note named in detail plus every earlier note on the same id (gap-notes-2026-12-13-1/-2 and -12-20-1/-2), the current catalog/codewatch/rules/python-web.yml (shared sources, propagators, sanitizers; the sql-injection, command-injection and path-traversal sinks) and docs/plan-log.md steps 210-219 (2026-12-21 to 2026-12-25, the steps since the notes were written that touch these rules), and for GHSA-pr97 the fix diff and dafoam_mcp_server.py at the fix parent. No rows skipped.",
   "notes": [
     {

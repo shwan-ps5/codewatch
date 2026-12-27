@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2026-12-26-1",
-  "status": "research only: not read yet",
+  "status": "read 2026-12-27 (PLAN.md step 221)",
   "method": "The first 15 rows of ~/codewatch-research/gaps/misses.tsv at 06:35 on 2026-12-26, taken in file order (1 missed, 1 still-flagged, 13 recheck; 12 cve-pairs-python then 3 cve-pairs-python-nonhttp). Rows 17-23 (the remaining nonhttp rechecks) are left for the next run. Rechecks: for each row I opened the note named in detail (gap-notes-2026-12-19-1.json) and the earlier notes it corrects (gap-notes-2026-11-23-2/-3/-4, 2026-11-25-5/-6, 2026-12-02-2/-3, 2026-12-05-1/-2, 2026-12-12-1), then checked each blamed source, sink, sanitizer or step against catalog/codewatch/rules/python-web.yml as it is now (web-sources 22-398, propagators 400-409, validated-guard 411-953 with its endswith branch 538-560, prefix-guard 954, checked-inside 969, lookup-result 1051, command sinks 1128-1142, sql sinks 1246, path sinks 1523ff, redirect sanitizers 2218-2250 and sinks 2252-2287, ssrf sinks 2678-2701), core/analyzers/body_models.py's TEXT_RE, core/analyzers/stored_fields.py, core/analyzers/call_routes.py, and docs/plan-log.md steps 215-219 (everything since the notes' date; all five are the only rule changes). Missed (CVE-2026-154786): read the fix commit's diff and backend/open_webui/routers/machines.py at the fix and its parent. Still-flagged (GHSA-7r93-vp6c-cw5m): read the fix's diff and web/pgadmin/authenticate/mfa/views.py at the fix commit, and located both flagged lines. Nothing skipped.",
   "notes": [
     {
