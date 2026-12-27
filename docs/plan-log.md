@@ -3786,3 +3786,20 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    UFO found (mobile_mcp_server.py:1173), quiet at its fix; gnuboard GHSA-896v (the Depends() exclusion) and
    Vibe-Trading GHSA-mjrq (MCP tool sources) score as on the 2026-12-25 nightly (devtools.py cases).
    Tests: test_asyncio_subprocesses_are_command_sinks, test_an_annotated_text_type_written_over_several_lines.
+
+220. **Research batches 2026-12-25 new-4 to 2026-12-27 new-2 reviewed** (2026-12-27, PR #63; 15 batches). Nightlies
+   2026-12-26 and 2026-12-27 (06480d5, steps 218-219): tests passed; cve-pairs-python 90 of 138 (querybook
+   CVE-2022-46151 and romm CVE-2025-53908 found, both quiet at their fixes; still flagged 14 to 13),
+   cve-pairs-python-nonhttp 6 of 19 (UFO CVE-2026-105793 found); no new or gone app findings. cve-pairs-php 120 on
+   the 26th (Pheditor CVE-2026-102836 found), 119 on the 27th: GHSA-5q3h flapped again.
+   12 candidates: 6 blind (cve-pairs-blind-javascript-27 +2, cve-pairs-blind-python-27 +2,
+   cve-pairs-blind-javascript-nonhttp +1, cve-pairs-blind-php-36 +1; added unread) and 6 open, each fix commit
+   read on GitHub, one parent each, within step 22's limits.
+   Accepted, 5: cve-pairs-python +2 (Kiwi TCMS CVE-2026-54724, request.GET["next"] as a RedirectView's url;
+   Jarvis Registry CVE-2026-160207, a FastAPI path parameter appended to the proxied agent URL, the shape of
+   GHSA-frvj), cve-pairs-php +3 (LibreNMS CVE-2026-45694, GET instance/vmid through $pagetitle into a
+   document.title script string; Formie CVE-2026-52889, request-derived Hidden field defaults rendered as Twig;
+   Cockpit GHSA-f6g9, PATH_INFO joined to the spaces folder and include()d).
+   Rejected, 1:
+   - an existing escape corrected: FUXA CVE-2026-47720 (escapeTdString already doubled quotes; the fix escapes
+     backslashes too).
