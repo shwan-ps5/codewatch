@@ -3804,7 +3804,7 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    - an existing escape corrected: FUXA CVE-2026-47720 (escapeTdString already doubled quotes; the fix escapes
      backslashes too).
 
-221. **Gap notes 2026-12-26-1 to 2026-12-27-1 read** (2026-12-27, PR #64; 3 notes). 21 rechecks hold, against the
+221. **Gap notes 2026-12-26-1 to 2026-12-27-1 read** (2026-12-27, PR #64; 3 notes). 23 rechecks hold, against the
    rules after steps 218-219 (Agenta GHSA-96p7's route half now covered, its Optional[Union[...]] body field still
    the miss; roxy-wi's wrapper, bisheng's `data: dict = Body(...)`, Counterparty's JSON-RPC arguments, webapp2's
    self.redirect, dataset's db.query, GDAL filters, MCP tools registered by handler=, remote replies as sources).
