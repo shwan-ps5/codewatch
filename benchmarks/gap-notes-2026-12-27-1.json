@@ -1,0 +1,80 @@
+{
+  "batch": "gap-notes-2026-12-27-1",
+  "status": "research only: not read yet",
+  "method": "All 4 rows of gaps/misses.tsv, in file order (all recheck, all Python, 3 cve-pairs-python and 1 cve-pairs-python-nonhttp). For each id, read the note named in detail plus every earlier note on the same id (gap-notes-2026-12-13-1/-2 and -12-20-1/-2), the current catalog/codewatch/rules/python-web.yml (shared sources, propagators, sanitizers; the sql-injection, command-injection and path-traversal sinks) and docs/plan-log.md steps 210-219 (2026-12-21 to 2026-12-25, the steps since the notes were written that touch these rules), and for GHSA-pr97 the fix diff and dafoam_mcp_server.py at the fix parent. No rows skipped.",
+  "notes": [
+    {
+      "id": "GHSA-6x95-wq6m-qwpf",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        89,
+        943
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-20-1.json",
+      "still_holds": "yes",
+      "explanation": "The miss note still explains it: the SQL rule's sinks (python-web.yml:1246-1277) remain $CUR.execute/executemany/executescript, raw()/extra(), sqlalchemy.text(), exec_driver_sql, frappe.db.sql, pandas read_sql, Prisma's query_raw/execute_raw and pgAdmin's execute_*; GDAL/OGR's layer.SetAttributeFilter(...) at pygeoapi/provider/ogr.py:325-330 and :413 is still not among them. Step 219 (2026-12-25) explicitly leaves GDAL filters as single-app sinks, and no step since 2026-12-20 adds it.",
+      "category": "sink",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-wwxm-35r5-c6vw",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        22
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-20-1.json",
+      "still_holds": "yes",
+      "explanation": "Still holds: the shared propagators (python-web.yml:400-408) are append/extend/insert/add/update/set/put/write only, with no ThreadPoolExecutor.submit() or future edge, so the repository built from the webhook body (src/holocron/webhook.py:55-77) and handed to the pool at src/holocron/__main__.py:101 is not followed to sync_one_repo()'s path join (src/holocron/mirror.py:41) and git clone (:83). The source is still missing too: web-sources reads only framework request objects, and json.loads(<... request ...>) (python-web.yml:2054) sits in the NoSQL rule, not a BaseHTTPRequestHandler's self.rfile.read. Steps 210-219 add neither.",
+      "category": "functions",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-fc4f-qggq-6w34",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        89
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-20-2.json",
+      "still_holds": "yes",
+      "explanation": "The miss note still holds: dataset's db.query($SQL) is not among the SQL rule's sinks (python-web.yml:1246-1277: execute/executemany/executescript, raw()/extra(), sqlalchemy.text(), exec_driver_sql, frappe.db.sql, pandas, Prisma's query_raw/execute_raw, pgAdmin's execute_*), so the formatted DELETE at user_controller.py:74-78 and the %-formatted SELECT at group_controller.py:35-36 are unreached; the group path's values are also second-order data read back from the groups table. Step 210 (2026-12-21) recorded this same gap and steps 212-219 do not close it.",
+      "category": "sink",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-pr97-j7x2-gwp5",
+      "suite": "cve-pairs-python-nonhttp",
+      "cwe": [
+        77
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-20-1.json",
+      "still_holds": "no",
+      "explanation": "No longer: step 219 (2026-12-25) made subprocess.run's argv a command sink (codewatch.python.web.command-injection, python-web.yml:1128-1168) and the @mcp.tool source covers flow_field: str, so the sink the note blamed no longer stops it. What stops it now is a function step: the command is built in the tool and run inside a lambda handed to loop.run_in_executor (dafoam_mcp_server.py:339-341 and :463-465), and no propagator follows a value into a lambda body or through run_in_executor (python-web.yml:400-408).",
+      "category": "functions",
+      "probe": "import asyncio\nimport subprocess\nfrom mcp.server.fastmcp import FastMCP\n\nmcp = FastMCP(\"plots\")\n\n@mcp.tool()\nasync def view_flow_field(flow_field: str = \"p\") -> str:\n    cmd = f\"pvpython script_plot_flow_field.py -flow_field={flow_field}\"\n    loop = asyncio.get_event_loop()\n    await loop.run_in_executor(\n        None,\n        lambda: subprocess.run([\"bash\", \"-c\", cmd], check=True),\n    )\n    return \"ok\"\n",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_d49cedc29ffeiGmbSz9Dw7jA7r",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 2,
+    "turns": 23,
+    "tool_calls": 29,
+    "tool_errors": 0,
+    "chars_read": 100466,
+    "tokens": {
+      "input": 138338,
+      "cache_read": 1202584,
+      "output": 15271,
+      "reasoning": 0
+    },
+    "usd": 0.034
+  }
+}
