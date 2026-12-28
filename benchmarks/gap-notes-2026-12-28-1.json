@@ -1,0 +1,79 @@
+{
+  "batch": "gap-notes-2026-12-28-1",
+  "status": "research only: not read yet",
+  "method": "All 4 rows of misses.tsv, in file order: 2 missed cve-pairs-python (Kiwi CVE-2026-54724, jarvis-registry CVE-2026-160207) and 2 missed cve-pairs-php (librenms CVE-2026-45694, formie CVE-2026-52889); no survey or cluster rows, so nothing was taken as a run's first-and-only row. For each case: read the fix commit's message and diff (gh api repos/O/R/commits/SHA) and, at the fix's parent, the files holding the source and the sink - tcms/kiwi_auth/views.py; registry/src/registry/api/proxy_routes.py (plus the new registry/core/a2a_proxy.py helpers for what the fix adds); app/Http/Controllers/LegacyController.php and the apps pages of librenms (a sparse fetch of only includes/html/pages, resources/views and app/Http/Controllers at the parent SHA, because the source is in a page the controller requires), with includes/html/vars.inc.php fetched on its own; src/fields/Hidden.php. Also read the current rules (catalog/codewatch/rules/python-web.yml open-redirect and ssrf sink lists, php-web.yml xss and code-injection sink lists) to place the category each note blames. Nothing skipped.",
+  "notes": [
+    {
+      "id": "CVE-2026-54724",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        601
+      ],
+      "category": "sink",
+      "source": "tcms/kiwi_auth/views.py:113 self.url = self.request.GET.get(\"next\", reverse(\"core-views-index\")) in Confirm.get_redirect_url() - the `next` query parameter of the account-confirmation URL (Django request.GET.get)",
+      "sink": "tcms/kiwi_auth/views.py:125 (also :131 and :143) return super().get_redirect_url(*args, **kwargs), i.e. django.views.generic.base.RedirectView.get_redirect_url() returns self.url and RedirectView.get() answers with HttpResponseRedirect(self.url) - the redirect is issued inside the framework class, no redirect()/HttpResponseRedirect() call appears in the project code",
+      "between": "the request value is assigned straight to the view's self.url attribute (no host or scheme check; any http:// or //host value is kept) and every branch of the method returns super().get_redirect_url(), which hands self.url to the inherited get()",
+      "fix": "adds `if not self.url.startswith(\"/\"): self.url = reverse(\"core-views-index\")` right after the request read, so only site-relative targets are kept",
+      "probe": "from django.urls import reverse\nfrom django.views.generic.base import RedirectView\n\n\nclass Confirm(RedirectView):\n    http_method_names = [\"get\"]\n\n    def get_redirect_url(self, *args, **kwargs):\n        self.url = self.request.GET.get(\"next\", reverse(\"index\"))\n        return super().get_redirect_url(*args, **kwargs)\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-160207",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        22
+      ],
+      "category": "sink",
+      "source": "registry/src/registry/api/proxy_routes.py:945 route @router.api_route(\"/a2a/{agent_path}/{http_json_path:path}\", methods=[\"GET\", \"POST\", \"DELETE\", \"PUT\"]) and :949 http_json_path: str - the FastAPI path-converter parameter holding every segment after the agent path (request path)",
+      "sink": "registry/src/registry/api/proxy_routes.py:1000 target_url = base_url.rstrip(\"/\") + \"/\" + http_json_path.lstrip(\"/\") then :1005 return await _forward_a2a(request, target_url, proxy_client, agent_path), which at :763-765 calls proxy_client.stream(request.method, target_url, headers=..., content=..., params=...) - the outbound httpx request to the concatenated URL",
+      "between": "base_url is the agent's own card/config URL (lines 984-987); the path segments are only lstripped of '/' and glued on, so `..` segments climb out of the agent's base path to other paths on the same host; the URL then crosses into _forward_a2a() in the same file, which passes it as the second positional argument of the client's stream()",
+      "fix": "adds _validate_http_json_path() (each '/'-separated segment must match [A-Za-z0-9_~:-][A-Za-z0-9._~:-]*) and build_http_json_target_url(), which joins the path and rejects a target whose scheme/host/port differ or whose raw_path leaves the base prefix; called before the agent lookup and before the client is built",
+      "probe": "import httpx\nfrom fastapi import FastAPI, Request\n\napp = FastAPI()\nBASE_URL = \"https://agents.example.com\"\n\n\n@app.api_route(\"/a2a/{agent_path}/{subpath:path}\", methods=[\"POST\"])\nasync def proxy(request: Request, agent_path: str, subpath: str):\n    target = BASE_URL + \"/\" + agent_path + \"/\" + subpath\n    async with httpx.AsyncClient() as client:\n        async with client.stream(request.method, target) as response:\n            return {\"status\": response.status_code}\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-45694",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        79
+      ],
+      "category": "functions",
+      "source": "includes/html/vars.inc.php:3 $vars = \\LibreNMS\\Util\\Url::parseLegacyPathVars($_SERVER['REQUEST_URI'] ?? null) (and :5-9 the $_GET values) - the page parameters travel in the URL path, parsed by a project helper into the global $vars array; the value is then read at includes/html/pages/apps/proxmox.inc.php:10 $instance = $vars['instance'] ?? $default_instance and :42 $pagetitle[] = $vars['vmid']",
+      "sink": "app/Http/Controllers/LegacyController.php:74-75 $title = implode(' - ', $pagetitle); $html .= \"<script type=\\\"text/javascript\\\">\\ndocument.title = '$title';\\n</script>\"; - the title is interpolated into the quotes of an inline JavaScript string, and the built $html is handed to the Blade view at :78-81, which prints it unescaped at resources/views/layouts/legacy_page.blade.php:7 {!! $content !!}",
+      "between": "the request path is split into $vars by Url::parseLegacyPathVars() (a project function, includes/html/vars.inc.php:3); LegacyController::index() requires includes/html/pages/apps.inc.php (:53-54) which includes includes/html/pages/apps/proxmox.inc.php (:685-687) and that page appends the request values to the global $pagetitle (:38, :42); the controller then implodes it into the inline script; no escaping anywhere (the strip_tags() on $_GET values does not touch the path-parsed ones)",
+      "fix": "the script line becomes $html .= '<script>document.title = ' . Js::from($title) . ';</script>', i.e. the title is JSON-encoded (quoted and escaped) for the script context",
+      "probe": "<?php\n// vars.inc.php\n$vars = parse_legacy_path_vars($_SERVER['REQUEST_URI'] ?? null);\n\n// pages/apps/proxmox.inc.php\n$pagetitle[] = 'Proxmox';\n$pagetitle[] = $vars['vmid'];\n\n// app/Http/Controllers/LegacyController.php\n$title = implode(' - ', $pagetitle);\n$html .= \"<script type=\\\"text/javascript\\\">\\ndocument.title = '$title';\\n</script>\";\nreturn response()->view('layouts.legacy_page', ['content' => $html]);\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-52889",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        1336
+      ],
+      "category": "sink",
+      "source": "src/fields/Hidden.php:68 $request = Craft::$app->getRequest(); then :91-92 } else if ($this->defaultOption === 'query' && $this->queryParameter) { $this->defaultValue = $request->getParam($this->queryParameter); (also :93-94 $_COOKIE[$this->cookieName]) - the request query parameter named by the field's `queryParameter` setting, in init()",
+      "sink": "src/fields/Hidden.php:162-169 $defaultValue = Craft::$app->getView()->renderString((string)$this->defaultValue, ['field' => $this, 'form' => $form], View::TEMPLATE_MODE_SITE); - Craft renders the request-derived default value as a Twig template, so Twig in the query parameter is evaluated (template injection / RCE)",
+      "between": "init() runs when the field is constructed and stores the request value in the $this->defaultValue property; getFrontEndInputOptions(), called later when the form is rendered, reads that property and passes it to renderString() for every defaultOption, not only the custom one - no check between; the catch block only handles a Twig error",
+      "fix": "computes (string)$this->defaultValue first and only calls renderString() when $this->defaultOption === 'custom', so request-, user-, cookie- and URL-derived defaults are no longer evaluated as templates",
+      "probe": "<?php\nclass HiddenField\n{\n    public ?string $defaultValue = null;\n\n    public function init(): void\n    {\n        $request = \\Craft::$app->getRequest();\n        $this->defaultValue = $request->getParam('promo');\n    }\n\n    public function getInputOptions(): array\n    {\n        return ['defaultValue' => \\Craft::$app->getView()->renderString(\n            (string)$this->defaultValue,\n            [],\n            \\craft\\web\\View::TEMPLATE_MODE_SITE\n        )];\n    }\n}\n",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_d44718fc0ffedslVnuAAOtg6m6",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 3,
+    "turns": 42,
+    "tool_calls": 43,
+    "tool_errors": 1,
+    "chars_read": 202064,
+    "tokens": {
+      "input": 105277,
+      "cache_read": 3179648,
+      "output": 22838,
+      "reasoning": 0
+    },
+    "usd": 0.039
+  }
+}
