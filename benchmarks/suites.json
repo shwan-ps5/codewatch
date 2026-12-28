@@ -4478,6 +4478,19 @@
           "scope": [
             "packages/android-agent/src"
           ]
+        },
+        {
+          "id": "GHSA-456v-xq2p-r4cj",
+          "repo": "https://github.com/ai-action/code-ollama.git",
+          "fix": "35292b8b375a7a3560d90bf31fcf4238dd7ad86f",
+          "cwe": [
+            78
+          ],
+          "license": "MIT",
+          "summary": "code-ollama: `grep_search` Command Injection via Unescaped `$()` Shell Substitution (CWE-78)",
+          "scope": [
+            "src/utils"
+          ]
         }
       ]
     },
@@ -21308,6 +21321,38 @@
           "scope": [
             "plugins/bc-blog/src/Service",
             "plugins/bc-custom-content/src/Service"
+          ]
+        },
+        {
+          "id": "CVE-2026-160633",
+          "cve": "CVE-2026-160633",
+          "repo": "https://github.com/pH7Software/pH7-Social-Dating-CMS.git",
+          "fix": "f8a0e0c43efa738ee298ead31fb84d982ceba47b",
+          "cwe": [
+            79
+          ],
+          "license": "MIT",
+          "summary": "pH7Builder before 20.0.0 contains a reflected cross-site scripting vulnerability in Design::message() and Design::error() that allows unauthenticated attackers to inject script via the msg and err parameters. Attackers can craft links using backslash escapes like \\x3c that bypass HTML encoding and decode into markup in Apprise() dialogs, executing JavaScript in victims' browsers.",
+          "scope": [
+            "_protected/app/system/core/forms",
+            "_protected/framework/Layout/Html"
+          ]
+        },
+        {
+          "id": "CVE-2026-160632",
+          "cve": "CVE-2026-160632",
+          "repo": "https://github.com/pH7Software/pH7-Social-Dating-CMS.git",
+          "fix": "6273403d5de38bed699e7a3464815485107b80c4",
+          "cwe": [
+            79
+          ],
+          "license": "MIT",
+          "summary": "pH7Builder before 18.5.0 contains a stored cross-site scripting vulnerability that allows authenticated members to inject script by submitting abuse reports with crafted url values. Attackers can close the href attribute in the admin report.tpl template with an onfocus handler and autofocus to execute JavaScript in administrator sessions.",
+          "scope": [
+            "_protected/app/system/modules/report/controllers",
+            "_protected/app/system/modules/report/views/base/tpl/admin",
+            "_protected/app/system/modules/report/forms",
+            "_protected/app/system/modules/report/forms/processing"
           ]
         }
       ]

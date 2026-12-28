@@ -3815,3 +3815,19 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    (:434, :602-607), the reasoning right. pgAdmin GHSA-7r93 still flagged in review mode only, by the registry's
    python.flask.security.open-redirect at both reads of `next` (the fix's `_is_safe_redirect_url` is on the first
    path; the second only rides as login_url()'s next=): a registry rule, nothing in codewatch's to change.
+
+222. **Research batches 2026-12-27 new-3 to 2026-12-28 new-3 reviewed** (2026-12-28, PR #65; 8 batches, six found
+   nothing). Nightly 2026-12-28 (5b28b6f, data only since 06480d5): tests passed; cve-pairs-python 90 of 140 (the
+   two cases from step 220 missed, both quiet at their fixes; still flagged 13 to 14, CyberPanel GHSA-9f2v's
+   backup/views.py:161 back on with no rule change, the flap of step 186); cve-pairs-php 120 of 495 (GHSA-5q3h and
+   GHSA-f6cm swapped again; Cockpit GHSA-f6g9 found, quiet at its fix); no new or gone app findings. The gap
+   runner's 06:30 run wrote a note already marked "read" and the guard kept it off the branch; the 07:30 run redid
+   the four notes.
+   4 candidates: 2 blind (cve-pairs-blind-php-36 +2, added unread) and 2 open, each fix commit read on GitHub, one
+   parent each, within step 22's limits.
+   Accepted, 1: cve-pairs-javascript-nonhttp +1 (code-ollama GHSA-456v, a model server's tool-call pattern built
+   into an `rg` command string for child_process.exec; the fix passes it to execFile after `--`).
+   Rejected, 1:
+   - an existing escape corrected, and stored data: pH7Builder CVE-2026-160631 (the chat message was already
+     escaped by sanitize() and reached the recipient from the session history; the fix JSON-encodes the reply and
+     adds a CSRF token check).
