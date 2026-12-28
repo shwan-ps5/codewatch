@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2026-12-28-1",
-  "status": "research only: not read yet",
+  "status": "read 2026-12-28 (PLAN.md step 223)",
   "method": "All 4 rows of misses.tsv, in file order: 2 missed cve-pairs-python (Kiwi CVE-2026-54724, jarvis-registry CVE-2026-160207) and 2 missed cve-pairs-php (librenms CVE-2026-45694, formie CVE-2026-52889); no survey or cluster rows, so nothing was taken as a run's first-and-only row. For each case: read the fix commit's message and diff (gh api repos/O/R/commits/SHA) and, at the fix's parent, the files holding the source and the sink - tcms/kiwi_auth/views.py; registry/src/registry/api/proxy_routes.py (plus the new registry/core/a2a_proxy.py helpers for what the fix adds); app/Http/Controllers/LegacyController.php and the apps pages of librenms (a sparse fetch of only includes/html/pages, resources/views and app/Http/Controllers at the parent SHA, because the source is in a page the controller requires), with includes/html/vars.inc.php fetched on its own; src/fields/Hidden.php. Also read the current rules (catalog/codewatch/rules/python-web.yml open-redirect and ssrf sink lists, php-web.yml xss and code-injection sink lists) to place the category each note blames. Nothing skipped.",
   "notes": [
     {

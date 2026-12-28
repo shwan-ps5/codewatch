@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2026-12-28-2",
-  "status": "research only: not read yet",
+  "status": "read 2026-12-28 (PLAN.md step 223)",
   "method": "Both rows of gaps/misses.tsv, in file order (both check-quotes, both cve-pairs-python). For each id, read the note named in detail (gap-notes-2026-12-28-1.json), the fix commit's metadata and diff (gh api repos/O/R/commits/SHA), and the file holding the source and sink at the fix's parent: tcms/kiwi_auth/views.py for CVE-2026-54724, registry/src/registry/api/proxy_routes.py for CVE-2026-160207. No rows skipped.",
   "notes": [
     {
