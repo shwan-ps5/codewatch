@@ -3831,3 +3831,14 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    - an existing escape corrected, and stored data: pH7Builder CVE-2026-160631 (the chat message was already
      escaped by sanitize() and reached the recipient from the session history; the fix JSON-encodes the reply and
      adds a CSRF token check).
+
+223. **Gap notes 2026-12-28-1 and -2 read** (2026-12-28, PR #66; 2 files, 6 notes). Miss notes for the four open
+   cases of step 220, their quotes checked against the code (both Python notes' quotes hold). Leads, none acted on:
+   Kiwi TCMS CVE-2026-54724, a request value assigned to a Django RedirectView's self.url and redirected by the
+   inherited get(); Jarvis Registry CVE-2026-160207, a FastAPI :path parameter concatenated onto a base URL and
+   sent by an httpx client's stream() (a client passed in, so the session sinks don't match); LibreNMS
+   CVE-2026-45694, path-parsed request values through the global $pagetitle into an inline `document.title`
+   script string (interprocedural, across includes); Formie CVE-2026-52889, a request parameter stored in a
+   property and later passed to Craft's View::renderString() (no PHP template-injection sink yet). The 06:30 run's
+   first copy of 2026-12-28-1, which set its own status to "read", stays on the runner's local
+   research-rejected-2026-12-28-0632 branch.
