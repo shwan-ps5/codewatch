@@ -3842,3 +3842,10 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    property and later passed to Craft's View::renderString() (no PHP template-injection sink yet). The 06:30 run's
    first copy of 2026-12-28-1, which set its own status to "read", stays on the runner's local
    research-rejected-2026-12-28-0632 branch.
+
+224. **v0.2.1 released** (2026-12-28). Seven days after v0.2.0, by the cadence of step 207, after the 2026-12-28
+   nightly (5b28b6f: tests passed, no suite regressions, no new or gone app findings), both runner pull requests
+   merged (#65, #66) and `main` fast-forwarded. In it: views routed by a call (Flask add_url_rule, FastAPI
+   add_api_route, MethodView classes), route-wrapping decorators and FileResponse(path=) (step 218); asyncio
+   subprocesses as command sinks and Annotated text types written over several lines (step 219); a view's own
+   return-URL method given the request as an open-redirect source (step 215). cve-pairs-python 85 of 134 at v0.2.0's nightly, 90 of 140 now.
