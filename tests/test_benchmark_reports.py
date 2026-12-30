@@ -3,6 +3,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmarks"))
 
 import rule_trust
@@ -21,6 +23,15 @@ def test_smoke_reports_each_lost_detection_new_flag_and_missing_scan():
     assert smoke.problems(["A", "B", "C", "D"], results) == [
         "B: no longer found", "C: flagged after its fix by codewatch:x@3",
         "D: not scored (scan failed or id unknown)"]
+
+
+def test_smoke_shards_cover_every_case_once():
+    cases = json.loads(smoke.SMOKE.read_text())["cases"]
+    shards = [smoke.shard(cases, f"{i}/3") for i in (1, 2, 3)]
+    assert sorted(c for part in shards for c in part) == sorted(cases)
+    assert smoke.shard(cases, None) == cases
+    with pytest.raises(ValueError):
+        smoke.shard(cases, "4/3")
 
 
 def test_smoke_cases_are_open_cve_pairs_never_blind():

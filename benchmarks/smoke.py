@@ -2,7 +2,9 @@
 verdict mode and quiet after its fix. CI runs this on every push and pull request, so a change that loses a
 detection fails on GitHub instead of in the next nightly run on the maintainer's machine.
 
-    venv/bin/python benchmarks/smoke.py [--workers N]
+    venv/bin/python benchmarks/smoke.py [--workers N] [--shard I/N]
+
+--shard scores every N-th case starting at the I-th (1-based), so CI can run the list as N parallel jobs.
 
 The pairs are fetched shallowly (two commits, blobs on demand, only the case's scope) into the benchmark cache.
 """
@@ -34,6 +36,16 @@ def problems(expected, results):
     return out
 
 
+def shard(cases, spec):
+    """The cases of shard "i/n" (every n-th, from the i-th, 1-based), or all of them without one."""
+    if not spec:
+        return cases
+    index, count = (int(part) for part in spec.split("/"))
+    if not 1 <= index <= count:
+        raise ValueError(f"no shard {spec}")
+    return cases[index - 1::count]
+
+
 def score(ids, workers):
     return benchmark.score_cases(ids, log=lambda m: print(m) if "fail" in m else None, workers=workers)
 
@@ -41,8 +53,9 @@ def score(ids, workers):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--workers", type=int, default=benchmark.WORKERS)
+    parser.add_argument("--shard", help="I/N: only every N-th case, from the I-th")
     args = parser.parse_args()
-    expected = json.loads(SMOKE.read_text())["cases"]
+    expected = shard(json.loads(SMOKE.read_text())["cases"], args.shard)
     found = problems(expected, score(expected, args.workers))
     if found:
         # Under load Semgrep gives up on slow rules and a finding can drop out (GHSA-8whx, 2026-11-28, with three

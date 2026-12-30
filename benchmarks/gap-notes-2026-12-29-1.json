@@ -1,0 +1,107 @@
+{
+  "batch": "gap-notes-2026-12-29-1",
+  "status": "read 2026-12-30 (PLAN.md step 226)",
+  "method": "The 6 rows of ~/codewatch-research/gaps/misses.tsv at 06:30 on 2026-12-29 that a run may take: its 5 recheck rows and its 1 missed row. Its cluster row (row 8) is left for a run that can start with it. Each recheck was read against gap-notes-2026-12-22-1.json / -2.json (the notes its detail names) plus the earlier note on the same id, then against catalog/codewatch/rules/python-web.yml and javascript-taint.yml as they now stand and the plan-log steps since 2026-12-22: steps 218-219 (2026-12-25) are the only rule changes in that window (call routes and FileResponse(path=); asyncio command sinks and Annotated text types), 220-224 are research and review. The missed row (code-ollama GHSA-456v-xq2p-r4cj) was read from its fix commit 35292b8's diff and the files at its parent e75bf2c that hold the source and the sink: src/utils/tools/dispatcher.ts, src/utils/tools/filesystem/grep.ts, src/utils/tools/shell.ts, src/utils/node.ts. No blind suite was read.",
+  "notes": [
+    {
+      "id": "CVE-2026-54343",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        22
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-22-1.json",
+      "still_holds": "yes",
+      "explanation": "python-web.yml's shared web sources (lines 23-150) still hold only flask.request, the bare `request` (:26), starlette.requests.Request, req.form/args/values/files and self.request (:53); nothing takes a page renderer's self.path, which Frappe's site dispatcher sets and lms/page_renderers.py joins under public/ and opens. Steps 218-219 added call routes, FileResponse(path=), asyncio sinks and Annotated text types, none of them this source, so open($PATH) stays untainted.",
+      "category": "framework",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-55421",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        918
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-22-1.json",
+      "still_holds": "yes",
+      "explanation": "both halves are still in the rules (the bare `request` source at python-web.yml:26 reads DRF's request.data at rest_api/v1/views/videos.py:219, and requests.$METHOD($URL) is the SSRF sink), but the value leaves the view as the `files` argument of create_video_zip() in video_storage_handlers.py, and no step since 2026-12-22 propagates taint through a project function's parameter: 218-219 added routes and sinks only, so the flow still stops at the call.",
+      "category": "functions",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-vm26-7r3v-mq7q",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        1333
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-22-2.json",
+      "still_holds": "yes",
+      "explanation": "the regex-injection rule still sinks only the pattern argument (re.$FUNC($PATTERN, ...) with focus-metavariable $PATTERN, python-web.yml:2776-2811): pgAdmin's function-body pattern is a module constant and the request's text is the subject of its .search(), while sqlparse.parse() on that text is a library call no rule models; step 219 recorded pgAdmin's ReDoS as a single-app sink and left it.",
+      "category": "sink",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-c5px-58j2-7fqp",
+      "suite": "cve-pairs-python-nonhttp",
+      "cwe": [
+        22
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-22-1.json",
+      "still_holds": "yes",
+      "explanation": "the MCP tool source's type regex is unchanged (python-web.yml:200: '^((typing\\.)?(Optional|List|Annotated)\\[\\s*str\\b[\\s\\S]*|(list|set)\\[str\\]|str( \\| None)?|Any)$'), which takes list[str] and str | None but not the tool's `files: list[str] | None`; step 219 only let Annotated[ span lines, so the file-path tool argument is still not a source.",
+      "category": "source",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-gmrg-76vx-rp8j",
+      "suite": "cve-pairs-python-nonhttp",
+      "cwe": [
+        79
+      ],
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-22-2.json",
+      "still_holds": "yes",
+      "explanation": "the sink half is now covered ($($HTML) with a string starting '<' and concatenated, javascript-taint.yml:790-792, matches pushMessage's $('<tr>' + ...)), but the message's fields are still not a source: the only message source is the window postMessage handler at :627-630, while openwebrx's Meshtastic panel is fed from the app's WebSocket handler (htdocs/openwebrx.js:1307 ws.onmessage = on_ws_recv) through pushMessage(msg) in another file, so the packet's type/longName/nickName/dstNickName/data keys arrive as a parameter nothing taints.",
+      "category": "source",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-456v-xq2p-r4cj",
+      "suite": "cve-pairs-javascript-nonhttp",
+      "cwe": [
+        78
+      ],
+      "category": "source",
+      "source": "src/utils/tools/dispatcher.ts:300-306 and :393 (fix parent e75bf2c) executeToolCall(toolCall: ToolCall) takes the model's tool call, normalizeToolCall(toolCall).arguments becomes executeTool's `args`, and case TOOL.GREP_SEARCH: return await grepSearch(stringArgs.pattern, stringArgs.path) - a tool-call argument chosen by the model, not an HTTP request",
+      "sink": "src/utils/tools/filesystem/grep.ts:65-67 (fix parent) const { stdout } = await execShell(`rg --line-number --no-heading --smart-case \"${escapedPattern}\" \"${escapedDirPath}\"`) - a command line built by interpolation; execShell (src/utils/tools/shell.ts:46-49) is just exec(command, SHELL_EXEC_OPTIONS), and exec there is promisify of node:child_process.exec (src/utils/node.ts:1-4), so a pattern such as $(id>/tmp/x) or a backtick runs in the shell",
+      "between": "the tool call's strings cross dispatcher.ts's executeTool into grep.ts's grepSearch(pattern, dirPath); buildSearchPatterns (:12-44) splits the pattern on non-alphanumerics and adds camel, snake, upper-snake and flexible-whitespace variants, so the value reaches the command in up to six derived forms; the only guard is the pre-fix escaping at :58-63, which doubles backslashes and escapes double quotes, leaving $(), backticks and single quotes intact; the command then crosses into execShell and another module before child_process.exec, which the rules know only as child_process.exec(...) or a require('child_process') alias bound in the same file",
+      "fix": "builds an argument array instead of a command string and calls execFile('rg', [..., '--', searchPattern, dirPath], options), so the pattern and path reach ripgrep literally with no shell",
+      "probe": "import { exec } from 'node:child_process';\nimport { promisify } from 'node:util';\n\nconst run = promisify(exec);\n\nexport async function grepSearch(pattern: string, dir: string) {\n  const escaped = pattern.replace(/\"/g, '\\\\\"');\n  const { stdout } = await run(`rg --line-number \"${escaped}\" \"${dir}\"`);\n  return stdout;\n}\n\nexport async function executeTool(name: string, args: Record<string, string>) {\n  if (name === 'grep_search') {\n    return grepSearch(args.pattern, args.path);\n  }\n  return '';\n}\n\n// the model's tool call arrives here: executeTool(call.name, call.arguments)",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_d3f8227e3ffe3L9NpANBax30d2",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 2,
+    "turns": 54,
+    "tool_calls": 60,
+    "tool_errors": 1,
+    "chars_read": 131458,
+    "tokens": {
+      "input": 257992,
+      "cache_read": 3047886,
+      "output": 23952,
+      "reasoning": 0
+    },
+    "usd": 0.062
+  }
+}
