@@ -3870,6 +3870,21 @@
           "scope": [
             "src"
           ]
+        },
+        {
+          "id": "GHSA-q63j-wgh6-mphc",
+          "cve": "CVE-2026-126570",
+          "repo": "https://github.com/padloc/padloc.git",
+          "fix": "7dd3d230ef299c71ac215c802600b5f2358f7ba3",
+          "cwe": [
+            1321
+          ],
+          "license": "NOASSERTION",
+          "summary": "Prevent prototype pollution through SCIM user patches",
+          "scope": [
+            "packages/core/src",
+            "packages/server/src"
+          ]
         }
       ]
     },
