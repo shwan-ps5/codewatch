@@ -3886,3 +3886,18 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    weak validators taken as checks 5, stored 4. The nearest small changes are the MCP and handler= tool sources (3
    cases) and framework arguments, CherryPy's exposed methods and Frappe's page renderer (2). Leads only; none
    acted on.
+
+227. **Smoke test in shards; no blind case described in an unsure row** (2026-12-30). CI's smoke job hit its
+   55-minute limit on PR #68 and took 28 to 45 minutes in the day's other runs, and one run lost GHSA-8whx, which
+   the runs after it found with the same rules (Semgrep giving up under load, as on 2026-11-28).
+   `benchmarks/smoke.py --shard I/N`, three parallel jobs in the workflow: the same 23 cases, each scored as before.
+   `reviewed.py guard` refuses an `unsure` row that says anything about a case the split makes blind, as it already
+   did for accepted ones, and AGENTS.md says what to do instead (pygeoapi CVE-2026-162005, step 225). Tests:
+   test_smoke_shards_cover_every_case_once, test_an_unsure_row_may_not_describe_a_blind_case.
+
+228. **Scheduled review sessions** (2026-12-30, the maintainer's request). The routine of reading the nightly and
+   reviewing the two runner pull requests, asked for by hand every other day until now, runs as
+   `tools/review-session.sh` (Claude Code, unattended, auto permission mode) from a systemd user timer on Mondays,
+   Wednesdays and Fridays at 08:30. It works in its own worktrees, as shwan-ps5 whichever account gh has active,
+   waits for a late nightly, merges only once CI passes, and leaves a report with a desktop notification. Rule and
+   tooling changes, `main`, the README and releases stay with interactive sessions; the report says when they're due.

@@ -120,6 +120,12 @@ def test_guard_accepts_clean_batch_and_catches_leaks(tmp_path):
     assert any(f"{open_} is accepted here but has no accept row" in p for p in problems)
 
 
+def test_an_unsure_row_may_not_describe_a_blind_case():
+    blind, open_ = "GHSA-mxhq-xw3g-rphc", "GHSA-wf7x-fh6w-34r6"
+    rows = f"a/b\t{blind}\t89\tunsure\t\tthe flow, leaked\na/c\t{open_}\t89\tunsure\t\ta question\n"
+    assert reviewed.tsv_problems("x.tsv", rows) == [f"x.tsv: blind case {blind} has a reason"]
+
+
 def test_guard_rejects_open_case_sharing_a_blind_fix(tmp_path):
     git = _repo(tmp_path)
     blind, open_, fix = "GHSA-mxhq-xw3g-rphc", "GHSA-wf7x-fh6w-34r6", "ab" * 20
