@@ -3901,3 +3901,8 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    Wednesdays and Fridays at 08:30. It works in its own worktrees, as shwan-ps5 whichever account gh has active,
    waits for a late nightly, merges only once CI passes, and leaves a report with a desktop notification. Rule and
    tooling changes, `main`, the README and releases stay with interactive sessions; the report says when they're due.
+
+229. **Research batch 2026-12-30 new-6 reviewed** (2026-12-30, PR #67; pushed while step 225's review was in CI).
+   1 open candidate, its fix commit read on GitHub: one parent, within step 22's limits. Accepted, 1:
+   cve-pairs-javascript +1 (Padloc GHSA-q63j, a SCIM PATCH operation's path from the JSON body walked by setPath(),
+   so `__proto__.x` writes onto Object.prototype; CWE-1321, as ApostropheCMS GHSA-vmg4 already in the suite).
