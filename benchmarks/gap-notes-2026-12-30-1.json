@@ -1,0 +1,237 @@
+{
+  "batch": "gap-notes-2026-12-30-1",
+  "status": "read 2026-12-30 (PLAN.md step 226)",
+  "method": "The first 15 data rows of ~/codewatch-research/gaps/misses.tsv at 06:30 on 2026-12-30, in file order (rows 2-16): all are recheck rows for cve-pairs-python, and all 15 were read in this batch. For each case I read the note named in detail (gap-notes-2026-12-23-1.json), the earlier notes and probe behind it, python-web.yml as it now stands (the shared propagators, known-safe/checked-inside/prefix-guard, and the sink groups of each rule the note blames), and docs/plan-log.md steps since 2026-12-23 (215, 218, 219 and the 224 release). Rows 17-31, the second half of the file, are left for the next run because of the 08:15 commit stop.",
+  "notes": [
+    {
+      "id": "GHSA-gjxm-x497-4h6h",
+      "suite": "cve-pairs-python",
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-23-1.json",
+      "cwe": [
+        77,
+        78
+      ],
+      "still_holds": "yes",
+      "category": "stored",
+      "explanation": "Still the stored flag: /update-settings saves enable_custom_filters and /query reads it back to gate the query argument, but no propagator follows a value through the database, and pandas DataFrame.query is not a sql-injection sink (the rule's pandas sinks are read_sql/read_sql_query only), so the code-injection rule's eval/exec sinks are never reached. Steps 215, 218 and 219 add no database flow or DataFrame sink.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-xv5p-fjw5-vrj6",
+      "suite": "cve-pairs-python",
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-23-1.json",
+      "cwe": [
+        78,
+        502
+      ],
+      "still_holds": "yes",
+      "category": "functions",
+      "explanation": "The cloudpickle.loads sink is still covered and unchanged; what hides the case is the call boundary, because _invoke reads request.form in fugue/rpc/flask.py:93 and hands the value to _decode, which does the loads at :130, and the shared propagators follow only list/dict/set writes and a file write, never a helper's parameter. No step since 2026-12-23 changes the propagators or adds this shape.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-pfwg-rxf4-97c3",
+      "suite": "cve-pairs-python",
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-23-1.json",
+      "cwe": [
+        601
+      ],
+      "still_holds": "yes",
+      "category": "stored",
+      "explanation": "Still the stored round trip: R.shortner() saves the form value as a Url row (superset/views/redirects.py:51-55) and a later GET of /r/<int:url_id> loads that row and redirects to it (:42). The open-redirect rule's sources are HTTP request data only, and no propagator follows a value through the database, so the sink is reached in a different request from the one that stored the value.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-g3cm-qg2v-2hj5",
+      "suite": "cve-pairs-python",
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-23-1.json",
+      "cwe": [
+        601
+      ],
+      "still_holds": "yes",
+      "category": "check",
+      "explanation": "The weak validator is still taken at face value: `if location and is_safe_url(location): return redirect(location)` matches checked-inside (an is_*safe* name in the yes branch), and request.referrer remains a deliberate sanitizer, so the value is cleared before flask.redirect. Step 215's new sanitizer is the different shape self.get_*(return|redirect|success|next)_url(request).",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-frvj-c5qp-xj4w",
+      "suite": "cve-pairs-python",
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-23-1.json",
+      "cwe": [
+        22,
+        918
+      ],
+      "still_holds": "yes",
+      "category": "check",
+      "explanation": "known-safe still clears the value by the helper's name: the route parameter goes through _sanitize_proxy_path (backend/open_webui/routers/terminals.py:101), whose saniti[sz] name matches the shared known-safe form, so the 8-round unquote loop that leaves the value once-encoded for the literal '..' test (:40-51) is never inspected. The prefix-guard forms added in steps 150/151/156 need realpath/abspath/normpath/resolve, not this helper.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-f9fq-78ch-4wmj",
+      "suite": "cve-pairs-python",
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-23-1.json",
+      "cwe": [
+        601
+      ],
+      "still_holds": "yes",
+      "category": "check",
+      "explanation": "get_safe_url is still trusted by name: known-safe's (get_|make_|to_)?safe form clears what the helper returns, so `origin = get_safe_url(request.form.get('origin'))` never reaches redirect_or_json's redirect (airflow/www/views.py:1752), and the urlparse-only test inside is not read. Step 215 adds a different sanitizer (self.get_*_url(request)), not this flow.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-8gh5-qqh8-hq3x",
+      "suite": "cve-pairs-python",
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-23-1.json",
+      "cwe": [
+        79,
+        87
+      ],
+      "still_holds": "yes",
+      "category": "not-a-flow",
+      "explanation": "Still an authorization decision, not a value reaching a call: the endpoint serves an uploaded .html file inline (backend/open_webui/routers/files.py:442-464) and the fix only refuses unless the uploader has the admin role. No request value reaches an escaping sink, and the steps since 2026-12-23 add no source or sink here.",
+      "probe": "",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-2wvg-62qm-gj33",
+      "suite": "cve-pairs-python",
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-23-1.json",
+      "cwe": [
+        918
+      ],
+      "still_holds": "yes",
+      "category": "functions",
+      "explanation": "The JSON API method argument is still not a source: parse_urls(url=...) is called through pyload's API object (src/pyload/core/api/__init__.py:573), not from a Flask view, and the SSRF rule's sources remain HTTP request data only; the value then crosses into get_url() in core/utils/web/check.py, a parameter boundary the shared propagators do not follow. No step since 2026-12-23 adds an API-object source or that propagator.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-hp84-p2gq-6fvr",
+      "suite": "cve-pairs-python",
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-23-1.json",
+      "cwe": [
+        89
+      ],
+      "still_holds": "yes",
+      "category": "functions",
+      "explanation": "Still the process boundary, not the template: the JSON body is read in web/pgadmin/tools/maintenance/__init__.py:170 and its fields rendered through the SQL template at :205-208, but the rendered command and data['database'] go into BatchProcess(cmd=utility, args=args) at :222-224, from pgadmin.misc.bgprocess.processes, which starts psql elsewhere. The command-injection rule's sinks cover only subprocess/os calls seen in the same code, and step 219's asyncio sinks do not reach that helper.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-x7r7-wmj8-vv5g",
+      "suite": "cve-pairs-python",
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-23-1.json",
+      "cwe": [
+        79
+      ],
+      "still_holds": "yes",
+      "category": "template",
+      "explanation": "Still the template side: request.args.get and redirect are covered, but src/octoprint/server/views.py:173-196 passes the query value to login.jinja2, which writes it into a JS string with `|e` (src/octoprint/templates/login.jinja2:28), HTML escaping that is not escaping for JavaScript. The xss rule still treats render_template() as a sanitizer and never reads the .jinja2 file, and no step since 2026-12-23 changes that.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-f6pr-83pg-ghh6",
+      "suite": "cve-pairs-python",
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-23-1.json",
+      "cwe": [
+        22
+      ],
+      "still_holds": "yes",
+      "category": "functions",
+      "explanation": "Still the provider boundary: the STAC route's path (pygeoapi/api/stac.py:136-137) is passed to the provider as dirpath and concatenated onto self.data in pygeoapi/provider/filesystem.py:79-80 before the walk and open (:147-149). The path-traversal sinks (open, os.listdir, shutil, FileResponse) would catch it in one function, but the shared propagators follow no class-method parameter; step 218's FileResponse(path=) sink does not change that.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-hwv5-w8gm-fq9f",
+      "suite": "cve-pairs-python",
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-23-1.json",
+      "cwe": [
+        22
+      ],
+      "still_holds": "yes",
+      "category": "check",
+      "explanation": "The check, not the helper boundary, is now the miss: known-safe's saniti[sz] form still matches sanitized_join(...), so its result at xhu.py:64 is clean before get_paths(dest_path) and write_file(data_file) (:141, opened at :76-77), and the weak absolute()-plus-startswith containment test inside (:43-44) is never looked at. The prefix-guard forms need realpath/abspath/normpath/resolve, which is why the old note moved off the check category; the sanitizer's name form is what actually stops the finding.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-wqmh-qccw-pqwf",
+      "suite": "cve-pairs-python",
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-23-1.json",
+      "cwe": [
+        22
+      ],
+      "still_holds": "yes",
+      "category": "source",
+      "explanation": "Still the source: the trace id is a field of a StartTraceV3 message parsed out of request.get_data() (mlflow/server/handlers.py:4480-4489) and only then reaches os.path.join(traces_dir, trace_info.trace_id) in file_store.py:1773. FromString() is not a propagator, so the parsed field is no longer request data when the path is built; no step since 2026-12-23 adds protobuf parse handling.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-wv28-7fpw-fj49",
+      "suite": "cve-pairs-python",
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-23-1.json",
+      "cwe": [
+        22
+      ],
+      "still_holds": "yes",
+      "category": "functions",
+      "explanation": "Still the cross-file flow: the admin API's path goes through db.edit, make_editor_session, EditorSession.get_fs_path and pad.db.to_fs_path before untrusted_to_os_path and the write in editor.py, and the shared propagators carry only list/dict/set writes and a file write. Path traversal's sanitizers need a containment or resolved-path test in the flow, which the vulnerable side lacks; cleanup_path/strip in the fix is not such a sanitizer.",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-wj85-w4f4-xh8h",
+      "suite": "cve-pairs-python",
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-23-1.json",
+      "cwe": [
+        1333
+      ],
+      "still_holds": "yes",
+      "category": "functions",
+      "explanation": "The regex sink is covered and unchanged (re.$FUNC($PATTERN, ...) in the regex-injection rule), so a missing sink does not hide the case; what is still missing is the step through the project function, because SearchView keeps cleaned_data['q'] and the template hands it to get_content_snippet as a keyword argument, and the shared propagators follow only list/dict/set writes, so no taint reaches re.compile inside the template tag.",
+      "probe": "ok",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_d3a5bc932ffeMS1vri7R2HT4XF",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 2,
+    "turns": 46,
+    "tool_calls": 51,
+    "tool_errors": 0,
+    "chars_read": 174737,
+    "tokens": {
+      "input": 206672,
+      "cache_read": 3588738,
+      "output": 24093,
+      "reasoning": 0
+    },
+    "usd": 0.056
+  }
+}
