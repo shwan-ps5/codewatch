@@ -2092,6 +2092,21 @@
             "registry/src/registry/api",
             "registry/src/registry/core"
           ]
+        },
+        {
+          "id": "CVE-2026-161945",
+          "cve": "CVE-2026-161945",
+          "repo": "https://github.com/bepasty/bepasty-server.git",
+          "fix": "338b44a288769fb87e36b70218a2f27749806386",
+          "cwe": [
+            601
+          ],
+          "license": "BSD-2-Clause",
+          "summary": "bepasty 0.6.0 before 1.3.0 contains an open redirect vulnerability in display.py that passes the delay query argument unvalidated into a meta refresh tag.",
+          "scope": [
+            "src/bepasty/views",
+            "src/bepasty/utils"
+          ]
         }
       ]
     },
@@ -3840,6 +3855,20 @@
           "summary": "Servedir before 1.0.1 path traversal in lib/servedir.js lets unauthenticated attackers read files outside the served root",
           "scope": [
             "lib"
+          ]
+        },
+        {
+          "id": "CVE-2026-160871",
+          "cve": "CVE-2026-160871",
+          "repo": "https://github.com/jianshuo/ccglass.git",
+          "fix": "231b8a9cf84508f037ea876a466db7f0d8733cbd",
+          "cwe": [
+            22
+          ],
+          "license": "MIT",
+          "summary": "ccglass 0.2.0 before 1.1.3 contains a path traversal vulnerability in src/store.js that lets attackers read JSON files outside the log folder through unconfined session names and entry IDs.",
+          "scope": [
+            "src"
           ]
         }
       ]
@@ -6311,6 +6340,20 @@
           "scope": [
             "htdocs/lib"
           ]
+        },
+        {
+          "id": "GHSA-fghm-7xjj-qjjv",
+          "repo": "https://github.com/ajdgg/nonebot-plugin-calc24.git",
+          "fix": "d7dcd687d54cae255b66e4b1d7fcb99385f086db",
+          "cwe": [
+            95
+          ],
+          "license": "MIT",
+          "summary": "nonebot-plugin-calc24: eval injection in calc_b_main() via a crafted 24-points answer in a chat message",
+          "scope": [
+            "nonebot_plugin_calc24"
+          ],
+          "cve": "CVE-2026-155366"
         }
       ]
     },
@@ -14959,6 +15002,36 @@
           "scope": [
             "."
           ]
+        },
+        {
+          "id": "CVE-2026-162056",
+          "cve": "CVE-2026-162056",
+          "repo": "https://github.com/PGYER/codefever.git",
+          "fix": "665d40dbd36a5966b87222a69c969ee1bc12fc49",
+          "cwe": [
+            78
+          ],
+          "license": "MIT",
+          "summary": "PGYER CodeFever before commit 665d40d contains an OS command injection vulnerability in GitCommand::getCommitList() that allows authenticated users to execute commands via unquoted keyword and path parameters. Attackers with read access to any repository, including self-created ones, can inject shell metacharacters into GET /api/repository/commitList to execute commands as the web server user.",
+          "scope": [
+            "application/libraries/service/Git",
+            "application/controllers/api",
+            "application/models"
+          ]
+        },
+        {
+          "id": "GHSA-x28p-fjhg-8xmh",
+          "cve": "CVE-2026-74910",
+          "repo": "https://github.com/RackTables/racktables.git",
+          "fix": "a3aa825f0689b1ac61b363024d46b217b132b83d",
+          "cwe": [
+            96
+          ],
+          "license": "GPL-2.0",
+          "summary": "An unauthenticated remote code execution is possible in RackTables due to a combination of two weaknesses in the installer. One contributing weakness is that the function init_config() stores user-provided MySQL/MariaDB connection parameters into the installation-specific configuration file (wwwroot/inc/secret.php), but does not escape the parameter values, which enables injection of PHP code into the file. Another contributing weakness is that the function does not check whether the file already has any contents, which under specific conditions enables an attacker to overwrite the file.",
+          "scope": [
+            "wwwroot/inc"
+          ]
         }
       ]
     },
@@ -21354,6 +21427,52 @@
             "_protected/app/system/modules/report/forms",
             "_protected/app/system/modules/report/forms/processing"
           ]
+        },
+        {
+          "id": "CVE-2026-160872",
+          "cve": "CVE-2026-160872",
+          "repo": "https://github.com/outdoorbits/little-backup-box.git",
+          "fix": "eab195dc075516d103481af4dc324f871d37977e",
+          "cwe": [
+            78
+          ],
+          "license": "GPL-3.0",
+          "summary": "Little Backup Box through 1.0.0 contains an OS command injection vulnerability in exec_command() in scripts/cmd.php that allows unauthenticated attackers to run commands via PARAM2.",
+          "scope": [
+            "scripts"
+          ]
+        },
+        {
+          "id": "CVE-2026-29047",
+          "cve": "CVE-2026-29047",
+          "repo": "https://github.com/glpi-project/glpi.git",
+          "fix": "fd10253a365776b9b7aa69ac5db48d43eb354db0",
+          "cwe": [
+            89
+          ],
+          "license": "GPL-3.0",
+          "summary": "GLPI is a free asset and IT management software package. From 10.0.0 to before 10.0.24 and 11.0.6, an authenticated user can perform a SQL injection via the logs export feature. This vulnerability is fixed in 10.0.24 and 11.0.6.",
+          "scope": [
+            "front/log",
+            "src"
+          ]
+        },
+        {
+          "id": "CVE-2026-139978",
+          "cve": "CVE-2026-139978",
+          "repo": "https://github.com/statamic/cms.git",
+          "fix": "caa9114f4ca3ed3e9437c26d6b2d0afe1acf221a",
+          "cwe": [
+            284,
+            434
+          ],
+          "license": "NOASSERTION",
+          "summary": "A vulnerability was determined in Statamic CMS up to 5.74.7/6.44.2. This issue affects the function Upload of the file src/Http/Controllers/CP/Fieldtypes/FilesFieldtypeController.php of the component Extension Handler. This manipulation causes unrestricted upload. The attack can be initiated remotely. Upgrading to version 5.74.8 and 6.44.3 is capable of addressing this issue.",
+          "scope": [
+            "src/Assets",
+            "src/Http/Controllers/CP/Fieldtypes",
+            "src/Rules"
+          ]
         }
       ]
     },
@@ -22139,6 +22258,24 @@
           "scope": [
             "futureagi/ee/falcon_ai"
           ]
+        },
+        {
+          "id": "GHSA-9wmj-7pqv-h2ph",
+          "cve": "CVE-2026-160960",
+          "repo": "https://github.com/hydropix/TranslateBooksWithLLMs.git",
+          "fix": "bf1d501ab4ab44815679a3bfad618f5d8b228bc1",
+          "cwe": [
+            22
+          ],
+          "license": "AGPL-3.0",
+          "summary": "TranslateBooksWithLLMs before 1.8.2 path traversal: CheckpointManager.delete_checkpoint() joins the caller's id into the uploads directory and recursively deletes it",
+          "scope": [
+            "src/api",
+            "src/api/blueprints",
+            "src/core/epub",
+            "src/persistence",
+            "src/utils"
+          ]
         }
       ]
     },
@@ -22222,6 +22359,20 @@
             "src/mcp_memory_service/server/handlers",
             "src/mcp_memory_service/web/api",
             "src/mcp_memory_service/web/static"
+          ]
+        },
+        {
+          "id": "CVE-2026-162156",
+          "cve": "CVE-2026-162156",
+          "repo": "https://github.com/django-helpdesk/django-helpdesk.git",
+          "fix": "a28ae85d6eabcd80a8f4fe4975492803d7ff3dde",
+          "cwe": [
+            79
+          ],
+          "license": "BSD-3-Clause",
+          "summary": "django-helpdesk before 2.6.3 contains a stored cross-site scripting vulnerability that allows unauthenticated attackers to inject scripts through the unescaped submitter_email field rendered in the staff ticket list",
+          "scope": [
+            "src/helpdesk"
           ]
         }
       ]
