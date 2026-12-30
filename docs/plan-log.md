@@ -3849,3 +3849,28 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    add_api_route, MethodView classes), route-wrapping decorators and FileResponse(path=) (step 218); asyncio
    subprocesses as command sinks and Annotated text types written over several lines (step 219); a view's own
    return-URL method given the request as an open-redirect source (step 215). cve-pairs-python 85 of 134 at v0.2.0's nightly, 90 of 140 now.
+
+225. **Research batches 2026-12-28 new-4 to 2026-12-30 new-5 reviewed** (2026-12-30, PR #67; 22 batches). Nightlies
+   2026-12-29 and 2026-12-30 (4965133, v0.2.1): tests passed; no new or gone app findings; cve-pairs-python 90 of
+   140, still flagged 14 to 13 on the 30th (CyberPanel GHSA-9f2v's fix quiet again, the flap of step 186);
+   cve-pairs-javascript-nonhttp's new case from step 222 (code-ollama GHSA-456v) missed. CI's smoke job lost
+   GHSA-8whx once and timed out once, with no rule change (step 227).
+   13 candidates: 5 blind (cve-pairs-blind-php-36 +3, cve-pairs-blind-python-27 +1,
+   cve-pairs-blind-python-frontend-5 +1; added unread) and 8 open, each fix commit read on GitHub, one parent each,
+   within step 22's limits.
+   Accepted, 5: cve-pairs-javascript +1 (ccglass CVE-2026-160871, the dashboard's session and id query parameters
+   joined to the log root and read), cve-pairs-python +1 (bepasty CVE-2026-161945, the delay query argument printed
+   into a meta refresh tag), cve-pairs-php +2 (CodeFever CVE-2026-162056, the keyword and path query parameters
+   concatenated into a git log command; RackTables GHSA-x28p, the installer's database fields written unescaped
+   into secret.php), cve-pairs-python-nonhttp +1 (nonebot-plugin-calc24 GHSA-fghm, a chat answer given to eval()).
+   Rejected, 3:
+   - an existing check made stricter: Fusio CVE-2026-160870 (the redirect's host was already compared with the
+     app's; the fix parses it as browsers do);
+   - a feature whose job is to use what an administrator enters, its denylist replaced: Frappe CVE-2026-35614 (Bulk
+     Update's "SQL Conditions" field, System Manager only, already refusing ";");
+   - not a listed framework: Kotori GHSA-pjx3 (its HTTP server is Twisted; the agent said Pyramid).
+   Unsure, 5 answered, all rejected: WooCommerce GHSA-7vx5 (CVE-2021-32790; 24 release-branch commits, none on the
+   default branch), MLflow CVE-2026-161336 (an existing destination denylist applied to one more field, the request
+   made inside litellm), Frappe CVE-2026-28436 (a stored avatar URL), flowintel GHSA-86xr (CWE-117, not a listed
+   weakness), and pygeoapi CVE-2026-162005, which the split makes blind: its unsure row describes the flow and this
+   review read it, so it can't be measured blind and joins no suite (step 227 stops such rows).
