@@ -193,9 +193,9 @@ def identity_problems(base, head, repo):
 
 
 def tsv_problems(name, text):
-    """A blind case accepted with its reason written out."""
+    """A blind case accepted, or left unsure, with its reason written out."""
     return [f"{name}: blind case {row[1]} has a reason" for row in tsv_rows(text.splitlines())
-            if len(row) >= 6 and row[3] == "accept" and is_blind(row[1]) and row[5] != WITHHELD]
+            if len(row) >= 6 and row[3] in ("accept", "unsure") and is_blind(row[1]) and row[5] != WITHHELD]
 
 
 def accepted_ids(head, stem, repo):

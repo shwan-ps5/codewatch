@@ -50,6 +50,10 @@ real name, and never add one to commit messages, files or pull requests.
   weekly, groups the Python misses by the change that would find them (step 178). They come to the `research-gaps` branch and the pull request "Gap notes waiting to be read";
   `reviewed.py pending --gaps` lists them. Treat a note as a lead and check its quotes against the diff before
   writing a rule from it; mark the file read (status "read DATE (PLAN.md step N)") and merge as above.
+- A scheduled Claude session (`tools/review-session.sh`, instructions in `tools/review-prompt.md`, the systemd user
+  timer `codewatch-review.timer`: Monday, Wednesday and Friday at 08:30) reads the nightly and reviews and merges
+  those two pull requests (step 228). Its reports are in `~/.cache/codewatch/review/`: read the newest first. It
+  changes no rules, and leaves the `main` fast-forward, the README refresh and releases to an interactive session.
 - Branches. `detection-gaps` is where all work lands, what the nightly measures, and GitHub's default branch (since
   2026-11-28). `research` and `research-gaps`
   carry only the runners' files and reach `detection-gaps` only through their pull requests. Merge each pull request

@@ -552,6 +552,10 @@ python3 -I benchmarks/reviewed.py --split GHSA-xxxx-xxxx-xxxx
 
 Rejected cases are never split. Write their reasons in full.
 
+Before writing an `unsure` row, run the split too. `open`: write the question in full. `blind`: a question would
+describe the case, so decide it yourself; if you can't, reject it with the reason `could not decide; the split makes
+it blind` and nothing about its flow. The push check refuses a batch with a blind `unsure` row that says more.
+
 When several accepted advisories share one fix commit and any of them is blind, reject the open ones with the
 reason `same fix commit as a blind case`: scanning an open case scans its fix, which would expose the blind
 one. The push check refuses a batch that keeps them.
