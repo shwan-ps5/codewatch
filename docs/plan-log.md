@@ -3874,3 +3874,15 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    made inside litellm), Frappe CVE-2026-28436 (a stored avatar URL), flowintel GHSA-86xr (CWE-117, not a listed
    weakness), and pygeoapi CVE-2026-162005, which the split makes blind: its unsure row describes the flow and this
    review read it, so it can't be measured blind and joins no suite (step 227 stops such rows).
+
+226. **Gap notes 2026-12-29-1 to 2026-12-30-2 read** (2026-12-30, PR #68; 4 files, 37 notes). 33 rechecks hold, two
+   don't: Horizon GHSA-f8fh and GHSA-j72v are still missed, but not for the reason the notes now
+   give (a value lost in an `or` expression). A probe of both shapes, `redirect(next_url or self.get_success_url())`
+   and `x = next or get_user_home(user)` then `redirect(x)`, is found by the current rules, so the miss lies
+   elsewhere, still unexplained. xmpp-http-upload GHSA-hwv5's recheck moves its cause: the name `sanitized_join`
+   passes for a sanitizer, before any helper boundary matters (unverified). code-ollama GHSA-456v's miss note: a
+   model's tool-call argument isn't a source, and exec is reached through a promisify in another module.
+   The weekly Python cluster (63 misses in 11 groups): values through project helpers 19, sink forms 11, sources 10,
+   weak validators taken as checks 5, stored 4. The nearest small changes are the MCP and handler= tool sources (3
+   cases) and framework arguments, CherryPy's exposed methods and Frappe's page renderer (2). Leads only; none
+   acted on.

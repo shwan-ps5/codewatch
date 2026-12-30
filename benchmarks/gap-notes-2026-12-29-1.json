@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2026-12-29-1",
-  "status": "research only: not read yet",
+  "status": "read 2026-12-30 (PLAN.md step 226)",
   "method": "The 6 rows of ~/codewatch-research/gaps/misses.tsv at 06:30 on 2026-12-29 that a run may take: its 5 recheck rows and its 1 missed row. Its cluster row (row 8) is left for a run that can start with it. Each recheck was read against gap-notes-2026-12-22-1.json / -2.json (the notes its detail names) plus the earlier note on the same id, then against catalog/codewatch/rules/python-web.yml and javascript-taint.yml as they now stand and the plan-log steps since 2026-12-22: steps 218-219 (2026-12-25) are the only rule changes in that window (call routes and FileResponse(path=); asyncio command sinks and Annotated text types), 220-224 are research and review. The missed row (code-ollama GHSA-456v-xq2p-r4cj) was read from its fix commit 35292b8's diff and the files at its parent e75bf2c that hold the source and the sink: src/utils/tools/dispatcher.ts, src/utils/tools/filesystem/grep.ts, src/utils/tools/shell.ts, src/utils/node.ts. No blind suite was read.",
   "notes": [
     {

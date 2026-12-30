@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2026-12-30-1",
-  "status": "research only: not read yet",
+  "status": "read 2026-12-30 (PLAN.md step 226)",
   "method": "The first 15 data rows of ~/codewatch-research/gaps/misses.tsv at 06:30 on 2026-12-30, in file order (rows 2-16): all are recheck rows for cve-pairs-python, and all 15 were read in this batch. For each case I read the note named in detail (gap-notes-2026-12-23-1.json), the earlier notes and probe behind it, python-web.yml as it now stands (the shared propagators, known-safe/checked-inside/prefix-guard, and the sink groups of each rule the note blames), and docs/plan-log.md steps since 2026-12-23 (215, 218, 219 and the 224 release). Rows 17-31, the second half of the file, are left for the next run because of the 08:15 commit stop.",
   "notes": [
     {
