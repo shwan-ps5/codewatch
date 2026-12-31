@@ -1,0 +1,93 @@
+{
+  "batch": "gap-notes-2026-12-31-1",
+  "status": "research only: not read yet",
+  "method": "All 5 rows of misses.tsv, in file order (2 missed cve-pairs-python, 1 missed cve-pairs-javascript, 2 missed cve-pairs-php); there was no survey or cluster row, so no run-first row was taken. For each case: read the fix commit's message and diff (gh api repos/O/R/commits/SHA, cached under gaps/gn1231_raw) and, at the fix commit's parent, the files holding the source and the sink - src/bepasty/views/display.py with src/bepasty/templates/redirect.html; nonebot_plugin_calc24/__init__.py with xj_calc24.py; packages/server/src/scim.ts with packages/core/src/util.ts; application/controllers/api/repository.php with application/models/repository_model.php and application/libraries/service/Git/Command.php and Utility/Command.php (plus Network/Request.php for the wrapper source); wwwroot/inc/install.php. Also read the rules that could have matched each one (python-web.yml's open-redirect sinks, javascript-injection.yml's prototype-pollution-merge pattern, php-web.yml's command-injection, code-injection and path-traversal sinks) so the notes say which form is missing. All 5 notes are missed-case notes; nothing was skipped and no earlier note was re-read.",
+  "notes": [
+    {
+      "id": "CVE-2026-161945",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        601
+      ],
+      "category": "sink",
+      "source": "src/bepasty/views/display.py:105 delay = request.args.get('delay', '3') - the ?delay= query parameter of the item view (Flask request.args) in DisplayView.get()",
+      "sink": "src/bepasty/templates/redirect.html:3 <meta http-equiv=\"refresh\" content=\"{{ delay }}; url={{ url }}\" /> - the request value is spliced into the refresh header's content attribute, so delay=0;url=https://evil.example/ makes the browser follow the attacker's URL; there is no redirect() call anywhere, the redirect is performed by the browser from this meta header",
+      "between": "the viewed item supplies url (read_data(item).decode('utf-8') at display.py:104, the stored text/x-bepasty-redirect item's content); the request's delay goes unchanged into return render_template('redirect.html', url=url, delay=delay) at display.py:106; Jinja autoescaping turns quotes into &#34; but the header's value needs no quote to gain a second directive: a ';' plus 'url=' inside content is parsed by browsers as another refresh target, so the escaped value still redirects off-site. The same render_template also puts the stored url into <a href=\"{{ url }}\">, which is why a stored javascript:/data: link is the second flaw the fix closes. No codewatch rule has a sink for a meta refresh content attribute: the open-redirect rule (python-web.yml:2252-2272) knows redirect(), flask.redirect() and django.shortcuts.redirect(), not a template header.",
+      "fix": "adds utils/http.is_safe_external_url() (urlsplit: scheme in http/https and a non-empty netloc) and renders redirect.html only when the stored url passes it, otherwise 'Invalid redirect URL'; adds views/display.parse_delay(), int(value) >= 0 else DEFAULT_REDIRECT_DELAY = 3, and uses it for the delay; also rejects an unsafe URL for this content type on the web form upload path (views/upload.py:49-50)",
+      "probe": "from flask import Flask, request, render_template_string\n\napp = Flask(__name__)\n\nPAGE = '<html><head><meta http-equiv=\"refresh\" content=\"{{ delay }}; url={{ url }}\" /></head>'\n\n\n@app.route(\"/show\")\ndef show():\n    url = request.args.get(\"to\", \"/\")\n    delay = request.args.get(\"delay\", \"3\")\n    return render_template_string(PAGE, url=url, delay=delay)\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-fghm-7xjj-qjjv",
+      "suite": "cve-pairs-python-nonhttp",
+      "cwe": [
+        95
+      ],
+      "category": "source",
+      "source": "nonebot_plugin_calc24/__init__.py:80 args = str(event.get_message()).strip() in handle_calc24_input() - the text of the chat message the player sends, a NoneBot event (event.get_message()), not an HTTP request; the matcher is calc24_input = on_message(...) at __init__.py:73 and its handler at :76-77",
+      "sink": "nonebot_plugin_calc24/xj_calc24.py:56 if eval(plain_english_text) == 24: - Python eval() of the message text after only the full-width parentheses are normalised at :49",
+      "between": "the text is handed to class_calc24.calc_b_main(args, receive_array) at __init__.py:96; calc_b_main() rejects it only when two arithmetic operators are adjacent (regular_expression(regular_a, equation) at xj_calc24.py:45-47) and when the digits re.findall(r'\\d+') finds are not a permutation of the puzzle's four numbers (:50-54), a check on which numbers appear rather than on what else the text contains, so `1+2+3+4 if __import__('os').system('id') else 0` still passes both; the text then reaches eval() at :56. The source is a chat-protocol message: codewatch's Python sources are the HTTP request objects (python-web.yml), so a bot's event text is never tainted.",
+      "fix": "replaces eval() with e_eval(), an ast.parse(mode='eval') walk that allows only Add/Sub/Mult/Div (ALLOWED_BINOPS), unary +/-, and ast.Constant, and raises ValueError for any other node (the caller then answers 'NO')",
+      "probe": "import re\nfrom nonebot import on_message\nfrom nonebot.adapters import Event\n\ncalc = on_message(priority=5)\n\n\n@calc.handle()\nasync def handle(event: Event):\n    expr = str(event.get_message()).strip()\n    if re.search(r\"[+\\-*/]{2}\", expr):\n        return\n    if not re.findall(r\"\\d\", expr):\n        return\n    if eval(expr) == 24:\n        await calc.finish(\"correct\")\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-q63j-wgh6-mphc",
+      "suite": "cve-pairs-javascript",
+      "cwe": [
+        1321
+      ],
+      "category": "sink",
+      "source": "packages/server/src/scim.ts:383-384 const body = await readBody(httpReq); patchData = JSON.parse(body) in _handleScimUsersPatch() (dispatched at :807) - the Operations[].path string of the SCIM PATCH body, or the keys of a pathless Operations[].value object",
+      "sink": "packages/core/src/util.ts:249 obj[path] = value (and :245 obj[firstProperty] = {}) in setPath() - a computed property write whose key is the request's path, so the path '__proto__.polluted' walks to Object.prototype at :241 and the leaf write sets a property on it for the whole Node process, which serves every organization's SCIM data",
+      "between": "the operations are checked only for op being 'replace' at scim.ts:202 (a path is optional and unvalidated); each operation path goes to setPath(userToUpdate, operation.path, operation.value) at :423, and for a pathless operation each key of operation.value at :426; setPath() splits the path on '.' (:240), creates a missing intermediate object (:245) and recurses (:247) until it writes the leaf on whatever object the walk reached (:249), with no test for __proto__, constructor or prototype segments and without an own-property test. The prototype-pollution rule codewatch has (javascript-injection.yml:56-113) matches a recursive merge that copies $SOURCE[$KEY] into $TARGET[$KEY]; a dot-separated path setter in a different package matches neither the sink nor a function-local flow.",
+      "fix": "_validateScimUserPatchData() in scim.ts now allowlists the attribute paths (userName, name, name.formatted, name.givenName, name.familyName, active, emails, displayName, externalId) for both an explicit path and the keys of a pathless value, and rejects a non-object pathless value; setPath() in packages/core/src/util.ts throws unless every segment is free of __proto__/constructor/prototype and creates own properties only (Object.prototype.hasOwnProperty.call check before traversing)",
+      "probe": "import { createServer } from \"http\";\n\nfunction setPath(obj: any, path: string, value: any) {\n    const [first, ...rest] = path.split(\".\");\n    if (rest.length) {\n        if (!obj[first]) obj[first] = {};\n        setPath(obj[first], rest.join(\".\"), value);\n    } else {\n        obj[path] = value;\n    }\n}\n\ncreateServer(async (req, res) => {\n    let body = \"\";\n    for await (const chunk of req) body += chunk;\n    const patch = JSON.parse(body);\n    const user: any = { id: \"u1\" };\n    for (const op of patch.Operations) setPath(user, op.path, op.value);\n    res.end(JSON.stringify(user));\n}).listen(8080);\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "CVE-2026-162056",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        78
+      ],
+      "category": "functions",
+      "source": "application/controllers/api/repository.php:837-840 $requestData = Request::parse()->query; ... $path = trim($requestData['path'], '/') ?: '' (and :856 $keyword = $requestData['keyword'], :857 $revision = $requestData['revision']) in commitList_get() - the path and keyword query parameters; the wrapper service\\Network\\Request::parse() copies $_GET into $finalData['query'] (application/libraries/service/Network/Request.php:31) and the value is read back through __get (:108), so the tainted array never appears under the name $_GET in the file that reads it",
+      "sink": "application/libraries/service/Utility/Command.php:33-34 $commands = implode(\" &&\\n\", $commands); exec($commands, $output, $return) in Command::batch() - a shell string assembled from those parameters",
+      "between": "commitList_get() calls $this->repositoryModel->getCommits($rKey, $uKey, $revision, $path, $keyword, $page, $pagesize) (repository.php:859); getCommits() in application/models/repository_model.php:1602 validates $revision against the branch and tag lists (:1609-1610) and wraps only $revision with Command::wrapArgument (:1614), then builds the command with GitCommand::getCommitList($revision, $path, $keyword, $page, $perpage) (:1615); application/libraries/service/Git/Command.php:202 array_push($command, '--grep=' . $keyword) and :223 array_push($command, '--', $path) concatenate both raw into an argument list that is implode(' ')d into one string (:226); getCommits() hands that string to execCommand() (:1621), which at :675 appends it to YAML_CLI_GIT as \" {$command}\" and gives the command array to Command::batch() (:708), which joins it with ' && ' and calls exec() - a ';', '$()' or backtick in path or keyword therefore runs an extra shell command as the web-server user. Five project functions in three files separate the request read from the sink, and only the branch name is escaped on the way.",
+      "fix": "escapes the two parameters where getCommitList() appends them: '--grep=' . escapeshellarg($keyword) and '--', escapeshellarg($path)",
+      "probe": "<?php\n$path = $_GET['path'];\n$keyword = $_GET['keyword'];\n\nclass GitCommand\n{\n    public static function commitList(string $branch, string $path, string $keyword)\n    {\n        $command = ['log', $branch];\n        if ($keyword) {\n            array_push($command, '--grep=' . $keyword);\n        }\n        if ($path) {\n            array_push($command, '--', $path);\n        }\n        return implode(' ', $command);\n    }\n}\n\nclass RepoService\n{\n    public function commits(string $path, string $keyword)\n    {\n        $command = GitCommand::commitList('master', $path, $keyword);\n        exec('cd /srv/repo && git ' . $command, $output);\n        return implode(\"\\n\", $output);\n    }\n}\n\necho (new RepoService())->commits($path, $keyword);\n",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-x28p-fjhg-8xmh",
+      "suite": "cve-pairs-php",
+      "cwe": [
+        96
+      ],
+      "category": "sink",
+      "source": "wwwroot/inc/install.php:252-253 $_REQUEST['mysql_username'] and $_REQUEST['mysql_password'] in the two fwrite() lines of print_form() inside init_config() (the same fields also arrive as the $username/$password arguments at :169-170, and $pdo_dsn is built from $_REQUEST['mysql_host'], $_REQUEST['mysql_port'], $_REQUEST['mysql_socket'] and $_REQUEST['mysql_db'] at :210-222) - the installer's form fields, i.e. request input to install.php",
+      "sink": "wwwroot/inc/install.php:251-253 fwrite($conf, \"\\\\$db_username = '\" . $_REQUEST['mysql_username'] . \"';\\\\n\") and the $db_password and $pdo_dsn lines beside it, after fopen($path_to_secret_php, 'w+') at :244 - the request values are written unescaped inside single-quoted PHP string literals of wwwroot/inc/secret.php, a file every later request includes; a ' in the username or password closes the literal and the rest of the value is executed as PHP, so this is a statically saved code injection (CWE-96), the RCE path the advisory describes",
+      "between": "print_form() takes the fields as $username/$password and applies html_input_safe() = htmlspecialchars(..., ENT_QUOTES) to them for the HTML form only (:116-121), which does nothing to single quotes inside PHP source; init_config() assembles $pdo_dsn from the host/port/socket/db fields and opens the connection with new PDO($pdo_dsn, ...) (:206-225), so a ' only has to survive a connection test (a mock MySQL server answers it), then fopen($path_to_secret_php, 'w+') (:244) and the three fwrite() calls (:250-253) write the generated PHP. codewatch's PHP sinks cover eval()/assert() for code injection (php-web.yml:569-573) and file_put_contents()/fopen()/include by path for traversal (php-web.yml:469-478), but not writing PHP source that is included later.",
+      "fix": "adds php_single_quoted_safe() = addcslashes($s, '\\'\\\\') and applies it to $pdo_dsn, the username and the password written into secret.php; also stops with the new hijacked() when secret.php already has contents (a pre-seeded file can no longer be replaced), and adds the file checks to the configuration report",
+      "probe": "<?php\nfunction save_config() {\n    $dsn = 'mysql:host=' . $_REQUEST['db_host'] . ';dbname=' . $_REQUEST['db_name'];\n    $username = $_REQUEST['db_username'];\n    $password = $_REQUEST['db_password'];\n\n    try {\n        new PDO($dsn, $username, $password);\n    } catch (PDOException $e) {\n        echo 'connection failed';\n        return;\n    }\n\n    $conf = fopen(__DIR__ . '/secret.php', 'w+');\n    fwrite($conf, \"<?php\\n\");\n    fwrite($conf, \"\\$pdo_dsn = '{$dsn}';\\n\");\n    fwrite($conf, \"\\$db_username = '\" . $username . \"';\\n\");\n    fwrite($conf, \"\\$db_password = '\" . $password . \"';\\n\");\n    fclose($conf);\n    // secret.php is included by every later request\n}\nsave_config();\n",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_d35357085ffeYVMzsWtFR87GHD",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 4,
+    "turns": 55,
+    "tool_calls": 57,
+    "tool_errors": 0,
+    "chars_read": 253544,
+    "tokens": {
+      "input": 140843,
+      "cache_read": 5524736,
+      "output": 31607,
+      "reasoning": 0
+    },
+    "usd": 0.057
+  }
+}
