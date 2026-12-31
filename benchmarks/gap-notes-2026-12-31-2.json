@@ -1,0 +1,55 @@
+{
+  "batch": "gap-notes-2026-12-31-2",
+  "status": "research only: not read yet",
+  "method": "Both rows of misses.tsv, in file order (2 check-quotes rows, both Python). Each earlier note in gap-notes-2026-12-31-1.json was checked against the fix commit's diff (gh api repos/O/R/commits/SHA, cached under gaps/raw) and the files at the fix commit's parent (cached under gaps/gn1231_raw): bepasty parent 6d01465a, src/bepasty/views/display.py and src/bepasty/templates/redirect.html; nonebot parent 790daa98, nonebot_plugin_calc24/__init__.py and nonebot_plugin_calc24/xj_calc24.py. Every quoted line was read at its stated line. Nothing was skipped.",
+  "notes": [
+    {
+      "id": "CVE-2026-161945",
+      "suite": "cve-pairs-python",
+      "cwe": [
+        601
+      ],
+      "task": "check-quotes",
+      "checks": "gap-notes-2026-12-31-1.json",
+      "source": "ok",
+      "sink": "ok",
+      "between": "ok",
+      "fix": "ok",
+      "category": "ok",
+      "probe": "ok",
+      "confidence": "sure"
+    },
+    {
+      "id": "GHSA-fghm-7xjj-qjjv",
+      "suite": "cve-pairs-python-nonhttp",
+      "cwe": [
+        95
+      ],
+      "task": "check-quotes",
+      "checks": "gap-notes-2026-12-31-1.json",
+      "source": "ok",
+      "sink": "ok",
+      "between": "ok",
+      "fix": "ok",
+      "category": "ok",
+      "probe": "ok",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_d34fe79b9ffet06SA85v2QM08O",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 0,
+    "turns": 13,
+    "tool_calls": 14,
+    "tool_errors": 0,
+    "chars_read": 145162,
+    "tokens": {
+      "input": 155978,
+      "cache_read": 753110,
+      "output": 6561,
+      "reasoning": 0
+    },
+    "usd": 0.03
+  }
+}
