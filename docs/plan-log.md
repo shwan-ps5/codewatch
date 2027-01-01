@@ -3931,3 +3931,14 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    Unsure, the 3 others rejected: CyberPanel CVE-2027-21409 (the same fix commit as CVE-2027-21410), RaspberryMatic
    CVE-2022-24796 (a shell CGI, no suite for the language), whatanime.ga GHSA-r9f4 (the fix checks the encoded value
    and still prints the decoded one, so its fixed side is still vulnerable).
+
+231. **Gap notes 2026-12-31-1 to 2027-01-01-1 read** (2027-01-01, PR #71; 3 files, 8 notes). Miss notes for five of
+   the cases of steps 225 and 229, a quote check of the two Python ones (they hold) and a recheck of patchman
+   GHSA-rfxc (still missed: the request is written into a dict by subscript, kept on self and read in another
+   method). The five probes, run against the current rules, show none of the weaknesses they stand for. Leads,
+   none acted on: a request value in a meta refresh tag's content (bepasty CVE-2026-161945); a chat event's text as
+   a source (nonebot-plugin-calc24 GHSA-fghm); a dotted-path setter writing obj[key] from a request body (Padloc
+   GHSA-q63j); request values written into a PHP file that is included later (RackTables GHSA-x28p); CodeFever
+   CVE-2026-162056 is five project functions from request to exec.
+   The bepasty probe turned up a false-alarm lead instead: Flask's render_template_string(PAGE, url=value), whose
+   variables are autoescaped, is reported as XSS though the template itself is constant.

@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2027-01-01-1",
-  "status": "research only: not read yet",
+  "status": "read 2027-01-01 (PLAN.md step 231)",
   "method": "misses.tsv held a single row, a recheck of GHSA-rfxc-64w8-g9pv (patchman, cve-pairs-python, CWE-79), so no survey or cluster row was taken and nothing was skipped; 0 rows left. Read, for the recheck: the earlier notes on the id (gap-notes-2026-12-18-1.json's gap note and gap-notes-2026-12-18-2.json's check-quotes, which passed it, plus gap-notes-2026-12-25-1.json, the note named in detail; the id also appears only as a cluster group member in gap-notes-2026-12-22-3.json and gap-notes-2026-12-29-2.json, not as its own note); the fix commit's diff (25548008c823d9224e17f1588747dca0ecf201f1, gh api repos/furlongm/patchman/commits/SHA as a diff, cached under gaps/recheck_rfxc/) and util/filterspecs.py at that commit's parent (gh api contents?ref=SHA^, raw, 104 lines); the rules as they are now (catalog/codewatch/rules/python-web.yml: codewatch.python.web.xss, its pattern-sources anchor web-sources, its pattern-sanitizers and the shared propagators anchor, plus git diff a3fd09b..HEAD for that file to see everything changed since 2026-12-24); and docs/plan-log.md steps 217-229, i.e. everything since the note's date. Ordinary GitHub API only, two requests, two seconds apart.",
   "notes": [
     {

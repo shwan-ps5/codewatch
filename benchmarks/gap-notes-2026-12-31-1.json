@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2026-12-31-1",
-  "status": "research only: not read yet",
+  "status": "read 2027-01-01 (PLAN.md step 231)",
   "method": "All 5 rows of misses.tsv, in file order (2 missed cve-pairs-python, 1 missed cve-pairs-javascript, 2 missed cve-pairs-php); there was no survey or cluster row, so no run-first row was taken. For each case: read the fix commit's message and diff (gh api repos/O/R/commits/SHA, cached under gaps/gn1231_raw) and, at the fix commit's parent, the files holding the source and the sink - src/bepasty/views/display.py with src/bepasty/templates/redirect.html; nonebot_plugin_calc24/__init__.py with xj_calc24.py; packages/server/src/scim.ts with packages/core/src/util.ts; application/controllers/api/repository.php with application/models/repository_model.php and application/libraries/service/Git/Command.php and Utility/Command.php (plus Network/Request.php for the wrapper source); wwwroot/inc/install.php. Also read the rules that could have matched each one (python-web.yml's open-redirect sinks, javascript-injection.yml's prototype-pollution-merge pattern, php-web.yml's command-injection, code-injection and path-traversal sinks) so the notes say which form is missing. All 5 notes are missed-case notes; nothing was skipped and no earlier note was re-read.",
   "notes": [
     {

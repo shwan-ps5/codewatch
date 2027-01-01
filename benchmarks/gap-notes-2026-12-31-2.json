@@ -1,6 +1,6 @@
 {
   "batch": "gap-notes-2026-12-31-2",
-  "status": "research only: not read yet",
+  "status": "read 2027-01-01 (PLAN.md step 231)",
   "method": "Both rows of misses.tsv, in file order (2 check-quotes rows, both Python). Each earlier note in gap-notes-2026-12-31-1.json was checked against the fix commit's diff (gh api repos/O/R/commits/SHA, cached under gaps/raw) and the files at the fix commit's parent (cached under gaps/gn1231_raw): bepasty parent 6d01465a, src/bepasty/views/display.py and src/bepasty/templates/redirect.html; nonebot parent 790daa98, nonebot_plugin_calc24/__init__.py and nonebot_plugin_calc24/xj_calc24.py. Every quoted line was read at its stated line. Nothing was skipped.",
   "notes": [
     {
