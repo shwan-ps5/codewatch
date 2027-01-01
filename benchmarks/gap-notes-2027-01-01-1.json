@@ -1,0 +1,37 @@
+{
+  "batch": "gap-notes-2027-01-01-1",
+  "status": "research only: not read yet",
+  "method": "misses.tsv held a single row, a recheck of GHSA-rfxc-64w8-g9pv (patchman, cve-pairs-python, CWE-79), so no survey or cluster row was taken and nothing was skipped; 0 rows left. Read, for the recheck: the earlier notes on the id (gap-notes-2026-12-18-1.json's gap note and gap-notes-2026-12-18-2.json's check-quotes, which passed it, plus gap-notes-2026-12-25-1.json, the note named in detail; the id also appears only as a cluster group member in gap-notes-2026-12-22-3.json and gap-notes-2026-12-29-2.json, not as its own note); the fix commit's diff (25548008c823d9224e17f1588747dca0ecf201f1, gh api repos/furlongm/patchman/commits/SHA as a diff, cached under gaps/recheck_rfxc/) and util/filterspecs.py at that commit's parent (gh api contents?ref=SHA^, raw, 104 lines); the rules as they are now (catalog/codewatch/rules/python-web.yml: codewatch.python.web.xss, its pattern-sources anchor web-sources, its pattern-sanitizers and the shared propagators anchor, plus git diff a3fd09b..HEAD for that file to see everything changed since 2026-12-24); and docs/plan-log.md steps 217-229, i.e. everything since the note's date. Ordinary GitHub API only, two requests, two seconds apart.",
+  "notes": [
+    {
+      "id": "GHSA-rfxc-64w8-g9pv",
+      "suite": "cve-pairs-python",
+      "task": "recheck",
+      "checks": "gap-notes-2026-12-25-1.json",
+      "cwe": [
+        79
+      ],
+      "still_holds": "yes",
+      "explanation": "Both ends are still in the rule: mark_safe($BODY) is a sink of codewatch.python.web.xss (python-web.yml:1863-1864; it sat at :1844-1845 when the note was written, 19 lines lower now after step 218's route-source additions) and the bare `request`/`self.request` patterns of the web-sources anchor (:22 onward) still cover request.META and request.GET. What is missing is still the flow, and nothing carries it: util/filterspecs.py:84 and :94 read the request into a local dict, :91 and :94 write it with `qs[k] = v` (dict subscript assignment), :95 stores the dict as `self.qs = qs`, and the value is only read back in another method, FilterBar.output at :100 (`f.output(self.qs.copy())`), through Filter.output (:53-77) into the module helper get_query_string (:25-27, f-string interpolation), whose return is concatenated into the href and handed to mark_safe at :104. The shared propagators (:401-408 now, :389-397 then) are container methods only (append, extend, insert, add, update, set, put, write), so no step takes a value through dict subscript assignment, an attribute set on self and read in another method, or a project helper's return; the xss rule has no sanitizer that matches on this path either. No step since 2026-12-25 changes that: 218 and 219 (both 2026-12-25) added route sources under a route-wrapping decorator and head, path-traversal FileResponse(path=...) sinks, asyncio subprocess sinks and multi-line Annotated type regexes, and 226-229 (2026-12-29/30) changed guard, smoke sharding and the research review only (git diff a3fd09b..HEAD on python-web.yml shows no propagator, source or sanitizer change for xss). The 2026-12-29 cluster note (step 226) still places patchman in its functions group as a value on self.",
+      "category": "functions",
+      "probe": "ok",
+      "confidence": "sure"
+    }
+  ],
+  "usage": {
+    "session": "ses_d300f1363ffeRug35CH36LAnWy",
+    "model": "deepseek-v4.1-flash:cloud",
+    "minutes": 1,
+    "turns": 23,
+    "tool_calls": 34,
+    "tool_errors": 0,
+    "chars_read": 178747,
+    "tokens": {
+      "input": 86848,
+      "cache_read": 1598208,
+      "output": 11240,
+      "reasoning": 0
+    },
+    "usd": 0.025
+  }
+}
