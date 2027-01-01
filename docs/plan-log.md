@@ -3906,3 +3906,28 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    1 open candidate, its fix commit read on GitHub: one parent, within step 22's limits. Accepted, 1:
    cve-pairs-javascript +1 (Padloc GHSA-q63j, a SCIM PATCH operation's path from the JSON body walked by setPath(),
    so `__proto__.x` writes onto Object.prototype; CWE-1321, as ApostropheCMS GHSA-vmg4 already in the suite).
+
+230. **Research batches 2026-12-30 new-7 to 2027-01-01 new-2 reviewed** (2027-01-01, PR #70; 22 batches, 257 rows).
+   Nightlies 2026-12-31 and 2027-01-01 (both 88f79f0, no rule change since v0.2.1): tests passed; no new or gone app
+   findings. The six cases of steps 225 and 229 are in: cve-pairs-python 90 of 141 (bepasty CVE-2026-161945 missed),
+   still flagged 13 to 14 (CyberPanel GHSA-9f2v's fix again, the flap of step 186); cve-pairs-javascript 25 of 124
+   (ccglass CVE-2026-160871 found but still flagged at its fix, 10 to 11; Padloc GHSA-q63j missed);
+   cve-pairs-python-nonhttp 6 of 20; cve-pairs-php 120 of 497 (both new cases missed; GHSA-5q3h missed on the 31st
+   and back on the 1st, the flap of step 209).
+   9 candidates: 2 blind (cve-pairs-blind-python-27 +2, added unread) and 7 open, each fix commit read on GitHub, one
+   parent each, within step 22's limits.
+   Accepted, 6 (one from an unsure row): cve-pairs-php +4 (GOsa GHSA-x55p, a cookie given to unserialize();
+   Paymenter GHSA-7wwh, a webhook header's certificate URL fetched by file_get_contents(); pH7Builder
+   CVE-2026-163536, the request URI decoded after it was escaped and put in the page head, the escape an earlier
+   commit had removed now back; InnoShop GHSA-c762, a media move's source and destination joined to the media root,
+   where the old check returned an outside path instead of refusing it), cve-pairs-python-nonhttp +1 (Holix
+   GHSA-8xqr, an agent's calculate argument given to eval()), cve-pairs-python +1 (CyberPanel CVE-2027-21410, two
+   options of the website-creation JSON written onto a shell command; Django, as GHSA-9f2v already in the suite).
+   Rejected, 2:
+   - an existing check made stricter, the request made inside a library: Obico CVE-2026-162668 (the Apprise URL's
+     host was already checked; the fix covers redirects, later lookups and the files Apprise loads itself);
+   - stored data read back by a job: eventyay CVE-2026-162890 (a Celery task loads the chat message from the
+     database, then fetches its link).
+   Unsure, the 3 others rejected: CyberPanel CVE-2027-21409 (the same fix commit as CVE-2027-21410), RaspberryMatic
+   CVE-2022-24796 (a shell CGI, no suite for the language), whatanime.ga GHSA-r9f4 (the fix checks the encoded value
+   and still prints the decoded one, so its fixed side is still vulnerable).
