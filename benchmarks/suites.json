@@ -2107,6 +2107,21 @@
             "src/bepasty/views",
             "src/bepasty/utils"
           ]
+        },
+        {
+          "id": "CVE-2027-21410",
+          "cve": "CVE-2027-21410",
+          "repo": "https://github.com/usmannasir/cyberpanel.git",
+          "fix": "5530c7ad5f8fa5224c27df10ade392827e7030a5",
+          "cwe": [
+            78
+          ],
+          "license": "GPL-3.0",
+          "summary": "CyberPanel OS command injection through mailDomain and openBasedir in submitWebsiteCreation",
+          "scope": [
+            "websiteFunctions",
+            "plogical"
+          ]
         }
       ]
     },
@@ -6369,6 +6384,21 @@
             "nonebot_plugin_calc24"
           ],
           "cve": "CVE-2026-155366"
+        },
+        {
+          "id": "GHSA-8xqr-r8xp-954j",
+          "cve": "CVE-2026-163503",
+          "repo": "https://github.com/javded-itres/Holix.git",
+          "fix": "5d33b79d3450cddebcf717f1ebcdfc502ed243ef",
+          "cwe": [
+            95
+          ],
+          "license": "MIT",
+          "summary": "Holix: eval injection in the MathCalculatorTool (calculate) expression argument",
+          "scope": [
+            "core/tools",
+            "core/security"
+          ]
         }
       ]
     },
@@ -15047,6 +15077,68 @@
           "scope": [
             "wwwroot/inc"
           ]
+        },
+        {
+          "id": "GHSA-x55p-vmqf-hfxg",
+          "cve": "CVE-2019-14466",
+          "repo": "https://github.com/gosa-project/gosa-core.git",
+          "fix": "e1504e9765db2adde8b4685b5c93fbba57df868b",
+          "cwe": [
+            502
+          ],
+          "license": "GPL-2.0",
+          "summary": "The GOsa_Filter_Settings cookie is vulnerable to PHP object injection: a crafted cookie value is unserialized when the stored filter settings are restored, which lets a remote attacker perform file deletions as the web-server user.",
+          "scope": [
+            "html"
+          ]
+        },
+        {
+          "id": "GHSA-7wwh-xcc3-9fcg",
+          "cve": "CVE-2026-44583",
+          "repo": "https://github.com/Paymenter/Paymenter.git",
+          "fix": "14d438397d2068c0d4aba4b831cac328a860dcda",
+          "cwe": [
+            918
+          ],
+          "license": "MIT",
+          "summary": "Paymenter has Blind Unauthenticated SSRF on the Paypal gateway module",
+          "scope": [
+            "extensions/Gateways/PayPal"
+          ]
+        },
+        {
+          "id": "CVE-2026-163536",
+          "cve": "CVE-2026-163536",
+          "repo": "https://github.com/pH7Software/pH7-Social-Dating-CMS.git",
+          "fix": "1bf68a977a9add9134cf6527cd60d8bdcdede3ab",
+          "cwe": [
+            79
+          ],
+          "license": "MIT",
+          "summary": "PH7Builder before 20.0.0 is vulnerable to reflected XSS: Http::currentUrl() returns the rawurldecoded request URI without re-encoding it, so percent-encoded quotes and angle brackets break out of the canonical, og:url and twitter:url attributes that layout.tpl renders.",
+          "scope": [
+            "_protected/framework/Mvc/Request",
+            "_protected/framework/Http",
+            "_protected/framework/Server",
+            "_protected/framework/Layout/Tpl/Engine/PH7Tpl/Predefined",
+            "templates/themes/base/tpl"
+          ]
+        },
+        {
+          "id": "GHSA-c762-2fpc-4473",
+          "cve": "CVE-2026-163528",
+          "repo": "https://github.com/innocommerce/innoshop.git",
+          "fix": "cddc3b2b84b7dba9b87fb107337d991759ce6c1f",
+          "cwe": [
+            22,
+            73
+          ],
+          "license": "OSL-3.0",
+          "summary": "Media manager can move and delete files outside the media directory",
+          "scope": [
+            "innopacks/restapi/src/Services",
+            "innopacks/restapi/src/PanelApiControllers"
+          ]
         }
       ]
     },
@@ -22290,6 +22382,34 @@
             "src/core/epub",
             "src/persistence",
             "src/utils"
+          ]
+        },
+        {
+          "id": "CVE-2022-24864",
+          "cve": "CVE-2022-24864",
+          "repo": "https://github.com/OriginProtocol/origin-website.git",
+          "fix": "c12d2f21baae2a3b521afce283b465d6dbdd4c49",
+          "cwe": [
+            79
+          ],
+          "license": "MIT",
+          "summary": "Origin Protocol is a blockchain based project. The Origin Protocol project website allows for malicious users to inject malicious Javascript via a POST request to /presale/join.",
+          "scope": [
+            "views"
+          ]
+        },
+        {
+          "id": "GHSA-c7fc-cm7p-92r2",
+          "cve": "CVE-2019-10141",
+          "repo": "https://github.com/openstack/ironic-inspector.git",
+          "fix": "9d107900b2e0b599397b84409580d46e0ed16291",
+          "cwe": [
+            89
+          ],
+          "license": "Apache-2.0",
+          "summary": "Openstack ironic-inspector has SQL injection vulnerability in node_cache",
+          "scope": [
+            "ironic_inspector"
           ]
         }
       ]
