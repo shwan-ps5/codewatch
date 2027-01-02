@@ -43,7 +43,7 @@ from .match_statements import match_as_if
 from .php_template_sinks import TEMPLATE_RULE as PHP_TEMPLATE_RULE
 from .php_template_sinks import tidy_message as tidy_php_template_message
 from .php_template_sinks import with_php_template_sinks
-from .project_checks import with_project_checks
+from .project_checks import with_checked_parameters, with_project_checks
 from .python_tools import LineCache, complexity_severity, security_purpose
 from .route_converters import (
     django_text_parameters,
@@ -159,10 +159,11 @@ class Semgrep(Analyzer):
     @staticmethod
     def project_rules(ctx, custom_rules):
         """codewatch's rules with the sources, sinks and sanitizers learnt from this project's own code."""
-        python_texts = [read_source(ctx.root / f) or "" for f in ctx.files_with({".py"})]
+        python_texts = source_texts(ctx, {".py"})
         for add in (with_model_sources, with_serializer_checks, with_resource_sources, with_sandbox_sanitizers,
                     with_project_checks, with_stored_sources):
             custom_rules = add(custom_rules, python_texts)
+        custom_rules = with_checked_parameters(custom_rules, source_texts(ctx, JS))
         custom_rules = with_template_sinks(custom_rules, {
             f: text for f in ctx.files_with(TEMPLATE_EXTENSIONS) if (text := read_source(ctx.root / f)) is not None})
         php_texts = {f: text for f in ctx.files_with(PHP_TEMPLATE_CANDIDATES)
@@ -643,6 +644,11 @@ def changed_names(found, before):
 
 def oversized_js(ctx, target):
     return Path(target).suffix in JS_SUFFIXES and (ctx.root / target).stat().st_size > RETURNER_MAX_JS_BYTES
+
+
+def source_texts(ctx, extensions):
+    """The text of each of the project's files with one of extensions ("" for one that can't be read)."""
+    return [read_source(ctx.root / f) or "" for f in ctx.files_with(extensions)]
 
 
 def kept_passes(passes, js_ids, asked):
