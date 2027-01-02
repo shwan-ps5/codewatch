@@ -1675,6 +1675,19 @@ rules:
       # Jinja templates escape what they're given; redirect() escapes the URL in its body.
       - pattern: flask.render_template(...)
       - pattern: render_template(...)
+      # So does render_template_string() (autoescape is on for strings): its variables are escaped, its template text
+      # isn't and stays a sink. Not when the template asks for raw output (| safe, autoescape false).
+      - patterns:
+          - pattern-either:
+              - pattern: flask.render_template_string($TEMPLATE, ..., $NAME=$VALUE, ...)
+              - pattern: render_template_string($TEMPLATE, ..., $NAME=$VALUE, ...)
+              - pattern: flask.render_template_string($TEMPLATE, ..., **$VALUE, ...)
+              - pattern: render_template_string($TEMPLATE, ..., **$VALUE, ...)
+          - metavariable-regex:
+              metavariable: $TEMPLATE
+              regex: '^(?![\s\S]*(\|\s*safe\b|autoescape\s+(false|off)))'
+              constant-propagation: true
+          - focus-metavariable: $VALUE
       # Flask-AppBuilder/Flask-Admin views render their templates (autoescaped) and JSON replies through self.
       - patterns:
           - pattern: self.$RENDER(...)
