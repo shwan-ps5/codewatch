@@ -963,6 +963,20 @@ def test_parameters_of_functions_nothing_calls_are_left_for_review(tmp_path):
                      ("dao.js", 2, "nosql-injection", "security_hotspot")}
 
 
+def test_a_caller_in_a_file_the_check_was_not_given_counts(tmp_path):
+    """codewatch check scans a commit's files only: load() is called from main.py, which the commit doesn't touch."""
+    if not Semgrep().available():
+        pytest.skip("semgrep not installed")
+    (tmp_path / "lib.py").write_text("import pickle\n\n\n"
+                                     "def load(blob):\n    return pickle.loads(blob)\n\n\n"
+                                     "def unused(blob):\n    return pickle.loads(blob)\n")
+    (tmp_path / "main.py").write_text("from lib import load\n\nprint(load(b'N.'))\n")
+    ctx = Context(root=tmp_path, files=["lib.py"], project_files=["lib.py", "main.py"], semgrep_config="",
+                  custom_rules=catalog.custom_semgrep_rules())
+    found = {(f.path, f.line) for f in Semgrep().run(ctx).findings if "nothing in the project calls" in f.message}
+    assert found == {("lib.py", 9)}
+
+
 def test_local_named_request_referrer_redirect_and_log_lines(tmp_path):
     if not Semgrep().available():
         pytest.skip("semgrep not installed")

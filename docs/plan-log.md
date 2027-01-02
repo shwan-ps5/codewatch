@@ -3964,3 +3964,12 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    - `javascript-taint.yml`, xss: a body sent after `res.writeHead(200, {"content-type": "application/json"})` isn't
      HTML, as after setHeader (ccglass's `json()` helper, five more false alarms the case doesn't score).
    Four tests in `tests/test_detection.py`, each failing on the old rules.
+
+234. **The commit check looks for callers in the whole project** (2027-01-02). `codewatch check` on some files gave the
+   analyzers those files alone, so a function called only from elsewhere was reported as one "nothing in the project
+   calls", as a blocking critical when its line was changed: three path-traversal hotspots in `multi_tools.py`'s
+   `Semgrep.run`, which `core/collect.py` calls. The whole-project check and the server's scans were right.
+   `Context.project_files` now lists the whole project, read for callers only; nothing more is scanned.
+   Also read: ccglass's `/api/export`, still reported as XSS in both versions of CVE-2026-160871, is a false alarm. It
+   answers with `content-disposition: attachment` and a text, markdown or JSON type, both set in helpers the
+   rule doesn't follow. Not scored; no rule changed for it.
