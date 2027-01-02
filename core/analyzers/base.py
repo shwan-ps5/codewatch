@@ -71,6 +71,9 @@ class Context:
     # changed). Per-file passes are narrowed to it, and Semgrep's summary rounds to it and what it imports
     # (Semgrep.summary_targets); other analyses that look across files still read every file.
     focus: list[str] | None = None
+    # Every file of the project, when files is only some of them (codewatch check on a commit's files): read for
+    # callers, never scanned. None means files is the whole project.
+    project_files: list[str] | None = None
     # The developer's own working copy (codewatch-scan): its virtualenv may be run and its packages built. Never
     # for a server-side scan, where the repository is anyone's: both run the repository's code.
     local: bool = False

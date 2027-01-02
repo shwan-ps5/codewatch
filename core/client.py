@@ -370,7 +370,8 @@ def cmd_check(args):
         return 0
     changed = changed_lines(repo, args.all_lines or args.all)
     log(f"Checking {len(files)} file(s): " + ", ".join(files[:5]) + (", ..." if len(files) > 5 else ""))
-    payload = collect(cfg, ScanInput(repo.root, files, repo.branch(), changed, None, repo.root, local=True),
+    payload = collect(cfg, ScanInput(repo.root, files, repo.branch(), changed, None, repo.root, local=True,
+                                     project_files=None if args.all else repo.files()),
                       check_log(args.verbose))
     reviews = load_reviews(repo.root)
     issues, reviewed = split_reviewed(payload["issues"], reviews)

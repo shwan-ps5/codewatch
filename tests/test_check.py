@@ -54,6 +54,19 @@ def test_nothing_changed_checks_nothing(work, capsys):
     assert check(capsys) == (0, [])
 
 
+def test_the_rest_of_the_project_is_known_but_not_checked(work, capsys, monkeypatch):
+    seen = []
+    run = Ruff.run
+    monkeypatch.setattr(Ruff, "run", lambda self, ctx: seen.append(ctx) or run(self, ctx))
+    (work / "other.py").write_text("x = 1\n")
+    (work / "node_modules").mkdir()
+    (work / "node_modules" / "dep.js").write_text("load()\n")
+    check(capsys, "app.py")
+    assert seen[0].files == ["app.py"]
+    assert {"app.py", "other.py"} <= set(seen[0].project_files)
+    assert "node_modules/dep.js" not in seen[0].project_files, "the project's exclusions apply"
+
+
 def test_an_analyzer_failing_means_the_files_were_not_checked(work, capsys, monkeypatch):
     def broken(self, ctx):
         raise RuntimeError("tool crashed")
