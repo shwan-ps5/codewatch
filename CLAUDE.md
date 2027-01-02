@@ -87,7 +87,8 @@ real name, and never add one to commit messages, files or pull requests.
 - Day to day, check a change in isolation: its tests, a probe on the files of the case behind it, and
   `venv/bin/python benchmarks/devtools.py cases GHSA-...` for the CVE pairs it targets. The full verification
   (every suite and about 50 apps) runs overnight on the maintainer's machine (`benchmarks/nightly.sh`, report in
-  `~/.cache/codewatch/nightly/DATE/summary.txt`). Commit and push work before the evening: the nightly fast-forwards the local branch from origin and measures that (step 168).
+  `~/.cache/codewatch/nightly/DATE/summary.txt`). Commit and push work before the evening: the nightly measures
+  origin's commit when the local branch is only behind it (steps 168, 232).
 - Never edit rule or analyzer files while a benchmark is running: it reads them as it goes.
 - This repository is public. Never name the maintainer's private projects or their findings in files, commits or
   pull requests.

@@ -3942,3 +3942,10 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    CVE-2026-162056 is five project functions from request to exec.
    The bepasty probe turned up a false-alarm lead instead: Flask's render_template_string(PAGE, url=value), whose
    variables are autoescaped, is reported as XSS though the template itself is constant.
+
+232. **The nightly measures origin's commit when the local branch is only behind** (2027-01-02). The run of 2027-01-02
+   measured 88f79f0, not 23ad261 with steps 230 and 231: git refuses to move a branch that is checked out, which
+   `detection-gaps` always is in the main checkout, and the scheduled review (step 228) changes nothing there, where
+   the manual sessions used to pull. `benchmarks/nightly.sh` now checks out origin's commit in its own worktree and
+   leaves the local branch alone; a diverged branch is still measured as it is, with a warning.
+   `tests/test_nightly.py`.
