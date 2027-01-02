@@ -23,21 +23,25 @@ mkdir -p "$OUT"
 exec > "$OUT/log.txt" 2>&1
 
 # Pull requests merge on GitHub, so the local branch falls behind: on 2026-12-01 and -02 the run measured
-# 6658d55, three merges old. Fast-forward it from origin first; a branch with unpushed commits (or the one checked
-# out in $REPO) can't be, and is measured as it is, with a warning.
+# 6658d55, three merges old. git won't move a branch that's checked out (as it is in $REPO), so a branch that is only
+# behind origin is measured at origin's commit and left where it is (2027-01-02 measured 88f79f0, 30 commits old).
+# A branch with unpushed commits is measured as it is, with a warning if origin has commits it lacks.
+TIP=$BRANCH
 if git -C "$REPO" fetch -q origin 2>/dev/null; then
-    if git -C "$REPO" show-ref -q --verify "refs/remotes/origin/$BRANCH" &&
-       ! git -C "$REPO" fetch -q origin "$BRANCH:$BRANCH" 2>/dev/null &&
-       [ "$(git -C "$REPO" rev-parse "$BRANCH")" != "$(git -C "$REPO" rev-parse "origin/$BRANCH")" ]; then
-        echo "WARNING: $BRANCH differs from origin/$BRANCH and can't be fast-forwarded; measuring the local branch"
+    if git -C "$REPO" show-ref -q --verify "refs/remotes/origin/$BRANCH"; then
+        if git -C "$REPO" merge-base --is-ancestor "$BRANCH" "origin/$BRANCH"; then
+            TIP=origin/$BRANCH
+        elif ! git -C "$REPO" merge-base --is-ancestor "origin/$BRANCH" "$BRANCH"; then
+            echo "WARNING: $BRANCH and origin/$BRANCH have diverged; measuring the local branch"
+        fi
     fi
 else
     echo "WARNING: git fetch failed; measuring the local $BRANCH as it is"
 fi
 if [ -d "$SRC" ]; then
-    git -C "$SRC" checkout -q --detach "$BRANCH" || exit 1
+    git -C "$SRC" checkout -q --detach "$TIP" || exit 1
 else
-    git -C "$REPO" worktree add -q --detach "$SRC" "$BRANCH" || exit 1
+    git -C "$REPO" worktree add -q --detach "$SRC" "$TIP" || exit 1
 fi
 cd "$SRC" || exit 1
 # The analyzers' own environments aren't in the repository: use this checkout's.
