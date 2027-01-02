@@ -467,6 +467,8 @@ class ScanInput:
     coverage_base: Path | None = None
     focus: list[str] | None = None
     local: bool = False
+    # The whole project, when files is only part of it (Context.project_files).
+    project_files: list[str] | None = None
 
 
 def dependency_files(cfg, scan):
@@ -476,6 +478,14 @@ def dependency_files(cfg, scan):
     others = [p for p in cfg.exclusions if p not in LOCKFILE_EXCLUSIONS]
     return [f for f in scan.files
             if dependency_file(f) and not excluded(f, others) and inside(scan.root, f)]
+
+
+def own_files(cfg, root, files, log=print):
+    """files less the project's exclusions, links out of it, minified bundles and vendored libraries."""
+    # A path starting with "-" would reach each tool's command line as an option ("--output-file=x.py").
+    files = [f"./{f}" if f.startswith("-") else f
+             for f in files if not excluded(f, cfg.exclusions) and inside(root, f)]
+    return without_third_party(Path(root), files, log)
 
 
 def make_context(cfg, scan, files):
@@ -494,6 +504,8 @@ def make_context(cfg, scan, files):
         coverage_base=Path(scan.coverage_base) if scan.coverage_base else None,
         focus=scan.focus,
         local=scan.local,
+        project_files=(None if scan.project_files is None
+                       else own_files(cfg, scan.root, scan.project_files, lambda _: None)),
     )
 
 
@@ -503,10 +515,7 @@ def code_only(changed, tracked):
 
 def collect(cfg, scan, log=print):
     """Analyse a ScanInput with the project's ScanConfig; returns the upload payload."""
-    # A path starting with "-" would reach each tool's command line as an option ("--output-file=x.py").
-    files = [f"./{f}" if f.startswith("-") else f
-             for f in scan.files if not excluded(f, cfg.exclusions) and inside(scan.root, f)]
-    files = without_third_party(Path(scan.root), files, log)
+    files = own_files(cfg, scan.root, scan.files, log)
     changed = scan.changed
     ctx = make_context(cfg, scan, files)
     combined, tools = run_analyzers(cfg, ctx, log)

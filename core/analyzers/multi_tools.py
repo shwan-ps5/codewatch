@@ -301,9 +301,16 @@ class Semgrep(Analyzer):
 
     def project_names(self, ctx):
         """(names the project's code uses outside their definitions, {Python file: scalar parameters})."""
-        files = [(f, read_source(ctx.root / f) or "") for f in ctx.files_with((self.extensions or set()) & CODE)]
-        return (summaries_module.referenced_names(files),
+        files = named_texts(ctx, ctx.files_with((self.extensions or set()) & CODE))
+        # A caller may be in a file this scan wasn't given (codewatch check scans a commit's files only).
+        others = named_texts(ctx, self.unscanned_code(ctx))
+        return (summaries_module.referenced_names([*files, *others]),
                 {f: scalar_parameters(text) for f, text in files if f.endswith(".py")})
+
+    def unscanned_code(self, ctx):
+        """The project's other code files, when the scan was given only some of them."""
+        code, given = (self.extensions or set()) & CODE, set(ctx.files)
+        return [f for f in ctx.project_files or () if f not in given and Path(f).suffix.lower() in code]
 
     def uncalled_entry_points(self, ctx, custom_rules, hits, findings):
         """A parameter that reaches a sink in a function nothing in the project calls: the data comes from
@@ -644,6 +651,11 @@ def changed_names(found, before):
 
 def oversized_js(ctx, target):
     return Path(target).suffix in JS_SUFFIXES and (ctx.root / target).stat().st_size > RETURNER_MAX_JS_BYTES
+
+
+def named_texts(ctx, files):
+    """(file, its text) for each of files ("" for one that can't be read)."""
+    return [(f, read_source(ctx.root / f) or "") for f in files]
 
 
 def source_texts(ctx, extensions):
