@@ -181,19 +181,21 @@ def _checked_position(text, header):
     return params.index(body["checked"]) if body["checked"] in params else None
 
 
+def _defined_once(texts):
+    """Names one JavaScript definition in the project has, other than those every library has (`get`)."""
+    defined = Counter(name for text in texts for groups in JS_DEFINED_RE.findall(text) for name in groups if name)
+    return {name for name, count in defined.items() if count == 1} - GENERIC_METHODS
+
+
 def checked_parameters(texts):
     """{position: names of the project's JavaScript functions that refuse a bad value there}. A name defined more
     than once, or one every library has (`get`), could be another function's: left out."""
     texts = list(texts)
-    defined = Counter(name for text in texts for groups in JS_DEFINED_RE.findall(text) for name in groups if name)
-    positions = {}
-    for text in texts:
-        for header in JS_HELPER_RE.finditer(text):
-            name = header["name"] or header["arrow"]
-            if defined[name] != 1 or name in GENERIC_METHODS:
-                continue
-            if (position := _checked_position(text, header)) is not None:
-                positions.setdefault(position, set()).add(name)
+    names, positions = _defined_once(texts), {}
+    for header in (match for text in texts for match in JS_HELPER_RE.finditer(text)):
+        name, position = header["name"] or header["arrow"], _checked_position(header.string, header)
+        if name in names and position is not None:
+            positions.setdefault(position, set()).add(name)
     return positions
 
 
