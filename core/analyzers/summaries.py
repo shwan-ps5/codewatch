@@ -459,6 +459,12 @@ def positional_call(index):
     return "$OBJ.$VIA_FUNC(" + "".join(f"$A{i}, " for i in range(index)) + "$ARG, ...)"
 
 
+# A fixed string carries no request data, but Semgrep taints everything inside a source, its own arguments too: in
+# `url.searchParams.get("id")` the "id" reached ccglass's Store.get(id), a method named like the request's reader.
+NOT_LITERAL_ARG = {"metavariable-regex": {
+    "metavariable": "$ARG", "regex": r"""^(?!("[^"]*"|'[^']*'|`[^`$]*`)$)"""}}
+
+
 def call_shape_sinks(found, js):
     """A sink per call shape (plain, module or receiver call with the argument at a position), naming every function
     called that way."""
@@ -466,7 +472,8 @@ def call_shape_sinks(found, js):
     for func, index, _param, method, _path in found:
         for pattern in call_patterns(index, method, js):
             callers.setdefault(pattern, set()).add(func)
-    return [{"patterns": [{"pattern": pattern}, via_func(regex), FOCUS_ARG]}
+    literal = [NOT_LITERAL_ARG] if js else []
+    return [{"patterns": [{"pattern": pattern}, via_func(regex), *literal, FOCUS_ARG]}
             for pattern, funcs in sorted(callers.items()) for regex in name_regexes(funcs)]
 
 

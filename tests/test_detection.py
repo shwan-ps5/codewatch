@@ -4922,3 +4922,107 @@ def test_an_annotated_text_type_written_over_several_lines(tmp_path):
             "    return await asyncio.create_subprocess_shell('echo ' + name)\n"),
     })
     assert found == {("server.py", 19, "command-injection"), ("server.py", 49, "command-injection")}
+
+
+def test_flask_escapes_the_variables_of_a_string_template(tmp_path):
+    """render_template_string(PAGE, url=value) autoescapes its variables (found by the probe of bepasty
+    CVE-2026-161945's gap note). The template's own text isn't escaped, nor a variable it marks safe."""
+    if not Semgrep().available():
+        pytest.skip("semgrep not installed")
+    found = semgrep_vulnerabilities(tmp_path, {"app.py": (
+        "from flask import Flask, render_template_string, request\n\napp = Flask(__name__)\n\n"
+        "PAGE = '<p>{{ name }}</p>'\n"
+        "RAW = '<p>{{ name | safe }}</p>'\n\n\n"
+        "@app.route('/a')\n"
+        "def a():\n"
+        "    name = request.args.get('name')\n"
+        "    return render_template_string(PAGE, name=name)\n\n\n"
+        "@app.route('/b')\n"
+        "def b():\n"
+        "    context = {'name': request.args.get('name')}\n"
+        "    return render_template_string('<p>{{ name }}</p>', **context)\n\n\n"
+        "@app.route('/c')\n"
+        "def c():\n"
+        "    return render_template_string(RAW, name=request.args.get('name'))\n\n\n"
+        "@app.route('/d')\n"
+        "def d():\n"
+        "    return render_template_string('<p>{{ name|safe }}</p>', name=request.args.get('name'))\n\n\n"
+        "@app.route('/e')\n"
+        "def e():\n"
+        "    return render_template_string('<p>' + request.args.get('name') + '</p>', name='x')\n")})
+    assert {(line, rule) for _path, line, rule in found} == {
+        (23, "xss"), (28, "xss"), (33, "xss"), (33, "template-injection")}
+
+
+def test_a_literal_argument_is_not_request_data_for_a_method_of_the_same_name(tmp_path):
+    """ccglass CVE-2026-160871: url.searchParams.get("names") was taken for a call of the project's Store.get(id),
+    which reads a file. A request value handed to the store still is one."""
+    if not Semgrep().available():
+        pytest.skip("semgrep not installed")
+    found = semgrep_vulnerabilities(tmp_path, {
+        "store.js": ("import fs from 'node:fs';\nimport path from 'node:path';\n\n"
+                     "export class Store {\n"
+                     "  get(id) {\n"
+                     "    return fs.readFileSync(path.join('/logs', id));\n"
+                     "  }\n"
+                     "}\n"),
+        "server.js": ("import http from 'node:http';\nimport { Store } from './store.js';\n\n"
+                      "const store = new Store();\n"
+                      "http.createServer((req, res) => {\n"
+                      "  const url = new URL(req.url, 'http://localhost');\n"
+                      "  const names = url.searchParams.get('names') === '1';\n"
+                      "  const entry = store.get(url.searchParams.get('id'));\n"
+                      "});\n")})
+    assert found == {("server.js", 8, "path-traversal")}
+
+
+def test_a_javascript_value_used_only_when_its_check_passed(tmp_path):
+    """ccglass CVE-2026-160871's fix: `isSafeSegment(s) ? path.join(root, s) : null`, in place and in a helper the
+    reader calls. Not the value's use when the check failed, a check of another value, or a helper without one."""
+    if not Semgrep().available():
+        pytest.skip("semgrep not installed")
+    found = semgrep_vulnerabilities(tmp_path, {
+        "store.js": (
+            "import fs from 'node:fs';\nimport path from 'node:path';\n\n"
+            "export function isSafeSegment(name) {\n  return !/[/\\\\:]/.test(name) && name !== '..';\n}\n\n"
+            "function checkedDir(root, session) {\n"
+            "  return isSafeSegment(session) ? path.join(root, session) : null;\n}\n\n"
+            "function guardedDir(root, session) {\n"
+            "  if (!isSafeSegment(session)) return null;\n  return path.join(root, session);\n}\n\n"
+            "function looseDir(root, session) {\n"
+            "  return isSafeSegment(root) ? path.join(root, session) : null;\n}\n\n"
+            "export function loadChecked(root, session) {\n"
+            "  const dir = checkedDir(root, session);\n  return fs.readdirSync(dir);\n}\n\n"
+            "export function loadGuarded(root, session) {\n"
+            "  const dir = guardedDir(root, session);\n  return fs.readdirSync(dir);\n}\n\n"
+            "export function loadLoose(root, session) {\n"
+            "  const dir = looseDir(root, session);\n  return fs.readdirSync(dir);\n}\n"),
+        "server.js": (
+            "import fs from 'node:fs';\nimport { isSafeSegment, loadChecked, loadGuarded, loadLoose } from './store.js';\n\n"
+            "app.get('/a', (req, res) => {\n"
+            "  loadChecked('/logs', req.query.s);\n"
+            "  loadGuarded('/logs', req.query.s);\n"
+            "  loadLoose('/logs', req.query.s);\n"
+            "  const name = req.query.name;\n"
+            "  const file = isSafeSegment(name) ? '/logs/' + name : null;\n"
+            "  fs.readFileSync(file);\n"
+            "  const other = isSafeSegment(name) ? 'x' : '/logs/' + name;\n"
+            "  fs.readFileSync(other);\n"
+            "});\n")})
+    assert found == {("server.js", 7, "path-traversal"), ("server.js", 12, "path-traversal")}
+
+
+def test_a_body_sent_after_a_json_writehead_is_not_html(tmp_path):
+    """ccglass's json() helper: writeHead with a JSON content type, then end(). HTML sent the same way still counts."""
+    if not Semgrep().available():
+        pytest.skip("semgrep not installed")
+    found = semgrep_vulnerabilities(tmp_path, {"app.js": (
+        "app.get('/a', (req, res) => {\n"
+        "  res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });\n"
+        "  res.end(JSON.stringify({ q: req.query.q }));\n"
+        "});\n"
+        "app.get('/b', (req, res) => {\n"
+        "  res.writeHead(200, { 'Content-Type': 'text/html' });\n"
+        "  res.end('<p>' + req.query.q + '</p>');\n"
+        "});\n")})
+    assert found == {("app.js", 7, "xss")}

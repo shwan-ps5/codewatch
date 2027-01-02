@@ -154,7 +154,19 @@ rules:
           - metavariable-regex: {metavariable: $CHECK, regex: '(?i)(.*\.)?(get_?)?(is_?valid|validat|sanitiz|escape|clean|safe|whitelist|allowlist)\w{0,40}$'}
       # [allowed].includes(x) ? x : fallback only ever yields an allowed value.
       - &san-allowlist-ternary
-        pattern: '$ALLOWED.includes($X) ? $X : $FALLBACK'
+        pattern-either:
+          - pattern: '$ALLOWED.includes($X) ? $X : $FALLBACK'
+          # isSafeSegment(name) ? path.join(root, name) : null, the check san-guard trusts as an early return
+          # (ccglass CVE-2026-160871's fix). Only with a fixed value otherwise: the value there failed the check.
+          - patterns:
+              - pattern-either:
+                  - pattern-inside: '$CHECK(..., $X, ...) ? $CHECKED : null'
+                  - pattern-inside: '$CHECK(..., $X, ...) ? $CHECKED : undefined'
+                  - pattern-inside: '$CHECK(..., $X, ...) ? $CHECKED : "..."'
+              - metavariable-regex: &js-check-name
+                  metavariable: $CHECK
+                  regex: '(?i)^(.*\.)?(is|check|can)\w{0,30}(safe|valid|allowed|permitted|trusted|whitelist|allowlist)\w{0,30}$'
+              - pattern: $X
       # A cookie the server signed holds what the server stored there, like a session (wiki.js reads its login
       # flow back with Fastify's req.unsignCookie(raw)); req.signedCookies (Express) isn't a source for the same reason.
       - &san-signed
@@ -185,9 +197,7 @@ rules:
                   if (!$CHECK(..., $X, ...)) { ... }
               - pattern-not-inside: |
                   if (!$CHECK(..., $X, ...)) $STMT;
-              - metavariable-regex:
-                  metavariable: $CHECK
-                  regex: '(?i)^(.*\.)?(is|check|can)\w{0,30}(safe|valid|allowed|permitted|trusted|whitelist|allowlist)\w{0,30}$'
+              - metavariable-regex: *js-check-name
               - pattern: $X
           - patterns:
             - pattern-either:
@@ -767,6 +777,13 @@ rules:
               ...
           - pattern-not-inside: |
               $RES.type("=~/(?i)(json|text|plain|event-stream)/");
+              ...
+          # res.writeHead(200, {"content-type": "application/json; charset=utf-8"}); res.end(...) (ccglass).
+          - pattern-not-inside: |
+              $RES.writeHead($S, {..., "content-type": "=~/(?i)(json|event-stream|text\/plain|octet-stream)/", ...});
+              ...
+          - pattern-not-inside: |
+              $RES.writeHead($S, {..., "Content-Type": "=~/(?i)(json|event-stream|text\/plain|octet-stream)/", ...});
               ...
           - focus-metavariable: $HTML
       - &dom-html-sinks

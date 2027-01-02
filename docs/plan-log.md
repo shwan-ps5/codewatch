@@ -3949,3 +3949,18 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    the manual sessions used to pull. `benchmarks/nightly.sh` now checks out origin's commit in its own worktree and
    leaves the local branch alone; a diverged branch is still measured as it is, with a warning.
    `tests/test_nightly.py`.
+
+233. **Two false alarms from the scheduled review: Flask string templates and ccglass's fix** (2027-01-02; step 231's
+   lead and ccglass CVE-2026-160871, still flagged at its fix since step 230). Each change only clears a finding.
+   - `python-web.yml`, xss: the variables of `render_template_string(TEMPLATE, name=value)` (and `**context`) are
+     clean, as `render_template()`'s are: Flask autoescapes string templates. Not when the template, a literal or a
+     constant of the file, has `| safe` or turns autoescape off. The template's own text stays a sink.
+   - `summaries.py`: a literal argument is no longer a JavaScript via-sink. Semgrep taints everything inside a source,
+     so `url.searchParams.get("names")` was a call of the project's `Store.get(id)`, which reads a file.
+   - `javascript-taint.yml`: `isSafeSegment(x) ? path.join(root, x) : null` is trusted as `if (!isSafeSegment(x))
+     return` already was, by the same names, and only with a fixed value otherwise.
+   - `project_checks.py`, checked_parameters: a JavaScript helper that starts with such a check cleans that argument at
+     its calls (`resolveSessionDir(root, session)`); the pass-through answer is per function, and root does come back.
+   - `javascript-taint.yml`, xss: a body sent after `res.writeHead(200, {"content-type": "application/json"})` isn't
+     HTML, as after setHeader (ccglass's `json()` helper, five more false alarms the case doesn't score).
+   Four tests in `tests/test_detection.py`, each failing on the old rules.
