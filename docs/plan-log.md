@@ -3973,3 +3973,11 @@ scans failed with `io_uring_queue_init: Cannot allocate memory`; `Analyzer.exec`
    Also read: ccglass's `/api/export`, still reported as XSS in both versions of CVE-2026-160871, is a false alarm. It
    answers with `content-disposition: attachment` and a text, markdown or JSON type, both set in helpers the
    rule doesn't follow. Not scored; no rule changed for it.
+
+235. **Node analyzers: glob 14.0.9 and js-yaml 4.3.3** (2027-01-02). glob 14.0.6 to 14.0.9 (25 days old) in the
+   overrides clears its two Dependabot alerts (absolute ignore patterns dropped). `npm audit` also listed js-yaml
+   4.3.2 (GHSA-2xrw, high: a small YAML file with repeated aliases exhausts memory; through ESLint and stylelint);
+   4.3.3 is 27 days old, where Dependabot's #78 takes 4.4.1, a day old. Merged before it at the maintainer's request:
+   #72, @isaacs/nonrecursive-glob-match 1.1.15, two days old, its contents compared with 1.1.0 first.
+   Left until 2027-01-08: five minimatch advisories, and two on glob that only 15.0.14 fixes. c8, the only user of
+   glob here, still writes a Cobertura report.
